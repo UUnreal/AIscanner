@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-skanner</title>
 <style>
-  /* Designsystem 2.24: Apples ro med Windows 11 sin rytme.
-     Fem skriftstørrelser (Fluent-rampen 12/14/20/28/40), to vekter (400/600), tre hjørner (8/14/rund).
+  /* Designsystem 2.24: ren design med Windows 11 sin rytme.
+     Fem skriftstørrelser (12/14/20/28/40), to vekter (400/600), tre hjørner (8/14/rund).
      Blått bare på det som kan trykkes. Risikofarge bare på prikker, linja og ord som må varsle.
      Ukjent er en rød ring, så den skilles fra Høy uten å lese farge. All tekst minst 4,5:1 (WCAG AA). */
   :root {
@@ -19,8 +19,8 @@
     --skygge: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
     --r1: 8px; --r2: 14px; --r3: 999px;
     --t12: 12px/16px var(--tekstFont); --t14: 14px/20px var(--tekstFont); --t20: 600 20px/28px var(--tekstFont); --t28: 600 28px/36px var(--visFont); --t40: 600 40px/52px var(--visFont);
-    --tekstFont: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
-    --visFont: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif;
+    --tekstFont: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --visFont: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   }
   html.mork {
       --bg: #161618; --kort: #202024; --flate: #28282d; --tekst: #ececf0; --dempet: #a3a3ad; --svak: #8e8e98; --linje: rgba(255,255,255,.07); --fyll: rgba(160,160,175,.12);
@@ -499,7 +499,15 @@
   /* Søk: linje og sjekkene som går */
   #soker { padding: 32px; overflow-y: auto; justify-content: flex-start; align-items: stretch; text-align: left; }
   .sokScene { width: 100%; max-width: 760px; margin: 24px auto 0; display: flex; flex-direction: column; gap: 22px; }
-  .sokHode { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .sokHode { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  .sokOrb { margin-bottom: 10px; }
+  .sokSted { font: 12.5px/18px ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--dempet); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+  .sokRing { cursor: default; }
+  .sokRing:hover, .sokRing:active { transform: none; }
+  .sokRing svg { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); }
+  .ringSpor { fill: none; stroke: var(--fyll); stroke-width: 3; }
+  .ringFyll { fill: none; stroke: url(#ringG); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 289.03; stroke-dashoffset: 289.03; transition: stroke-dashoffset .35s ease; }
+  .sokRing .orbTekst { font-variant-numeric: tabular-nums; }
   .sokTittel { font: 600 22px/28px var(--visFont); letter-spacing: -.02em; }
   .sokNa { color: var(--dempet); margin-top: 4px; font-variant-numeric: tabular-nums; min-height: 20px; }
   #soker .prosent { position: static; font: 600 28px/34px var(--visFont); font-variant-numeric: tabular-nums; }
@@ -691,10 +699,11 @@
 <section id="soker" class="side">
   <div class="sokScene">
     <div class="sokHode">
-      <div><h2 class="sokTittel" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p></div>
-      <div class="prosent" id="ringProsent" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0 %</div>
+      <div class="orbBoks sokOrb"><div class="orbGlod" aria-hidden="true"></div>
+        <div class="orb sokRing"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066e0"/><stop offset="1" stop-color="#5ac8fa"/></linearGradient></defs><circle class="ringSpor" cx="50" cy="50" r="46"/><circle class="ringFyll" id="ringBue" cx="50" cy="50" r="46"/></svg>
+          <span class="orbTekst" id="ringProsent" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0 %</span><span class="orbHint" data-en="Scanning">Søker</span></div></div>
+      <h2 class="sokTittel" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p><p class="sokSted" id="sokSted"></p>
     </div>
-    <div class="sporBar"><div class="fyllBar" id="ringBue"></div></div>
     <div class="glass"><div class="kortTopp"><h3 data-en="Checks running now">Sjekker som går nå</h3><span class="liveMerke" data-en="Live">Live</span></div><div id="fremdrift"></div></div>
   </div>
 </section>
@@ -946,7 +955,7 @@ function tegnListe() {
     html += `<article class="funnKort ${r}${f === valgt ? " valgt" : ""}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(f.navn)}">
       <div class="kHode"><h3 class="ai" title="${esc(f.navn)}${f.versjon ? " · " + esc(f.versjon) : ""}">${esc(f.kortnavn || f.navn)}${f.versjon ? `<span class="ver">${esc(f.versjon)}</span>` : ""}</h3><span class="chip ${r}">${esc(chipTekst(f))}</span></div>
       <p class="kTekst">${esc(tekst)}</p>
-      <div class="kFot"><span class="kSted" title="${esc(f.lokasjon || "")}">${esc(f.lokasjon || f.type || "")}</span><span class="land${!(f.senderTil || []).length && erLokal(f) ? " lokalt" : ""}">${landListe(f)}</span></div>
+      <div class="kFot"><span class="kSted" title="${esc(f.lokasjon || "")}">${esc(f.lokasjon || f.type || "")}</span><span class="land${!(f.senderTil || []).length && erLokal(f) ? " lokalt" : ""}">${!settLand(f).length && (f.senderTil || []).length ? `<span class="ingen" title="${esc(L("Land fra leverandør, ingen tilkobling sett under søket", "Country from vendor, no connection seen during the scan"))}">${esc(f.senderTil.map(l => l.land).join(", "))} · ${L("ikke målt", "not measured")}</span>` : landListe(f)}</span></div>
       ${sti ? `<div class="stiBoks"><span title="${esc(sti)}">${esc(sti)}</span><button class="kopier" data-sti="${esc(sti)}">${L("Kopier", "Copy")}</button></div>` : ""}
       ${teknisk.length ? `<div class="kAdmin">${teknisk.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
     </article>`;
@@ -1602,6 +1611,10 @@ function motta(m) {
     const min = Math.floor(m.sekunder / 60), sek = m.sekunder % 60, steg = m.steg || [], ferdig = steg.filter(x => x.s === 2).length;
     const gar = steg.filter(x => x.s === 1).sort((a, b) => b.n - a.n);
     $("sokNa").textContent = `${m.fullt ? `${L("Fullt søk", "Full scan")} · ${tall(m.mapper)} ${L("mapper", "folders")} · ` : ""}${tall(ferdig)} ${L("av", "of")} ${tall(steg.length)} ${L("sjekker ferdige", "checks done")} · ${min ? `${min} min ` : ""}${sek} s`;
+    // Hvor søket leser akkurat nå: siste mappe eller fil (bare stier på disk). Lange stier kortes i starten, så slutten vises.
+    const st = m.sted || "";
+    $("sokSted").textContent = st ? L("Leser nå: ", "Reading now: ") + (st.length > 72 ? "…" + st.slice(-70) : st) : "";
+    $("sokSted").title = st;
     $("fremdrift").innerHTML = `<ul class="strom">${gar.slice(0, 6).map(x => `<li><span>${esc(x.navn)}</span><b>${tall(x.n)}</b></li>`).join("") || `<li class="tomt"><span>${L("Gjør klar …", "Getting ready …")}</span></li>`}</ul>`;
   }
   else if (m.type === "lytter") { lytterIgjen = m.igjen; if (info && info.lytter) tegnBunn(); }
@@ -1733,11 +1746,11 @@ function settSpråk(l, fraProgram) {
 document.querySelectorAll("#sprak button").forEach(b => b.onclick = () => { if (b.dataset.l !== språk) settSpråk(b.dataset.l); });
 function settProsent(p) {
   p = Math.max(0, Math.min(100, Math.round(p)));
-  $("ringBue").style.width = p + "%";
+  $("ringBue").style.strokeDashoffset = (289.03 * (1 - p / 100)).toFixed(2);
   $("ringProsent").textContent = p + " %";
   $("ringProsent").setAttribute("aria-valuenow", p);
 }
-function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; $("sokNa").textContent = ""; lukkArk(); settProsent(0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
+function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; $("sokNa").textContent = ""; $("sokSted").textContent = ""; lukkArk(); settProsent(0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
 // Midten søker. Med Admin valgt søker den som administrator (Windows ber om godkjenning hvis programmet ikke alt er admin).
 function sokNa() {
   if (visning !== "admin") { sisteValg = "sok"; start(); return; }
@@ -1782,7 +1795,12 @@ $("funnKnapp").onclick = () => { if (nettApen || dataApen) lukkArk(); };
 function demo(m) {
   const demoFunn = () => (språk === "en" && window.DEMO_EN) || window.DEMO || [];
   if (m.type === "nettverk" && window.DEMONETT) { clearInterval(demo.nt); if (m.pa) { const f = () => motta(window.DEMONETT()); f(); demo.nt = setInterval(f, 1000); } }
-  if (m.type === "sok" || m.type === "admin") setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 1200);
+  if ((m.type === "sok" || m.type === "admin") && window.DEMOSOK) {
+    // Demo: et kort søk med oppdiktede steg og stier, så skjermen kan vises
+    let i = 0; clearInterval(demo.st);
+    demo.st = setInterval(() => { const x = window.DEMOSOK[i]; motta({ type: "prosent", p: x.p }); motta({ type: "fremdrift", sekunder: i, sted: x.sted, steg: x.steg }); if (++i >= window.DEMOSOK.length) { clearInterval(demo.st); setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 500); } }, 450);
+  }
+  else if (m.type === "sok" || m.type === "admin") setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 1200);
   if (m.type === "logg" || (m.type === "sprak" && m.logg)) setTimeout(() => motta({ type: "logg", d: (språk === "en" && window.DEMOLOGG_EN) || window.DEMOLOGG }), 100);
   // Demo: funnene på engelsk, som programmet ville sendt
   if (m.type === "sprak" && window.DEMO_EN && $("resultat").classList.contains("aktiv"))

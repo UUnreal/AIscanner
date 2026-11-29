@@ -23,6 +23,15 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.1] - 2026-11-29
+
+### Endret
+
+- **Søket** viser en ring som fylles med prosent etter hvor langt søket har kommet, mappen eller fila den leser akkurat nå («Leser nå: …», bare stier på disk), og sjekkene som går nå med hvor mye hver har lest.
+- **Kortene:** land fra leverandøren uten målt tilkobling står som «ikke målt», så det ikke kan forveksles med målt trafikk.
+- **Skrift:** bruker Windows' egen systemskrift (Segoe UI Variable, Segoe UI) i programmet og på nettsiden.
+- **Demoen på nettsiden:** den lokale DeepSeek-modellfila står som «kjører lokalt» (kommer fra Kina, sender ingenting).
+
 ## [2.60.0] - 2026-11-29
 
 ### Endret
@@ -946,7 +955,7 @@ Nytt utseende. Ingen endring i hva som søkes, hvordan risiko settes eller hva r
 Ikke testet på Windows ennå.
 
 ### Endret
-- **Designsystem.** Fem skriftstørrelser (12, 14, 20, 28 og 40 px, Windows 11 sin Fluent-rampe), to vekter og tre
+- **Designsystem.** Fem skriftstørrelser (12, 14, 20, 28 og 40 px, samme trinn som Windows 11), to vekter og tre
   hjørner (8 px, 14 px og rund). Før var det 21 skriftstørrelser og 15 hjørner. Blått brukes bare på det som kan
   trykkes, risikofarge bare på prikker og risikolinja. Ukjent er en rød ring, så den skilles fra Høy uten å lese farge.
   Ingen etiketter med STORE BOKSTAVER. Bare systemfonter.
@@ -1153,7 +1162,7 @@ Hver endret regel har kilde i `regler.json` eller i en kommentar, og en linje i 
 Ikke testet på Windows ennå. `--kontroll` gir 104 av 104.
 
 ### Endret
-- **De fire knappene øverst til høyre tar mye mindre plass.** Høyde 32 px (8 pt-rutenett, som Apple og Material 3).
+- **De fire knappene øverst til høyre tar mye mindre plass.** Høyde 32 px (8 pt-rutenett).
   Nettverk og Datagrunnlag er nå én segmentkontroll (samme form som språkvalget); den åpne visningen er en hvit pille,
   og nytt trykk lukker den som før. Søk igjen er en lys tonal knapp. Last ned rapport er eneste fylte knapp, så den
   viktigste handlingen er tydeligst.
@@ -1781,7 +1790,7 @@ Kjørt på ekte Windows.
 ## [2.0.0] - 2026-10-26
 
 ### Lagt til
-- Nytt utseende i Apple-stil, med HTML i Microsoft Edge WebView2 (`ui/index.html`, bygget inn i programmet).
+- Nytt, rent utseende med HTML i Microsoft Edge WebView2 (`ui/index.html`, bygget inn i programmet).
   Mørk modus følger Windows.
 - AI gjenkjennes på innhold og oppførsel, ikke på navn (`Sanntid.cs`, `ModellFormat.cs`):
   - modellfiler gjenkjennes på de første bytene (GGUF, safetensors, PyTorch, ONNX, TFLite, Keras), med navn og
