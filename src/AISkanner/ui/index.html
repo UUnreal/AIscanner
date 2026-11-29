@@ -22,8 +22,7 @@
     --tekstFont: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, "SF Pro Text", system-ui, sans-serif;
     --visFont: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", -apple-system, "SF Pro Display", system-ui, sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  html.mork {
       --bg: #161618; --kort: #202024; --flate: #28282d; --tekst: #ececf0; --dempet: #a3a3ad; --svak: #8e8e98; --linje: rgba(255,255,255,.07); --fyll: rgba(160,160,175,.12);
       --bla: #5aa2f0; --bla-knapp: #2f78d0; --bla-myk: rgba(90,162,240,.14);
       --rod: #e0675d; --gul: #d6a24a; --gronn: #5fb37c;
@@ -31,7 +30,6 @@
       --rod-tekst: #f0958b; --gul-tekst: #e3b660; --gronn-tekst: #83c99a;
       --skygge: none;
     }
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
   html { background: var(--bg); }
@@ -439,8 +437,7 @@
     --skygge: 0 6px 24px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.04);
     --r1: 11px; --r2: 18px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  html.mork {
       --bg: #101216; --kort: #1b1e24; --flate: #22262d; --tekst: #f2f3f5; --dempet: #a1a7b3; --svak: #8a90a0;
       --linje: rgba(255,255,255,.08); --linje2: rgba(255,255,255,.14); --fyll: rgba(255,255,255,.07);
       --bla: #4da3ff; --bla-knapp: #0a6cdf; --bla-myk: rgba(77,163,255,.14);
@@ -451,7 +448,6 @@
       --amb1: rgba(10,132,255,.16); --amb2: rgba(191,90,242,.10);
       --skygge: 0 1px 2px rgba(0,0,0,.3);
     }
-  }
   html { background: var(--bg); }
   body { background: radial-gradient(circle at 18% 12%, var(--amb1), transparent 46%), radial-gradient(circle at 88% 85%, var(--amb2), transparent 50%), var(--bg); }
   .app { display: grid; grid-template-columns: 84px minmax(0, 1fr); height: 100%; }
@@ -474,6 +470,8 @@
   .segmentert button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; font: 600 13px/18px var(--tekstFont); color: var(--dempet); cursor: pointer; transition: background .18s, color .18s; }
   .segmentert button.aktiv { background: var(--kort); color: var(--tekst); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
   .sprak { position: static; }
+  .tema button { padding: 6px 9px; display: inline-grid; place-items: center; }
+  .tema svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .visninger { flex: 1; min-height: 0; position: relative; }
   .side.aktiv { animation: inn .28s cubic-bezier(.22,1,.36,1); }
 
@@ -488,7 +486,7 @@
   .orb:active { transform: scale(.97); }
   .orbTekst { font: 600 26px/32px var(--visFont); color: #0066e0; letter-spacing: -.01em; }
   .orbHint { font: 12px/16px var(--tekstFont); color: #5c6475; max-width: 120px; }
-  @media (prefers-color-scheme: dark) { .orb { border-color: rgba(255,255,255,.18); background: linear-gradient(155deg, #2a2f38, #1c2230); box-shadow: 0 18px 40px rgba(10,132,255,.25), inset 0 1px 2px rgba(255,255,255,.12); } .orbTekst { color: #4da3ff; } .orbHint { color: #a1a7b3; } }
+  html.mork .orb { border-color: rgba(255,255,255,.18); background: linear-gradient(155deg, #2a2f38, #1c2230); box-shadow: 0 18px 40px rgba(10,132,255,.25), inset 0 1px 2px rgba(255,255,255,.12); } html.mork .orbTekst { color: #4da3ff; } html.mork .orbHint { color: #a1a7b3; }
   .storTittel { font: 600 30px/38px var(--visFont); letter-spacing: -.025em; text-wrap: balance; }
   .hint { color: var(--dempet); font: 15px/23px var(--tekstFont); max-width: 460px; }
   .omfang { background: var(--fyll); border: 1px solid var(--linje); border-radius: 11px; padding: 3px; }
@@ -580,6 +578,48 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: rgba(17,19,24,.9); color: #fff; padding: 9px 18px; border-radius: 999px; font: 500 13px/18px var(--tekstFont); opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 60; }
   .toast.vis { opacity: 1; transform: translate(-50%, 0); }
   @media (prefers-reduced-motion: reduce) { .orbGlod, .strom li { animation: none; } .ark, .arkBak, .funnKort, .orb { transition: none; } }
+
+  /* Admin: Live nettverk, Mapper og Datagrunnlag i samme stil som resten */
+  .hoved.full .ark { background: none; border: 0; box-shadow: none; }
+  .hoved.full .detalj { padding: 2px 2px 0; gap: 10px; }
+  .detalj:not(.kartVisning) .fullTopp + .faner { margin-top: 2px; }
+  .fullTopp { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex: none; }
+  .detalj .fullTopp h2 { font: 600 20px/26px var(--visFont); letter-spacing: -.02em; white-space: normal; }
+  .detalj .fullTopp p { color: var(--dempet); margin-top: 2px; }
+  .liveMerke.puls::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; animation: livePuls 1.2s ease-in-out infinite; }
+  @keyframes livePuls { 50% { opacity: .25; } }
+  .kartVisning .faner { display: none; }
+  .fullVisning .fordeling, .fullVisning .undertittel, .fullVisning .sortering { display: none !important; }
+  .hoved.full .nettTopp .folgGraf svg { height: 64px; }
+  .hoved.full .faner { border-bottom: 0; gap: 6px; margin-bottom: 2px; padding-right: 0; }
+  .hoved.full .faner button { padding: 6px 14px; border-radius: 999px; background: var(--fyll); color: var(--dempet); }
+  .hoved.full .faner button.valgt { background: var(--kort); color: var(--tekst); box-shadow: inset 0 0 0 1px var(--linje2), var(--skygge); }
+  .hoved.full .bryter { background: var(--fyll); border: 1px solid var(--linje); border-radius: 11px; padding: 3px; }
+  .hoved.full .bryter button { border-radius: 8px; padding: 6px 12px; }
+  .hoved.full .bryter button.valgt { background: var(--kort); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+  .hoved.full .folgGraf { background: var(--kortglass); border: 1px solid var(--linje); border-radius: var(--r2); padding: 14px 16px 10px; box-shadow: var(--skygge); margin-top: 0; }
+  .hoved.full .folgGraf polyline { stroke-width: 2; }
+  .hoved.full .detalj .dl ul, .hoved.full .detalj ul.sjekkTabell, .hoved.full .detalj ul.kildeGrid, .hoved.full .detalj > ul:not(.nettListe) { background: var(--kortglass); border: 1px solid var(--linje); border-radius: var(--r2); box-shadow: var(--skygge); padding: 4px 8px; }
+  .hoved.full .detalj > ul.nettListe { background: none; padding: 0 9px; }
+  .hoved.full .detalj ul.sjekkTabell:has(> .hode) { background: none; border: 0; box-shadow: none; }
+  .hoved.full .nettRad:not(.hode), .hoved.full .detalj li.post, .hoved.full .sjekkRad:not(.hode), .hoved.full .detalj li.sted { border-radius: 10px; }
+  .hoved.full .nettRad.ukjent .prog b { color: var(--rod-tekst); }
+  .hoved.full .avLinje.boks { background: var(--fyll); border-radius: var(--r1); }
+  .hoved.full .stabel { height: 8px; border-radius: 999px; }
+  .hoved.full .ufliser { gap: 10px; }
+  .hoved.full .uflis { background: var(--kortglass); border: 1px solid var(--linje); border-radius: 14px; padding: 10px 14px; margin: 0; box-shadow: var(--skygge); }
+  .hoved.full .uflis.har:hover { background: var(--kort); }
+  .hoved.full .filter button { padding: 5px 12px; }
+  .skFlate { background: none; border-radius: 14px; }
+  .skFlis { border: 2px solid var(--bg); border-radius: 10px; background: var(--kortglass); }
+  .skFlis.niva1 { background: var(--kortglass); }
+  .skFlis.niva1.r0, .skFlis.r0 { background: var(--gronn-myk); } .skFlis.niva1.r1, .skFlis.r1 { background: var(--gul-myk); } .skFlis.niva1.r2, .skFlis.r2 { background: var(--rod-myk); }
+  .skFlis.niva1.r0 { box-shadow: inset 0 3px 0 var(--gronn); } .skFlis.niva1.r1 { box-shadow: inset 0 3px 0 var(--gul); } .skFlis.niva1.r2 { box-shadow: inset 0 3px 0 var(--rod); }
+  .skFlis .skNavn { padding: 6px 8px 0; } .skFlis .skTall { padding: 0 8px; }
+  .skSti button { border-radius: 999px; padding: 3px 10px; } .skSti button:last-child { background: var(--fyll); }
+  .skInfoKnapp { padding: 5px 12px; }
+  .skKort { border-radius: 20px; background: var(--ark); backdrop-filter: blur(30px); }
+  @media (prefers-reduced-motion: reduce) { .liveMerke.puls::before { animation: none; } }
   @media (max-width: 820px) {
     .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
     .rail { flex-direction: row; padding: 8px 14px; border-right: 0; border-bottom: 1px solid var(--linje); }
@@ -612,6 +652,7 @@
 <header class="toppbar">
   <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="undertekst" id="modusTekst"></span></div>
   <div class="toppHoyre">
+    <div class="segmentert tema" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" class="aktiv" title="Lys / Light" aria-label="Lys / Light" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" title="Mørk / Dark" aria-label="Mørk / Dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="visning" role="group" aria-label="Visning / View"><button data-v="bruker" class="aktiv" data-en="User">Bruker</button><button data-v="admin" data-en="Admin">Admin</button></div>
     <div class="sprak" id="sprak" role="group" aria-label="Språk / Language"><button data-l="no" title="Norsk"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</button><button data-l="en" title="English"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button></div>
   </div>
@@ -668,7 +709,7 @@
       </div></div>
     <div class="fordeling" id="fordeling"></div>
     <div class="bar" id="bar" hidden></div>
-    <div class="fanerad"><div class="segment" role="group" aria-label="Visning / View"><button id="funnKnapp" class="paa" data-en="Findings">Funn</button><button id="nettKnapp" data-en="Network">Nettverk</button><button id="dataKnapp" data-en="Data basis">Datagrunnlag</button></div>
+    <div class="fanerad"><div class="segment" role="group" aria-label="Visning / View"><button id="funnKnapp" class="paa" data-en="Findings">Funn</button><button id="nettKnapp" data-en="Live network">Live nettverk</button><button id="mapperKnapp" data-en="Folders">Mapper</button><button id="dataKnapp" data-en="Data basis">Datagrunnlag</button></div>
       <span class="sortering" id="sortering"></span><span class="kjort" id="kjort"></span></div>
     <div class="sjekkStripe" id="sjekkStripe"></div>
     <div class="sjekkDetalj" id="sjekkDetalj" hidden></div>
@@ -980,7 +1021,7 @@ function tegnNett() {
   const d = $("detalj");
   d.classList.remove("trang");
   const valgtRad = nettValgt && nett.rader.find(r => r.nokkel === nettValgt);
-  const hode = `<div class="navnRad"><span class="dtype">${L("Programmer som snakker med AI-tjenester nå · live · lagres ikke", "Programs talking to AI services now · live · not saved")}${nett.tid ? " · " + esc(nett.tid) : ""}</span></div>`;
+  const hode = `<div class="fullTopp"><div><h2>${L("Live nettverk", "Live network")}</h2><p>${L("Programmer som snakker med AI-tjenester nå · lagres ikke", "Programs talking to AI services now · not saved")}${nett.tid ? " · " + esc(nett.tid) : ""}</p></div><span class="liveMerke puls">Live</span></div>`;
   const graf = nettValgt && nett.hist[nettValgt]
     ? nettGraf(nett.hist[nettValgt], nett.admin, valgtRad ? `${valgtRad.program} → ${valgtRad.tjeneste || L("kan ikke avgjøre", "cannot tell")}` : L("Avsluttet", "Ended"))
     : nettGraf(nett.p, nett.admin, L("Alle AI-forbindelser", "All AI connections"));
@@ -1108,7 +1149,7 @@ function tegnNett() {
   });
 }
 // Detalj: lista blir stående smal til venstre. Nettverk og Datagrunnlag: arket tar hele bredden.
-function visArk(modus) { $("hoved").className = "hoved" + (modus ? " " + modus : ""); }
+function visArk(modus) { $("hoved").className = "hoved" + (modus ? " " + modus : ""); $("resultat").classList.toggle("fullVisning", modus === "full"); }
 function apneArk(f) { stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
 function lukkArk() { stoppNett(); const var_ = valgt; valgt = null; dataApen = false; merkMeny(); visArk(""); if (var_ && $("resultat").classList.contains("aktiv")) tegnListe(); }
 
@@ -1178,7 +1219,7 @@ function tegnData() {
   merkMeny();
   const d = $("detalj"), g = logg;
   d.classList.remove("trang");
-  const hode = "";
+  const hode = `<div class="fullTopp"><div><h2>${fane === "kart" ? L("Mapper", "Folders") : L("Datagrunnlag", "Data basis")}</h2><p>${fane === "kart" ? L("Alle steder søket så. Størrelsen viser hvor mye som ligger der, fargen hvor AI ble funnet. Trykk for å gå inn.", "Every place the scan looked. Size shows how much is there, colour where AI was found. Tap to go in.") : L("Alt søket sjekket, det som ikke kunne leses, og reglene bak resultatet.", "Everything the scan checked, what could not be read, and the rules behind the result.")}</p></div></div>`;
   if (!g) { d.innerHTML = `<div class="tom">${L("Henter…", "Loading…")}</div>`; return; }
   const mangler = g.totalt.filter(x => x.mangler).reduce((a, x) => a + x.n, 0);
   // Samme tall som flisene i Oversikt til sammen: alt søket sjekket, også det som bare er talt (filer i en mappe)
@@ -1236,7 +1277,8 @@ function tegnData() {
       + `<h3>${L("Lest i minnet, aldri vist", "Read in memory, never shown")}</h3><div class="brikker" style="margin-top:0">${(g.lestAldriVist || []).map(a => `<span>${esc(a)}</span>`).join("")}</div>`
       + `<h3>${L("Revisjonslogg", "Audit trail")}</h3><div class="avLinje boks ${g.revisjon ? "ok" : ""}" style="margin-top:0">${g.revisjon ? esc(L(`Lagret: ${g.revisjon}`, `Saved: ${g.revisjon}`)) : esc(L("Av for dette søket. Ingenting er lagret.", "Off for this scan. Nothing is saved."))}</div>`;
   }
-  d.innerHTML = hode + `<div class="faner">${faner.map(f => `<button data-fane="${f[0]}" class="${fane === f[0] ? "valgt" : ""}">${f[1]}${f[2] != null ? `<span class="ant">${tall(f[2])}</span>` : ""}</button>`).join("")}</div>` + kropp;
+  d.classList.toggle("kartVisning", fane === "kart");
+  d.innerHTML = hode + `<div class="faner">${faner.filter(f => f[0] !== "kart").map(f => `<button data-fane="${f[0]}" class="${fane === f[0] ? "valgt" : ""}">${f[1]}${f[2] != null ? `<span class="ant">${tall(f[2])}</span>` : ""}</button>`).join("")}</div>` + kropp;
   d.querySelectorAll("[data-fane]").forEach(b => b.onclick = () => { fane = b.dataset.fane; dataSide = 0; filter = null; tegnData(); });
   d.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f || null; dataSide = 0; tegnData(); });
   d.querySelectorAll(".uflis[data-u]").forEach(b => b.onclick = () => apneListe(b.dataset.u));
@@ -1702,6 +1744,12 @@ function sokNa() {
   sisteValg = "admin"; if (erAdmin) start(); else { $("feil").textContent = ""; send({ type: "admin", revisjon, fullt }); }
 }
 $("sok").onclick = sokNa;
+// Lys eller mørk: brukeren velger selv, Windows bestemmer ikke. Starter lyst. Valget lagres ikke (programmet lagrer ingenting).
+document.querySelectorAll("#tema button").forEach(b => b.onclick = () => {
+  const mork = b.dataset.t === "mork";
+  document.documentElement.classList.toggle("mork", mork);
+  document.querySelectorAll("#tema button").forEach(x => { const paa = x === b; x.classList.toggle("aktiv", paa); x.setAttribute("aria-pressed", paa); });
+});
 document.querySelectorAll("#visning button").forEach(b => b.onclick = () => {
   if (b.dataset.v === visning) return;
   visning = b.dataset.v; visningSatt = true;
@@ -1724,13 +1772,16 @@ settSpråk(språk, true);
 $("lagre").onclick = () => send({ type: "lagre" });
 // Funn, Nettverk og Datagrunnlag er tre faner: trykk på den som er åpen gjør ingenting
 $("nettKnapp").onclick = () => { if (!nettApen) apneNett(); };
-$("dataKnapp").onclick = () => { if (!dataApen) apneData(); };
-function merkMeny() { const ss = $("sjekkStripe"); if (ss) ss.hidden = nettApen || dataApen; $("nettKnapp").classList.toggle("paa", nettApen); $("dataKnapp").classList.toggle("paa", dataApen); $("funnKnapp").classList.toggle("paa", !nettApen && !dataApen); }
+$("dataKnapp").onclick = () => { if (!dataApen) apneData(); else if (fane === "kart") { fane = "oversikt"; dataSide = 0; tegnData(); } };
+// Mapper: kartet over alle mapper søket så, med AI-funnene merket. Samme data som Datagrunnlag → Kart.
+$("mapperKnapp").onclick = () => { if (dataApen && fane === "kart") return; if (!dataApen) apneData(); fane = "kart"; kartSti = []; kartInfo = null; tegnData(); };
+function merkMeny() { const ss = $("sjekkStripe"); if (ss) ss.hidden = nettApen || dataApen; $("nettKnapp").classList.toggle("paa", nettApen); $("dataKnapp").classList.toggle("paa", dataApen && fane !== "kart"); $("mapperKnapp").classList.toggle("paa", dataApen && fane === "kart"); $("funnKnapp").classList.toggle("paa", !nettApen && !dataApen); }
 $("funnKnapp").onclick = () => { if (nettApen || dataApen) lukkArk(); };
 
 // ---------- Demo når siden åpnes i en vanlig nettleser ----------
 function demo(m) {
   const demoFunn = () => (språk === "en" && window.DEMO_EN) || window.DEMO || [];
+  if (m.type === "nettverk" && window.DEMONETT) { clearInterval(demo.nt); if (m.pa) { const f = () => motta(window.DEMONETT()); f(); demo.nt = setInterval(f, 1000); } }
   if (m.type === "sok" || m.type === "admin") setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 1200);
   if (m.type === "logg" || (m.type === "sprak" && m.logg)) setTimeout(() => motta({ type: "logg", d: (språk === "en" && window.DEMOLOGG_EN) || window.DEMOLOGG }), 100);
   // Demo: funnene på engelsk, som programmet ville sendt

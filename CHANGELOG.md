@@ -32,7 +32,9 @@ Kategoriene er:
 - **Resultatet** viser store tall for hver risiko (trykk for å filtrere) og funnene som kort med navn, risiko, hva det er, hvor det ligger og hvor dataene går. Hele stien kan kopieres.
 - **Detaljene** glir inn som et ark fra høyre (nedenfra på smal skjerm). Esc eller trykk utenfor lukker.
 - **Admin** viser Nettverk, Datagrunnlag, sjekkene, Land/A–Å og tekniske linjer på kortene, og søker som administrator. Bruker viser bare det enkle. Programmet starter i Admin når det kjører som administrator.
-- Lyst og mørkt tema, all tekst minst 4,5:1 (WCAG AA).
+- **Lys eller mørk velges med en bryter i toppbaren**, ikke av Windows. Starter lyst, valget lagres ikke.
+- **Admin har Live nettverk, Mapper og Datagrunnlag** i samme stil: Live nettverk viser programmene som snakker med AI-tjenester nå, Mapper viser alle steder søket så med AI-funnene merket.
+- All tekst minst 4,5:1 (WCAG AA) i begge temaer.
 
 ## [2.59.1] - 2026-11-24
 
