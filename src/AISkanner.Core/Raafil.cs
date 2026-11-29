@@ -11,8 +11,6 @@ namespace AISkanner;
 /// </summary>
 internal sealed class Raafil : Stream
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Utstrekning { public long NesteVcn; public long Lcn; }
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern SafeFileHandle CreateFile(string sti, uint tilgang, uint deling, IntPtr sikkerhet, uint opprett, uint flagg, IntPtr mal);

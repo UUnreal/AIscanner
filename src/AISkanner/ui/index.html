@@ -51,19 +51,6 @@
   /* ---------- Start: ett spørsmål, én knapp ---------- */
   #start { align-items: center; justify-content: center; text-align: center; padding: 24px 24px 64px; gap: 24px; position: relative; }
   .storTittel { font: var(--t40); font-family: var(--visFont); letter-spacing: -.02em; text-wrap: balance; }
-  /* Sirkelen i midten = søk som bruker, ringen rundt = søk som admin */
-  .valg { position: relative; width: 264px; height: 264px; flex: none; }
-  .ring2 { position: absolute; inset: 0; border-radius: 50%; border: 0; cursor: pointer; padding: 0; background: var(--bla-myk); box-shadow: inset 0 0 0 1px rgba(10,95,192,.22); color: var(--bla); transition: background .15s; }
-  .ring2:hover { background: rgba(10,95,192,.15); }
-  .ring2 .rtekst { position: absolute; left: 0; right: 0; top: 18px; display: flex; align-items: center; justify-content: center; gap: 5px; font: 600 var(--t12); }
-  .sokKnapp {
-    position: absolute; left: 50%; top: 50%; width: 164px; height: 164px; margin: -82px 0 0 -82px; border-radius: 50%; border: 0; cursor: pointer;
-    background: var(--bla-knapp); color: #fff; font: var(--t28); font-family: var(--visFont);
-    box-shadow: 0 10px 30px rgba(10,95,192,.28); transition: transform .15s ease; z-index: 1;
-  }
-  .sokKnapp:hover { transform: scale(1.03); }
-  .sokKnapp:active, .ring2:active { transform: scale(.97); }
-  .hint { color: var(--dempet); max-width: 460px; }
   /* Hurtigsøk eller fullt søk av PC */
   .omfang { display: inline-flex; background: var(--fyll); border-radius: var(--r1); padding: 2px; gap: 2px; }
   .omfang button { border: 0; background: none; color: var(--dempet); border-radius: 6px; padding: 6px 16px; cursor: pointer; font-weight: 600; }
@@ -97,8 +84,6 @@
   .bryter button.valgt[data-r="ja"] { color: var(--bla); }
   @media (max-height: 700px) {
     #start { gap: 16px; }
-    .valg { width: 220px; height: 220px; }
-    .sokKnapp { width: 136px; height: 136px; margin: -68px 0 0 -68px; }
   }
 
   /* Språkvalg: øverst til høyre, alltid samme sted */
@@ -109,18 +94,8 @@
 
   /* ---------- Søker ---------- */
   #soker { align-items: center; justify-content: center; text-align: center; gap: 24px; }
-  /* Søkesirkelen fylles fra 0 til 100 % etter hvor langt søket faktisk har kommet */
-  .ringBoks { position: relative; width: 164px; height: 164px; }
-  .ring { width: 164px; height: 164px; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 5; stroke-linecap: round; }
-  .ring .spor { stroke: var(--linje); }
-  .ring .bue { stroke: var(--bla); stroke-dasharray: 276.46; stroke-dashoffset: 276.46; transition: stroke-dashoffset .35s ease; }
-  .ringBoks .prosent { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: var(--t28); font-family: var(--visFont); font-variant-numeric: tabular-nums; }
   .sokTittel { font: var(--t20); }
   .fremdrift { color: var(--dempet); font-variant-numeric: tabular-nums; min-height: 20px; }
-  .stegNa { list-style: none; margin: 8px auto 0; padding: 0; width: min(420px, 90vw); font: var(--t12); text-align: left; }
-  .stegNa li { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
-  .stegNa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ---------- Resultat: alt på én skjerm, ingen scrolling ---------- */
   #resultat { padding: 24px 32px 14px; gap: 16px; max-width: 1280px; width: 100%; margin: 0 auto; }
@@ -132,7 +107,6 @@
   .knapp.primar { background: var(--bla-knapp); color: #fff; }
   .knapp.tonal { background: var(--kort); color: var(--tekst); box-shadow: var(--skygge), inset 0 0 0 1px var(--linje); }
   .knapp:hover { filter: brightness(1.06); }
-  .risikoRad { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
   .bar { display: flex; gap: 2px; height: 6px; width: 280px; max-width: 100%; }
   .bar:empty { display: none; }
   .bar span { display: block; border-radius: 3px; }
@@ -193,8 +167,6 @@
   .rad .land { flex: none; max-width: 40%; display: inline-flex; align-items: center; gap: 6px; color: var(--dempet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rad .land .fare { color: var(--rod-tekst); font-weight: 600; }
   .rad .land.lokalt { color: var(--gronn-tekst); }
-  .rad .pil { color: var(--svak); display: inline-flex; }
-  .hoved.delt .rad .pil { display: none; }
   .hoved.delt .rad .land { max-width: 45%; }
   .fare { color: var(--rod-tekst); font-weight: 600; }
   .sider { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; height: 40px; color: var(--dempet); border-top: 1px solid var(--linje); }
@@ -213,8 +185,6 @@
   .detalj h2 { font: var(--t28); font-family: var(--visFont); letter-spacing: -.015em; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dMeta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--dempet); }
   .merke { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--r3); background: var(--flate); color: var(--tekst); font: 600 var(--t12); flex: none; }
-  .navnRad { display: flex; align-items: baseline; gap: 12px; flex: none; padding-right: 40px; }
-  .navnRad .dtype { color: var(--dempet); font: var(--t12); }
   .detalj p { color: var(--dempet); flex: none; }
   .detalj h3 { font: 600 var(--t12); margin: 14px 0 6px; color: var(--dempet); flex: none; }
   .detalj ul { list-style: none; display: flex; flex-direction: column; flex: none; background: var(--flate); border-radius: var(--r2); }
@@ -511,8 +481,6 @@
   .sokTittel { font: 600 22px/28px var(--visFont); letter-spacing: -.02em; }
   .sokNa { color: var(--dempet); margin-top: 4px; font-variant-numeric: tabular-nums; min-height: 20px; }
   #soker .prosent { position: static; font: 600 28px/34px var(--visFont); font-variant-numeric: tabular-nums; }
-  .sporBar { height: 8px; background: var(--fyll); border-radius: 999px; overflow: hidden; }
-  .fyllBar { height: 100%; width: 0; background: linear-gradient(90deg, #0066e0, #5ac8fa); border-radius: 999px; transition: width .3s ease; }
   .glass { background: var(--kortglass); backdrop-filter: blur(20px); border: 1px solid var(--linje); border-radius: var(--r2); padding: 18px; box-shadow: var(--skygge); }
   .kortTopp { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .kortTopp h3 { font: 600 14px/20px var(--tekstFont); }
@@ -764,7 +732,6 @@ const L = (no, en) => språk === "en" ? en : no;
 const merke = r => ({ rod: L("Høy", "High"), gul: L("Middels", "Medium"), gronn: L("Lav", "Low"), ukjent: L("Ukjent", "Unknown") }[r]);
 const RISIKOGRUPPER = ["rod", "ukjent", "gul", "gronn"];
 const STI = /[A-Za-z]:\\[^:*?"<>|()]+[^:*?"<>|()\s]/;
-const NETT = `<svg class="nett" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 20V10M7 20v-5M17 20V4"/></svg>`;
 
 let alle = [], info = {}, side = 0, valgt = null;
 // Risikofilter fra toppmenyen (Høy, Middels, Lav, Ukjent). null = alle.
@@ -909,10 +876,8 @@ function tegnBunn() {
 
 // Gruppert etter risiko: overskriften «Høy · 4» står én gang, så har hver rad bare en prikk.
 // Gruppetallet er hele gruppen, også når den fortsetter på neste side, så det stemmer med linja over.
-const RAD_H = 48, GRUPPE_H = 30;
 const PIL = `<svg class="ik" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>`;
 const SKJERM = `<svg class="ik" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="8" rx="1.5"/><path d="M5.5 13.5h5"/></svg>`;
-const CHEV = `<svg class="ik" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>`;
 const erLokal = f => f.lokalt || f.ingenLand === "Ingen · lokalt";
 // Pil og rødt bare for land der en tilkobling er sett. Land fra leverandøren alene vises dempet.
 const settLand = f => (f.senderTil || []).filter(l => l.sett);
@@ -1001,7 +966,7 @@ function apneNett() {
 function stoppNett() { if (!nettApen) return; nettApen = false; send({ type: "nettverk", pa: false }); merkMeny(); }
 function mottaNett(m) {
   if (!nettApen) return;
-  nett.admin = m.admin; nett.andre = m.andre; nett.andreNettleser = m.andreNettleser || 0; nett.udp = m.udp || []; nett.rader = m.rader || []; nett.tid = m.tid; nett.etw = m.etw; nett.lyttere = m.lyttere || []; nett.udpTyper = m.udpTyper || []; nett.kryptertDns = m.kryptertDns || []; nett.kilder = m.kilder || [];
+  nett.admin = m.admin; nett.andre = m.andre; nett.andreNettleser = m.andreNettleser || 0; nett.udp = m.udp || []; nett.rader = m.rader || []; nett.tid = m.tid; nett.etw = m.etw; nett.lyttere = m.lyttere || []; nett.udpTyper = m.udpTyper || []; nett.kryptertDns = m.kryptertDns || []; nett.kilder = m.kilder || []; nett.vakt = m.vakt || null;
   nett.p.push({ ut: m.ut, inn: m.inn, n: nett.rader.reduce((a, r) => a + r.n, 0) });
   if (nett.p.length > 120) nett.p.shift();
   const sett = new Set();

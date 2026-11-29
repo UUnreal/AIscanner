@@ -103,6 +103,7 @@ public sealed class Hovedvindu : Form
         w.Settings.IsZoomControlEnabled = false;
         w.Settings.IsPasswordAutosaveEnabled = false;
         w.Settings.IsGeneralAutofillEnabled = false;
+        w.Settings.AreHostObjectsAllowed = false;
         // Siden får aldri forlate seg selv eller åpne nye vinduer
         bool forste = true;
         w.NavigationStarting += (_, e) => { if (!forste) e.Cancel = true; forste = false; };
@@ -119,7 +120,12 @@ public sealed class Hovedvindu : Form
 
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AISkanner.ui.index.html")!;
         using var r = new StreamReader(s, Encoding.UTF8);
-        w.NavigateToString(await r.ReadToEndAsync());
+        var html = await r.ReadToEndAsync();
+        // Bare de to skriptene i selve fila får kjøre (hash i CSP i stedet for 'unsafe-inline'), så tekst som ved en feil blir HTML aldri kan kjøre skript
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            html = html.Replace("script-src 'unsafe-inline'", "script-src " + string.Join(" ", System.Text.RegularExpressions.Regex.Matches(html, "<script>(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline)
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => $"'sha256-{Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(m.Groups[1].Value)))}'")));
+        w.NavigateToString(html);
     }
 
     private static readonly string Rot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AISkanner");
