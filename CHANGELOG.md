@@ -23,7 +23,7 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
-## [2.60.1] - 2026-11-29
+## [2.60.2] - 2026-11-29
 
 ### Endret
 
