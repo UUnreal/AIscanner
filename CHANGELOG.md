@@ -23,7 +23,7 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
-## [2.60.1] - 2026-11-29
+## [2.60.2] - 2026-11-29
 
 ### Endret
 
@@ -31,6 +31,22 @@ Kategoriene er:
 - **Kortene:** land fra leverandøren uten målt tilkobling står som «ikke målt», så det ikke kan forveksles med målt trafikk.
 - **Skrift:** bruker Windows' egen systemskrift (Segoe UI Variable, Segoe UI) i programmet og på nettsiden.
 - **Demoen på nettsiden:** den lokale DeepSeek-modellfila står som «kjører lokalt» (kommer fra Kina, sender ingenting).
+- **Samme design i hele vinduet:** «Om AI-skanneren» er et glassark som resten, revisjonsbryteren er samme bryter som Bruker/Admin, Mapper-kartet har myke fliser med fargestripe i stedet for flate fargeblokker, og tomt resultat viser en grønn sirkel med hake. Risikotallene står to og to på smal skjerm.
+
+### Rettet
+
+- **Live nettverk, fanen AI-agenter:** viser nå det Vakt ser (agenter, programmer de starter, kommandoer maskert). Før sto den alltid på «Vakt starter med første søk», fordi vinduet aldri tok vare på Vakt-dataene.
+
+### Sikkerhet
+
+- **Vinduet kjører bare sine egne skript:** CSP-en bruker en SHA-256-hash av hvert skript i stedet for `'unsafe-inline'`. Skulle tekst fra PC-en (filnavn, mappenavn, programnavn) ved en feil bli HTML, kan den ikke kjøre skript eller snakke med programmet.
+- **WebView2:** vertsobjekter er slått av (`AreHostObjectsAllowed = false`); programmet bruker dem ikke.
+- **Testverktøyet `--test-server`** følger ikke omdirigeringer fra lokale porter (som selve skanneren).
+- **XSS-testen** i CI dekker nå også Live nettverk (alle faner og prosessdetaljer), Datagrunnlag (alle faner) og Mapper, kjører med samme CSP som programmet, og sjekker at CSP-en stopper innskutt skript.
+
+### Fjernet
+
+- Ubrukt kode: stiler og konstanter fra det gamle utseendet, og en ubrukt struktur i rålesingen av NTFS.
 
 ## [2.60.0] - 2026-11-29
 
