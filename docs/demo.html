@@ -39,8 +39,8 @@ function lag(en) {
   });
 }
 // Samme språk som valgt på forsiden
-var valgt; try { valgt = localStorage.sprak; } catch (e) {}
-var inn = '<script>' + (valgt ? 'Object.defineProperty(navigator,"language",{get:function(){return "' + (valgt === 'en' ? 'en-GB' : 'nb-NO') + '"}});' : '') + 'window.DEMO=' + JSON.stringify(lag()) + ';window.DEMO_EN=' + JSON.stringify(lag(1)) + ';window.DEMOINFO={sekunder:38};<\/script>'
+var valgt, morkt; try { valgt = localStorage.sprak; morkt = localStorage.tema === 'mork'; } catch (e) {}
+var inn = '<script>' + (valgt ? 'Object.defineProperty(navigator,"language",{get:function(){return "' + (valgt === 'en' ? 'en-GB' : 'nb-NO') + '"}});' : '') + (morkt ? 'addEventListener("DOMContentLoaded",function(){var b=document.querySelector("#tema [data-t=mork]");if(b)b.click()});' : '') + 'window.DEMO=' + JSON.stringify(lag()) + ';window.DEMO_EN=' + JSON.stringify(lag(1)) + ';window.DEMOINFO={sekunder:38};<\/script>'
   + '<style>.fanerad .segment,#maal,#lagre,#sokAdmin,.fordeling b{display:none!important}'
   + '#demoMerke{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99;display:flex;gap:12px;align-items:center;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(29,29,31,.88);color:#fff;font:500 14px/20px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}'
   + '#demoMerke a{color:#fff;background:#0a5fc0;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:600}html[lang=en] #demoMerke .no,html:not([lang=en]) #demoMerke .en{display:none}#demoMerke a:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>';

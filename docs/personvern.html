@@ -8,13 +8,13 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="Personvernerklæring for AI-skanner. Privacy policy for AI Scanner.">
 <style>
-:root { --bg: #f3f3f5; --kort: #fff; --tekst: #1b1b1f; --dempet: #5e5e68; --bla: #0a5fc0;
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --bg: #161618; --kort: #202024; --tekst: #ececf0; --dempet: #a3a3ad; --bla: #5aa2f0; } }
+:root { --bg: #eef1f6; --kort: rgba(255,255,255,.86); --tekst: #111318; --dempet: #5c6475; --bla: #0066e0; --linje: rgba(17,19,24,.08);
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --vis: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--tekst); font: 16px/26px var(--font); }
+body { background: radial-gradient(circle at 18% 6%, rgba(0,122,255,.14), transparent 40%), radial-gradient(circle at 88% 60%, rgba(175,82,222,.11), transparent 45%), var(--bg); background-attachment: fixed; color: var(--tekst); font: 16px/26px var(--font); }
 main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
-section { background: var(--kort); border-radius: 16px; padding: 24px; margin-top: 24px; }
+section { background: var(--kort); border-radius: 18px; padding: 24px; margin-top: 24px; border: 1px solid var(--linje); box-shadow: 0 6px 24px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.04); }
+h1, h2 { font-family: var(--vis); letter-spacing: -.02em; }
 h1 { font-size: 32px; line-height: 40px; }
 h2 { font-size: 22px; line-height: 30px; margin-bottom: 8px; }
 h3 { font-size: 17px; margin-top: 20px; }

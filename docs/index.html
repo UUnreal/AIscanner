@@ -4,100 +4,145 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-skanner</title>
+<title>FindHiddenAI</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="description" content="Gratis program som finner AI på en Windows-PC. Leser bare, lagrer ingenting. Free tool that finds AI on a Windows PC. Read-only, stores nothing.">
 <style>
+/* Samme design som programmet: samme farger, skrift, glass og kort. Lys/mørk velges av den som leser. */
 :root {
-  --bg: #f3f3f5; --kort: #fff; --tekst: #1b1b1f; --dempet: #5e5e68; --linje: rgba(20,20,40,.08);
-  --bla: #0a5fc0; --knapp: #0a5fc0; --rod: #d14b41; --gul: #c98a17; --gronn: #2f9a5a;
-  --skygge: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --vis: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --bg: #eef1f6; --kort: #ffffff; --tekst: #111318; --dempet: #5c6475; --linje: rgba(17,19,24,.08); --fyll: rgba(17,19,24,.06);
+  --bla: #0066e0; --bla-knapp: #0066e0; --bla-myk: rgba(0,102,224,.10);
+  --rod: #ff3b30; --gul: #e69500; --gronn: #28a745; --gronn-tekst: #1e7e34; --gronn-myk: rgba(40,167,69,.12);
+  --glass: rgba(255,255,255,.72); --kortglass: rgba(255,255,255,.86);
+  --amb1: rgba(0,122,255,.14); --amb2: rgba(175,82,222,.11);
+  --skygge: 0 6px 24px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.04);
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --vis: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #161618; --kort: #202024; --tekst: #ececf0; --dempet: #a3a3ad; --linje: rgba(255,255,255,.07);
-  --bla: #5aa2f0; --knapp: #1f6bc4; --rod: #e0675d; --gul: #d6a24a; --gronn: #5fb37c; --skygge: none;
-} }
+html.mork {
+  --bg: #101216; --kort: #1b1e24; --tekst: #f2f3f5; --dempet: #a1a7b3; --linje: rgba(255,255,255,.08); --fyll: rgba(255,255,255,.07);
+  --bla: #4da3ff; --bla-knapp: #0a6cdf; --bla-myk: rgba(77,163,255,.14);
+  --rod: #ff6961; --gul: #ffb340; --gronn: #30d158; --gronn-tekst: #5fdc80; --gronn-myk: rgba(48,209,88,.14);
+  --glass: rgba(28,31,37,.72); --kortglass: rgba(32,35,42,.86);
+  --amb1: rgba(10,132,255,.16); --amb2: rgba(191,90,242,.10); --skygge: 0 1px 2px rgba(0,0,0,.3);
+}
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--tekst); font: 16px/24px var(--font); -webkit-font-smoothing: antialiased; }
-.inn { max-width: 960px; margin: 0 auto; padding: 0 16px; }
-nav { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--linje);
-  background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-nav .inn { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: center; min-height: 56px; padding-top: 8px; padding-bottom: 8px; font-weight: 600; }
-:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; border-radius: 4px; }
+html { background: var(--bg); color-scheme: light; } html.mork { color-scheme: dark; }
+body { background: radial-gradient(circle at 18% 6%, var(--amb1), transparent 40%), radial-gradient(circle at 88% 60%, var(--amb2), transparent 45%), var(--bg); background-attachment: fixed;
+  color: var(--tekst); font: 16px/24px var(--font); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+.inn { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.toppbar { position: sticky; top: 0; z-index: 10; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); border-bottom: 1px solid var(--linje); }
+.toppbar .inn { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.merkenavn { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.merkenavn .logo { width: 28px; height: 28px; flex: none; }
+.merkenavn b { font: 600 17px/22px var(--vis); letter-spacing: -.02em; }
+.toppHoyre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lenker a { color: var(--dempet); text-decoration: none; font: 600 14px/20px var(--font); padding: 8px 6px; display: inline-block; border-radius: 8px; }
+.lenker a:hover { color: var(--tekst); background: var(--fyll); }
+.segmentert { display: inline-flex; background: var(--fyll); padding: 3px; border-radius: 11px; border: 1px solid var(--linje); }
+.segmentert button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: 600 13px/18px var(--font); color: var(--dempet); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; transition: background .18s, color .18s; }
+.segmentert button[aria-pressed="true"] { background: var(--kort); color: var(--tekst); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+.segmentert svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+#sprak svg { width: 18px; height: 13px; stroke: none; border-radius: 2px; }
+:focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; border-radius: 6px; }
 #dok:focus { outline: none; }
-nav button { font: 14px var(--font); color: var(--bla); background: none; border: 0; cursor: pointer; padding: 8px 0; margin-left: 16px; }
-header { text-align: center; padding: 88px 0 48px; }
-h1 { font: 700 56px/64px var(--vis); letter-spacing: -.03em; text-wrap: balance; }
-.under { font-size: 21px; line-height: 30px; color: var(--dempet); max-width: 600px; margin: 16px auto 32px; text-wrap: balance; }
-.knapp { display: inline-flex; align-items: center; min-height: 48px; background: var(--knapp); color: #fff; text-decoration: none; font-weight: 600; padding: 0 28px; border-radius: 999px; transition: transform .2s, filter .2s; }
-.knapp:hover { filter: brightness(1.08); } .knapp:active { transform: scale(.97); }
-.fakta { margin-top: 16px; font-size: 14px; color: var(--dempet); }
-.prikker { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
-.prikker i { width: 12px; height: 12px; border-radius: 50%; }
-h2 { font: 600 28px/36px var(--vis); letter-spacing: -.015em; margin: 56px 0 20px; }
-.rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.demo { width: min(1040px, 100vw - 32px); margin: 0 0 24px 50%; transform: translateX(-50%); }
-.demo img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--linje);
-  box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 24px 64px rgba(20,20,40,.14); }
-@media (prefers-color-scheme: dark) { .demo img { box-shadow: 0 24px 64px rgba(0,0,0,.6); } }
-@media (max-width: 600px) { .demo { width: min(340px, 100vw - 48px); } .demo img { border-radius: 28px; } }
-.demolenke { display: block; border-radius: inherit; } .demolenke:hover img { transform: translateY(-2px); } .demo img { transition: transform .3s; }
-.demo figcaption a { color: var(--bla); font-weight: 600; }
+.helt { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 32px; align-items: center; padding: 72px 0 48px; }
+h1 { font: 600 52px/60px var(--vis); letter-spacing: -.035em; text-wrap: balance; }
+.under { font-size: 20px; line-height: 30px; color: var(--dempet); max-width: 560px; margin: 16px 0 28px; text-wrap: pretty; }
+.knapper { display: flex; flex-wrap: wrap; gap: 12px; }
+.knapp { display: inline-flex; align-items: center; min-height: 48px; background: var(--bla-knapp); color: #fff; text-decoration: none; font-weight: 600; padding: 0 24px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,102,224,.25); transition: transform .2s, filter .2s; }
+.knapp.rolig { background: var(--kortglass); color: var(--tekst); border: 1px solid var(--linje); box-shadow: var(--skygge); }
+.knapp:hover { filter: brightness(1.06); transform: translateY(-1px); } .knapp:active { transform: scale(.97); }
+.fakta { margin-top: 16px; font-size: 14px; line-height: 21px; color: var(--dempet); }
+.orbBoks { position: relative; width: min(280px, 70vw); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; }
+.orbGlod { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(0,122,255,.28) 0%, rgba(0,122,255,.05) 70%, transparent 100%); animation: pust 3.6s ease-in-out infinite; }
+@keyframes pust { 0%, 100% { transform: scale(.95); opacity: .75; } 50% { transform: scale(1.08); opacity: 1; } }
+.orb { position: relative; width: 78%; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255,255,255,.85); background: linear-gradient(155deg, #ffffff, #e8f1ff); box-shadow: 0 18px 40px rgba(0,122,255,.2), inset 0 2px 6px rgba(255,255,255,.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; transition: transform .22s; }
+.orb:hover { transform: scale(1.04); }
+.orb b { font: 600 30px/36px var(--vis); color: #0066e0; } .orb span { font: 13px/18px var(--font); color: #5c6475; }
+html.mork .orb { border-color: rgba(255,255,255,.18); background: linear-gradient(155deg, #2a2f38, #1c2230); box-shadow: 0 18px 40px rgba(10,132,255,.25), inset 0 1px 2px rgba(255,255,255,.12); }
+html.mork .orb b { color: #4da3ff; } html.mork .orb span { color: #a1a7b3; }
+.piller { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.piller span { font: 600 12px/16px var(--font); color: var(--dempet); background: var(--kortglass); border: 1px solid var(--linje); padding: 6px 12px; border-radius: 999px; }
+.piller .gronn { color: var(--gronn-tekst); background: var(--gronn-myk); border-color: transparent; }
+h2 { font: 600 28px/36px var(--vis); letter-spacing: -.02em; margin: 64px 0 20px; }
+.rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.fire { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.kort { background: var(--kortglass); border-radius: 18px; padding: 24px; box-shadow: var(--skygge); border: 1px solid var(--linje); }
+.kort h3 { font: 600 17px/24px var(--vis); margin-bottom: 6px; letter-spacing: -.01em; }
+.kort p { color: var(--dempet); font-size: 15px; line-height: 23px; }
+.demo { margin: 8px 0 0; }
+.demo img { width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid var(--linje); box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 24px 64px rgba(15,23,42,.14); transition: transform .3s; }
+html.mork .demo img { box-shadow: 0 24px 64px rgba(0,0,0,.6); }
+.demolenke { display: block; border-radius: 18px; } .demolenke:hover img { transform: translateY(-2px); }
 .demo figcaption { font-size: 14px; color: var(--dempet); text-align: center; margin-top: 12px; }
-.fire { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
-.kort { background: var(--kort); border-radius: 14px; padding: 24px; box-shadow: var(--skygge); border: 1px solid var(--linje); }
-.kort h3 { font: 600 18px/24px var(--vis); margin-bottom: 8px; }
-.kort p { color: var(--dempet); font-size: 15px; }
-.gratis { text-align: center; padding: 48px 24px; margin-top: 56px; }
+.demo figcaption a, footer a, .dok a, .om a { color: var(--bla); font-weight: 600; }
+.om { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
+.om .bokstav { width: 56px; height: 56px; border-radius: 16px; background: var(--bla-myk); color: var(--bla); display: grid; place-items: center; font: 600 24px/1 var(--vis); }
+.om p { color: var(--dempet); max-width: 640px; } .om p + p { margin-top: 8px; }
+.gratis { text-align: center; padding: 48px 24px; margin-top: 64px; }
 .gratis p { color: var(--dempet); max-width: 560px; margin: 8px auto 24px; }
-footer { padding: 48px 0; font-size: 13px; color: var(--dempet); text-align: center; }
-footer a { color: var(--bla); }
-.lenker a { color: var(--bla); text-decoration: none; font: 14px var(--font); margin-left: 16px; padding: 8px 0; display: inline-block; }
-.lenker a:first-child { margin-left: 0; }
+footer { padding: 48px 0; font-size: 13px; line-height: 21px; color: var(--dempet); text-align: center; }
 .dok { display: none; max-width: 760px; margin: 0 auto; padding: 24px 0 48px; overflow-wrap: anywhere; }
 body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 .dok h1 { font-size: 36px; line-height: 44px; margin: 16px 0; } .dok h2 { margin: 40px 0 12px; font-size: 24px; line-height: 32px; } .dok h3 { margin: 24px 0 8px; font: 600 18px/24px var(--vis); }
 .dok p, .dok ul, .dok ol, .dok blockquote { margin: 8px 0; color: var(--dempet); } .dok li { margin: 4px 0; } .dok ul, .dok ol { padding-left: 24px; }
 .dok blockquote { border-left: 3px solid var(--linje); padding-left: 12px; }
-.dok code { font: 13px ui-monospace, Consolas, monospace; background: var(--linje); padding: 1px 4px; border-radius: 4px; }
+.dok code { font: 13px ui-monospace, Consolas, monospace; background: var(--fyll); padding: 1px 4px; border-radius: 4px; }
 .dok table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 14px; margin: 12px 0; } .dok td, .dok th { border: 1px solid var(--linje); padding: 6px 10px; text-align: left; vertical-align: top; }
-.dok a { color: var(--bla); }
-[lang="en"] .no, [lang="no"] .en { display: none; }
-@media (max-width: 600px) { h1 { font-size: 40px; line-height: 46px; } .under { font-size: 18px; line-height: 26px; } header { padding: 48px 0 32px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[lang="en"] .no, [lang="no"] .en, html.mork .lysbilde, html:not(.mork) .morkbilde { display: none; }
+@media (max-width: 600px) { .demo { max-width: 340px; margin-left: auto; margin-right: auto; } .demo img { border-radius: 28px; } }
+@media (max-width: 760px) { .helt { grid-template-columns: 1fr; padding: 40px 0 24px; } .orbBoks { width: 200px; grid-row: 1; } h1 { font-size: 38px; line-height: 44px; } .under { font-size: 18px; line-height: 27px; } .lenker { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<nav><div class="inn"><a href="#" style="color:inherit;text-decoration:none">AI-skanner</a><span class="lenker"><a href="#hva-den-leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><button onclick="sett(document.documentElement.lang=='no'?'en':'no',1)"><span class="no">English</span><span class="en">Norsk</span></button></span></div></nav>
+<header class="toppbar"><div class="inn">
+  <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b></a>
+  <div class="toppHoyre">
+    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#hva-den-leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
+    <div class="segmentert" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" aria-label="Lys / Light" title="Lys / Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" aria-label="Mørk / Dark" title="Mørk / Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
+    <div class="segmentert" id="sprak" role="group" aria-label="Språk / Language"><button data-l="no" lang="no"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</button><button data-l="en" lang="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button></div>
+  </div>
+</div></header>
 <div class="inn">
 <main>
 <div class="dok"><p class="en">This page is in Norwegian only for now.</p><div id="dok" tabindex="-1" aria-live="polite"><p>…</p></div></div>
 <div class="forside">
 
-<header>
-  <div class="prikker" aria-hidden="true"><i style="background:var(--rod)"></i><i style="background:var(--gul)"></i><i style="background:var(--gronn)"></i></div>
-  <h1 class="no">Se all AI på PC-en</h1>
-  <h1 class="en">See all AI on your PC</h1>
-  <p class="under no">Finner AI-agenter, lokale modeller og skygge-AI på en Windows-PC, og sorterer dem etter risiko. Én knapp.</p>
-  <p class="under en">Finds AI agents, local models and shadow AI on a Windows PC, and sorts them by risk. One button.</p>
-  <a class="knapp" href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe"><span class="no">Last ned gratis for Windows</span><span class="en">Download free for Windows</span></a>
-  <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Én fil, ingen installasjon · Åpen kildekode (MIT)</p>
-  <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>One file, no install · Open source (MIT)</p>
-</header>
+<section class="helt">
+  <div>
+    <h1 class="no">Se all AI på PC-en</h1>
+    <h1 class="en">See all AI on your PC</h1>
+    <p class="under no">Finner AI-agenter, lokale modeller og skygge-AI på en Windows-PC, og sorterer dem etter risiko. Én knapp.</p>
+    <p class="under en">Finds AI agents, local models and shadow AI on a Windows PC, and sorts them by risk. One button.</p>
+    <div class="knapper">
+      <a class="knapp" href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe"><span class="no">Last ned gratis for Windows</span><span class="en">Download free for Windows</span></a>
+      <a class="knapp rolig" href="demo.html"><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a>
+    </div>
+    <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Én fil, ingen installasjon · Åpen kildekode (MIT)</p>
+    <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>One file, no install · Open source (MIT)</p>
+    <div class="piller"><span class="gronn no">100 % lokalt</span><span class="gronn en">100 % local</span><span class="no">Leser bare</span><span class="en">Read-only</span><span class="no">Lagrer ingenting</span><span class="en">Stores nothing</span><span class="no">Ingen konto</span><span class="en">No account</span></div>
+  </div>
+  <div class="orbBoks" aria-hidden="true"><div class="orbGlod"></div><a class="orb" href="demo.html" tabindex="-1"><b class="no">Søk</b><b class="en">Scan</b><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a></div>
+</section>
 <figure class="demo">
-  <a href="demo.html" class="demolenke no"><picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="demo-mobil-mork.webp" width="780" height="1520">
+  <a href="demo.html" class="demolenke no lysbilde"><picture>
     <source media="(max-width: 600px)" srcset="demo-mobil-lys.webp" width="780" height="1520">
-    <source media="(prefers-color-scheme: dark)" srcset="demo-mork.webp" width="2400" height="1560">
-    <img src="demo-lys.webp" width="2400" height="1560" alt="Skjermbilde av AI-skanner: funn sortert etter risiko, med navn, type og land.">
+    <img src="demo-lys.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: funn som kort sortert etter risiko, med navn, sted og land.">
   </picture></a>
-  <a href="demo.html" class="demolenke en"><picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="demo-en-mobil-mork.webp" width="780" height="1520">
+  <a href="demo.html" class="demolenke no morkbilde"><picture>
+    <source media="(max-width: 600px)" srcset="demo-mobil-mork.webp" width="780" height="1520">
+    <img src="demo-mork.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: funn som kort sortert etter risiko, med navn, sted og land.">
+  </picture></a>
+  <a href="demo.html" class="demolenke en lysbilde"><picture>
     <source media="(max-width: 600px)" srcset="demo-en-mobil-lys.webp" width="780" height="1520">
-    <source media="(prefers-color-scheme: dark)" srcset="demo-en-mork.webp" width="2400" height="1560">
-    <img src="demo-en-lys.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of AI-skanner: findings sorted by risk, with name, type and country.">
+    <img src="demo-en-lys.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: findings as cards sorted by risk, with name, location and country.">
+  </picture></a>
+  <a href="demo.html" class="demolenke en morkbilde"><picture>
+    <source media="(max-width: 600px)" srcset="demo-en-mobil-mork.webp" width="780" height="1520">
+    <img src="demo-en-mork.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: findings as cards sorted by risk, with name, location and country.">
   </picture></a>
   <figcaption><span class="no">Oppdiktede funn. <a href="demo.html">Prøv demoen</a>: trykk på et funn for å se hvor det ligger og hvor det sender data.</span><span class="en">Made-up findings. <a href="demo.html">Try the demo</a>: tap a finding to see where it is and where it sends data.</span></figcaption>
 </figure>
@@ -136,6 +181,18 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort en"><h3>No AI inside</h3><p>Fixed, open rules with sources. Same PC, same answer. No account, no cloud.</p></div>
 </div>
 
+<h2 class="no" id="om">Om meg</h2>
+<h2 class="en">About me</h2>
+<div class="kort om">
+  <div class="bokstav" aria-hidden="true">J</div>
+  <div>
+    <p class="no">Jeg heter Jørund og jobber med å sikre identitet og AI-agenter i Microsoft-miljøer. Jeg laget FindHiddenAI fordi folk og bedrifter ikke ser hvilken AI som kjører på PC-ene deres, og hva den får lov til.</p>
+    <p class="en">My name is Jørund. I work on securing identity and AI agents in Microsoft environments. I made FindHiddenAI because people and businesses cannot see which AI runs on their PCs, and what it is allowed to do.</p>
+    <p class="no">Kontakt: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a></p>
+    <p class="en">Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a></p>
+  </div>
+</div>
+
 <div class="kort gratis">
   <h2 class="no" style="margin:0">Gratis for alle</h2>
   <h2 class="en" style="margin:0">Free for everyone</h2>
@@ -153,9 +210,14 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 </div>
 <script>
 // Språket følger PC-en til man velger selv; da huskes valget (også i demoen)
-function sett(l, lagre) { document.documentElement.lang = l; if (lagre) try { localStorage.sprak = l; } catch (e) {} }
-var l; try { l = localStorage.sprak; } catch (e) {}
-sett(l || (/^(nb|nn|no)/i.test(navigator.language) ? 'no' : 'en'));
+function trykk(id, k, v) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[k] === v); }); }
+function sett(l, lagre) { document.documentElement.lang = l; trykk('sprak', 'l', l); if (lagre) try { localStorage.sprak = l; } catch (e) {} }
+// Lys eller mørk velger du selv (starter lyst), som i programmet
+function tema(t, lagre) { document.documentElement.classList.toggle('mork', t === 'mork'); trykk('tema', 't', t); if (lagre) try { localStorage.tema = t; } catch (e) {} }
+var l, t; try { l = localStorage.sprak; t = localStorage.tema; } catch (e) {}
+sett(l || (/^(nb|nn|no)/i.test(navigator.language) ? 'no' : 'en')); tema(t === 'mork' ? 'mork' : 'lys');
+document.getElementById('sprak').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) sett(b.dataset.l, 1); });
+document.getElementById('tema').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tema(b.dataset.t, 1); });
 </script>
 <script src="marked.min.js"></script>
 <script>
