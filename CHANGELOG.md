@@ -23,6 +23,17 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.0] - 2026-11-29
+
+### Endret
+
+- **Nytt utseende etter Jørunds mal:** glass-skinne til venstre med Start, Søk og Resultat, toppbar med FindHiddenAI og valget Bruker/Admin, og en pustende søkeknapp midt på startskjermen.
+- **Søket** viser en linje som fylles etter hvor langt søket har kommet, og sjekkene som går nå med hvor mye hver har lest.
+- **Resultatet** viser store tall for hver risiko (trykk for å filtrere) og funnene som kort med navn, risiko, hva det er, hvor det ligger og hvor dataene går. Hele stien kan kopieres.
+- **Detaljene** glir inn som et ark fra høyre (nedenfra på smal skjerm). Esc eller trykk utenfor lukker.
+- **Admin** viser Nettverk, Datagrunnlag, sjekkene, Land/A–Å og tekniske linjer på kortene, og søker som administrator. Bruker viser bare det enkle. Programmet starter i Admin når det kjører som administrator.
+- Lyst og mørkt tema, all tekst minst 4,5:1 (WCAG AA).
+
 ## [2.59.1] - 2026-11-24
 
 ### Endret
