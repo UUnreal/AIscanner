@@ -246,7 +246,7 @@ Siden kan også åpnes i en vanlig nettleser. Da brukes eksempeldata (`demo()`),
 | Valg | Grunn |
 |---|---|
 | C# og .NET Framework 4.8 | Følger med Windows. Programmet ble 3,7 MB i stedet for 159 MB med .NET 8. PowerShell ble stoppet av EDR. |
-| WebView2 | Gir Apple-utseendet. Følger med Windows 10 og 11, og brukes også av nye Outlook og Teams. |
+| WebView2 | Gir det rene utseendet. Følger med Windows 10 og 11, og brukes også av nye Outlook og Teams. |
 | `winsqlite3.dll` | SQLite som følger med Windows, så vi slipper en ekstra DLL. `immutable` gjør at historikken kan leses uten å kopiere fila og uten låser. |
 | Egen YARA-motor | libyara er en usignert, innebygd DLL som EDR reagerer på. Vi bestemmer selv hvor mye som leses. |
 | Ingen minnelesing av prosesser | v0.3 åpnet `lsass` med lesetilgang og ble stoppet av Defender og Sentinel. |

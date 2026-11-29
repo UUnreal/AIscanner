@@ -279,7 +279,7 @@ public sealed class Hovedvindu : Form
             fremdrift.Tick += (_, _) =>
             {
                 var antall = aktiv.Logg.Antall.GroupBy(x => x.Sjekk).ToDictionary(g => g.Key, g => g.Sum(x => x.Antall));
-                Send(new { type = "fremdrift", mapper = aktiv.MapperLest, sekunder = (int)klokke.Elapsed.TotalSeconds, fullt = aktiv.Fullt,
+                Send(new { type = "fremdrift", mapper = aktiv.MapperLest, sekunder = (int)klokke.Elapsed.TotalSeconds, fullt = aktiv.Fullt, sted = aktiv.Logg.Sist,
                     steg = aktiv.Steg.OrderBy(k => k.Key).Select(k => new { navn = _engelsk ? Engelsk.Til(k.Key) : k.Key, s = k.Value, n = antall.TryGetValue(k.Key, out var a) ? a : 0 }) });
             };
             fremdrift.Start();

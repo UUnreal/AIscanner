@@ -45,6 +45,14 @@ public sealed class Tilgangslogg
     public Kart Kart { get; } = new();
     public bool Avkortet => _lagt > MaksOppforinger;
 
+    /// <summary>Mappen eller fila søket leste sist (bare stier på disk, aldri nettadresser). Vises mens søket går.</summary>
+    public string? Sist => Volatile.Read(ref _sist);
+    private string? _sist;
+    private static void SettSist(Tilgangslogg l, string sti)
+    {
+        if (sti.Length > 2 && sti[1] == ':' && (sti[2] == '\\' || sti[2] == '/') && char.IsLetter(sti[0])) Volatile.Write(ref l._sist, sti);
+    }
+
     /// <summary>Antall per sjekk, type og utfall. Telles også når lista er full.</summary>
     public IEnumerable<(string Sjekk, string Hva, Utfall Utfall, int Antall)> Antall =>
         _antall.Select(x => (x.Key.Sjekk, x.Key.Hva, x.Key.Utfall, x.Value)).OrderBy(x => x.Sjekk, StringComparer.Ordinal).ThenBy(x => x.Hva, StringComparer.Ordinal);
@@ -60,6 +68,7 @@ public sealed class Tilgangslogg
         var sjekk = Navn;
         l._antall.AddOrUpdate((sjekk, hva, utfall), 1, (_, n) => n + 1);
         l.Kart.Legg(Kart.Plass(hva, mal), sjekk, utfall, detalj);
+        SettSist(l, mal);
         if (Interlocked.Increment(ref l._lagt) <= MaksOppforinger) l._liste.Enqueue(new Tilgang(DateTime.Now, sjekk, hva, mal, utfall, detalj));
     }
 
@@ -83,6 +92,7 @@ public sealed class Tilgangslogg
         if (l == null) return;
         l._antall.AddOrUpdate((Navn, "Mappe", utfall), 1, (_, x) => x + 1);
         l.Kart.Legg(Kart.Plass("Mappe", mappe), Navn, utfall, detalj, filer, bytes);
+        SettSist(l, mappe);
         if (utfall == Utfall.Lest && l._talteMapper.TryAdd(mappe.TrimEnd('\\', '/'), 0))
         {
             string? rot = null;
