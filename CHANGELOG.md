@@ -31,6 +31,7 @@ Kategoriene er:
 - **Kortene:** land fra leverandøren uten målt tilkobling står som «ikke målt», så det ikke kan forveksles med målt trafikk.
 - **Skrift:** bruker Windows' egen systemskrift (Segoe UI Variable, Segoe UI) i programmet og på nettsiden.
 - **Demoen på nettsiden:** den lokale DeepSeek-modellfila står som «kjører lokalt» (kommer fra Kina, sender ingenting).
+- **Samme design i hele vinduet:** «Om AI-skanneren» er et glassark som resten, revisjonsbryteren er samme bryter som Bruker/Admin, Mapper-kartet har myke fliser med fargestripe i stedet for flate fargeblokker, og tomt resultat viser en grønn sirkel med hake. Risikotallene står to og to på smal skjerm.
 
 ### Rettet
 

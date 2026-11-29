@@ -610,6 +610,26 @@
     .ark { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 86%; transform: translateY(calc(100% + 20px)); }
   }
   @media (max-width: 480px) { .merkenavn b { display: none; } .sprak button { padding: 4px 8px; } }
+  /* 2.60.2: resten av vinduet i samme design (Om, Mapper, tomt resultat, smal skjerm) */
+  .om { background: rgba(15,23,42,.22); backdrop-filter: blur(3px); }
+  .om.apen .omKort { animation: inn .28s cubic-bezier(.22,1,.36,1); }
+  .omKort { background: var(--ark); backdrop-filter: blur(36px) saturate(180%); border: 1px solid var(--linje); border-radius: 22px; box-shadow: 0 28px 70px rgba(15,23,42,.18), 0 4px 16px rgba(15,23,42,.06); padding: 24px 28px; }
+  .omKort h2 { font: 600 20px/28px var(--visFont); letter-spacing: -.02em; }
+  .omRad { background: var(--kortglass); border: 1px solid var(--linje); border-radius: 14px; padding: 12px 16px; }
+  .bryter { background: var(--fyll); border: 1px solid var(--linje); border-radius: 11px; padding: 3px; }
+  .bryter button { border-radius: 8px; padding: 6px 14px; font: 600 13px/18px var(--tekstFont); }
+  .skVindu { background: rgba(15,23,42,.22); backdrop-filter: blur(3px); border-radius: 14px; }
+  .skKort { border: 1px solid var(--linje); box-shadow: 0 28px 70px rgba(15,23,42,.18); }
+  .skFlis.niva1.r0, .skFlis.niva1.r1, .skFlis.niva1.r2 { background: var(--kortglass); }
+  .skFlis.niva2.r0 { background: linear-gradient(180deg, var(--gronn-myk), var(--kortglass) 75%); box-shadow: inset 0 3px 0 var(--gronn); }
+  .skFlis.niva2.r1 { background: linear-gradient(180deg, var(--gul-myk), var(--kortglass) 75%); box-shadow: inset 0 3px 0 var(--gul); }
+  .skFlis.niva2.r2 { background: linear-gradient(180deg, var(--rod-myk), var(--kortglass) 75%); box-shadow: inset 0 3px 0 var(--rod); }
+  .fordeling .ingenAi { background: var(--kortglass); border: 1px solid var(--linje); border-radius: 16px; padding: 14px 18px; box-shadow: var(--skygge); }
+  .tomOrb { grid-column: 1 / -1; margin: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 32px 16px; text-align: center; color: var(--dempet); }
+  .tomOrb .orb { cursor: default; color: var(--gronn-tekst); } .tomOrb .orb:hover, .tomOrb .orb:active { transform: none; }
+  .tomOrb .orb svg { width: 56px; height: 56px; }
+  .tomOrb .orbGlod { background: radial-gradient(circle, rgba(40,167,69,.24) 0%, rgba(40,167,69,.04) 70%, transparent 100%); }
+  @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
 </style>
 </head>
 <body>
@@ -904,7 +924,7 @@ const chipTekst = f => f.gruppe === "spor" ? L("Mulig spor", "Possible trace") :
 function tegnListe() {
   const l = $("liste");
   $("sider").innerHTML = "";
-  if (!alle.length) { l.innerHTML = `<div class="tom">${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</div>`; return; }
+  if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
   side = 0;
   let forrige = null, html = "";
