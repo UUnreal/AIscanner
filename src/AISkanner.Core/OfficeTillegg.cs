@@ -64,7 +64,7 @@ public sealed partial class Skanner
                 try { tekst = File.ReadAllText(fil.FullName); Tilgangslogg.Tell("Fil", Utfall.Lest, sted: fil.FullName, detalj: "Office-tillegg: bare navn og beskrivelse"); }
                 catch (Exception e) { Tilgangslogg.Feil("Fil", fil.FullName, e); continue; }
                 if (tekst.IndexOf("<OfficeApp", StringComparison.Ordinal) < 0) continue;
-                string? Felt(string n) => Regex.Match(tekst, $@"<{n}\s+DefaultValue=""([^""]{{1,200}})""") is { Success: true } m ? m.Groups[1].Value : null;
+                string? Felt(string n) => Monstre.Hent($@"<{n}\s+DefaultValue=""([^""]{{1,200}})""").Match(tekst) is { Success: true } m ? m.Groups[1].Value : null;
                 var navn = Felt("DisplayName");
                 if (navn != null) VurderOfficeTillegg("Office", navn, Felt("Description"), Path.GetFileName(fil.FullName), fil.FullName, "nettbasert tillegg");
             }

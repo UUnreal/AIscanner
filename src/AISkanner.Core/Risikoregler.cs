@@ -207,7 +207,7 @@ public static class Risikoregler
             if (string.IsNullOrEmpty(kilde)) continue;
             // Første kjente navn i teksten vinner: "Sider: ChatGPT Sidebar" kommer fra Sider, ikke OpenAI
             var treff = regler.Selskapsland
-                .Select(x => (x.Key, x.Value, M: Regex.Match(kilde!, @"(?<![\p{L}\d])" + Regex.Escape(x.Key) + @"(?![\p{L}\d])", RegexOptions.IgnoreCase)))
+                .Select(x => (x.Key, x.Value, M: Monstre.Hent(@"(?<![\p{L}\d])" + Regex.Escape(x.Key) + @"(?![\p{L}\d])", RegexOptions.IgnoreCase).Match(kilde!)))
                 .Where(x => x.M.Success).OrderBy(x => x.M.Index).ThenByDescending(x => x.Key.Length).FirstOrDefault();
             if (treff.Key != null)
             {

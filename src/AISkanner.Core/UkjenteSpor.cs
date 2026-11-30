@@ -648,10 +648,10 @@ public sealed partial class Skanner
                 // "*": alle versjoner (navnetyveri som claud-code)
                 if (v == "*")
                 {
-                    if (Regex.IsMatch(tekst, $@"(?<![\w\-/.@]){Regex.Escape(d.Navn)}@\d|/{Regex.Escape(d.Navn)}/-/", RegexOptions.IgnoreCase)) return d.Navn;
+                    if (Monstre.Hent($@"(?<![\w\-/.@]){Regex.Escape(d.Navn)}@\d|/{Regex.Escape(d.Navn)}/-/", RegexOptions.IgnoreCase).IsMatch(tekst)) return d.Navn;
                     continue;
                 }
-                if (Regex.IsMatch(tekst, $@"(?<![\w\-/.@]){Regex.Escape(d.Navn)}@{Regex.Escape(v)}(?![\w.\-])|/{Regex.Escape(d.Navn)}/-/{Regex.Escape(kort)}-{Regex.Escape(v)}\.tgz", RegexOptions.IgnoreCase))
+                if (Monstre.Hent($@"(?<![\w\-/.@]){Regex.Escape(d.Navn)}@{Regex.Escape(v)}(?![\w.\-])|/{Regex.Escape(d.Navn)}/-/{Regex.Escape(kort)}-{Regex.Escape(v)}\.tgz", RegexOptions.IgnoreCase).IsMatch(tekst))
                     return $"{d.Navn} {v}";
             }
         return null;
