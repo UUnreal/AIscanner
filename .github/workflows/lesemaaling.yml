@@ -1,0 +1,30 @@
+name: Lesemaaling
+# Midlertidig: måler fillisting og filåpning på NTFS fra .NET Framework 4.8. Slettes før merge.
+on:
+  pull_request:
+    paths: ['verktoy/lesemaaling/**', '.github/workflows/lesemaaling.yml']
+permissions:
+  contents: read
+jobs:
+  maal:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with: { dotnet-version: '8.0.x' }
+      - name: Bygg
+        run: dotnet build verktoy/lesemaaling -c Release -o ${{ runner.temp }}/lm
+      - name: Maskin og antivirus
+        shell: pwsh
+        run: |
+          Get-MpComputerStatus | Select-Object AMRunningMode, RealTimeProtectionEnabled, OnAccessProtectionEnabled | Format-List
+          (Get-MpPreference).ExclusionPath
+          Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, Size | Format-Table
+          fsutil fsinfo ntfsinfo C:
+      - name: Mål
+        shell: pwsh
+        run: |
+          & "${{ runner.temp }}/lm/Lesemaaling.exe" "${{ runner.temp }}/lesemaaling.md"
+          Get-Content "${{ runner.temp }}/lesemaaling.md" >> $env:GITHUB_STEP_SUMMARY
