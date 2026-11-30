@@ -37,6 +37,8 @@ body { background: radial-gradient(circle at 18% 6%, var(--amb1), transparent 40
 .merkenavn { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .merkenavn .logo { width: 28px; height: 28px; flex: none; }
 .merkenavn b { font: 600 17px/22px var(--vis); letter-spacing: -.02em; }
+/* Public beta: fjern .beta-merket og de to .betalinje-avsnittene når programmet er signert i Microsoft Store */
+.beta { font: 600 12px/16px var(--font); padding: 2px 8px; border-radius: 999px; color: var(--bla); box-shadow: inset 0 0 0 1px var(--bla); white-space: nowrap; }
 .toppHoyre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .lenker a { color: var(--dempet); text-decoration: none; font: 600 14px/20px var(--font); padding: 8px 6px; display: inline-block; border-radius: 8px; }
 .lenker a:hover { color: var(--tekst); background: var(--fyll); }
@@ -100,7 +102,7 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 </head>
 <body>
 <header class="toppbar"><div class="inn">
-  <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b></a>
+  <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="beta">Public beta</span></a>
   <div class="toppHoyre">
     <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#hva-den-leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
     <div class="segmentert" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" aria-label="Lys / Light" title="Lys / Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" aria-label="Mørk / Dark" title="Mørk / Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
@@ -124,6 +126,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     </div>
     <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Én fil, ingen installasjon · Åpen kildekode (MIT)</p>
     <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>One file, no install · Open source (MIT)</p>
+    <p class="fakta betalinje no"><strong>Public beta.</strong> Programmet er ikke signert av Microsoft ennå, så Windows kan advare når du åpner det. Merket tas bort når det er godkjent i Microsoft Store.</p>
+    <p class="fakta betalinje en"><strong>Public beta.</strong> The program is not signed by Microsoft yet, so Windows may warn you when you open it. The label goes away once it is approved in the Microsoft Store.</p>
     <div class="piller"><span class="gronn no">100 % lokalt</span><span class="gronn en">100 % local</span><span class="no">Leser bare</span><span class="en">Read-only</span><span class="no">Lagrer ingenting</span><span class="en">Stores nothing</span><span class="no">Ingen konto</span><span class="en">No account</span></div>
   </div>
   <div class="orbBoks" aria-hidden="true"><div class="orbGlod"></div><a class="orb" href="demo.html" tabindex="-1"><b class="no">Søk</b><b class="en">Scan</b><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a></div>

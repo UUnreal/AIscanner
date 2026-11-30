@@ -12,6 +12,11 @@ namespace AISkanner.App;
 /// </summary>
 public sealed class Hovedvindu : Form
 {
+    // «Public beta» i tittel, topplinje og Om til Microsoft har signert programmet. Store-utgaven er signert av Microsoft og får ikke merket.
+    // Sett til false for å fjerne merket overalt.
+    internal const bool PublicBeta = true;
+    private static bool VisBeta => PublicBeta && !ErPakke();
+
     private readonly WebView2 _web = new() { Dock = DockStyle.Fill };
     // Reglene lastes i bakgrunnen mens vinduet og WebView2 starter, så de ikke forsinker oppstarten
     private readonly Task<Regelsett> _reglerLast = Task.Run(() => Regelsett.Last());
@@ -43,7 +48,7 @@ public sealed class Hovedvindu : Form
         if (args.Contains("--en")) _engelsk = true;
         else if (args.Contains("--no")) _engelsk = false;
         // Store-utgaven heter findhiddenai i Start og i Store. Samme navn i tittellinjen, så navnet stemmer overalt.
-        Text = ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner";
+        Text = (ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner") + (VisBeta ? " · Public beta" : "");
         using (var ikon = typeof(Hovedvindu).Assembly.GetManifestResourceStream("AISkanner.ikon.ico")) if (ikon != null) Icon = new Icon(ikon);
         ClientSize = new Size(980, 760);
         MinimumSize = new Size(560, 600);
@@ -114,7 +119,7 @@ public sealed class Hovedvindu : Form
         {
             // Fra Windows startet prosessen (også lasting av .NET) til vinduet er klart
             Program.OppstartMs ??= Program.FraStart();
-            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, oppstartMs = Program.OppstartMs });
+            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, beta = VisBeta, oppstartMs = Program.OppstartMs });
             if (_args.Contains("--sok")) Send(new { type = "start" });
         };
 

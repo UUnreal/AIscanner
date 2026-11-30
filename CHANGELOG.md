@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.3] - 2026-11-30
+
+### Endret
+
+- **Public beta:** programmet viser «Public beta» i tittellinjen, ved navnet øverst og i «Om AI-skanneren», og nettsiden viser det ved navnet og under nedlastingsknappen (norsk og engelsk). Merket står til programmet er godkjent og signert i Microsoft Store. Store-utgaven er signert av Microsoft og viser ikke merket. Én bryter (`Hovedvindu.PublicBeta`) fjerner det i programmet.
+
 ## [2.60.2] - 2026-11-29
 
 ### Endret
