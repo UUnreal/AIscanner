@@ -70,6 +70,7 @@
   .omKort header { display: flex; justify-content: space-between; align-items: center; }
   .omKort h2 { font: var(--t20); }
   .omKort p, .omTekst li { color: var(--dempet); }
+  .omTekst p + p { margin-top: 8px; }
   .omTekst h3 { font: var(--t14); font-weight: 600; margin: 14px 0 6px; color: var(--tekst); }
   .omTekst ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
   .omTekst small { font: var(--t12); color: var(--dempet); user-select: text; word-break: break-all; }
@@ -434,6 +435,7 @@
   .merkenavn { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .merkenavn .logo { width: 26px; height: 26px; flex: none; }
   .merkenavn b { font: 600 17px/22px var(--visFont); letter-spacing: -.02em; }
+  .beta { flex: none; font: 600 11px/16px var(--tekstFont); padding: 2px 8px; border-radius: 999px; color: var(--bla); box-shadow: inset 0 0 0 1px var(--bla); white-space: nowrap; }
   .undertekst { font: var(--t12); color: var(--dempet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .toppHoyre { display: flex; align-items: center; gap: 12px; flex: none; }
   .segmentert { display: inline-flex; background: var(--fyll); padding: 3px; border-radius: 11px; border: 1px solid var(--linje); }
@@ -646,7 +648,7 @@
 </aside>
 <div class="flate">
 <header class="toppbar">
-  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="undertekst" id="modusTekst"></span></div>
+  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="beta" id="beta" hidden>Public beta</span><span class="undertekst" id="modusTekst"></span></div>
   <div class="toppHoyre">
     <div class="segmentert tema" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" class="aktiv" title="Lys / Light" aria-label="Lys / Light" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" title="Mørk / Dark" aria-label="Mørk / Dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="visning" role="group" aria-label="Visning / View"><button data-v="bruker" class="aktiv" data-en="User">Bruker</button><button data-v="admin" data-en="Admin">Admin</button></div>
@@ -744,7 +746,7 @@ function vis(id) {
   document.querySelectorAll(".navKnapp").forEach(b => { b.classList.toggle("aktiv", b.dataset.mal === id); b.setAttribute("aria-current", b.dataset.mal === id ? "page" : "false"); });
 }
 // Bruker eller Admin: Admin viser Nettverk, Datagrunnlag, sjekkene og tekniske detaljer, og søker som administrator
-let visning = "bruker", visningSatt = false;
+let visning = "bruker", visningSatt = false, beta = false;
 
 // Språk: følger Windows til brukeren trykker på et flagg. Valget lagres ikke.
 let språk = /^(nb|nn|no)\b/i.test(navigator.language || "") ? "no" : "en";
@@ -1614,6 +1616,7 @@ function motta(m) {
     if (m.revisjon != null) revisjon = !!m.revisjon;
     if (m.fullt != null) fullt = !!m.fullt;
     if (m.oppstartMs != null) oppstartMs = m.oppstartMs;
+    beta = !!m.beta; $("beta").hidden = !beta;
     tegnModus();
     klar();
   }
@@ -1660,7 +1663,9 @@ document.querySelectorAll("#omfang button").forEach(b => b.onclick = () => { ful
 function omTekst() {
   const kilde = u => `<br><small>${esc(u)}</small>`;
   const del = (tittel, rader) => `<h3>${tittel}</h3><ul>${rader.map(r => `<li>${r}</li>`).join("")}</ul>`;
-  return `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
+  return (beta ? `<p><b>Public beta.</b> ${L("Programmet er ikke signert av Microsoft ennå, så Windows kan advare når du åpner det. Merket tas bort når programmet er godkjent og signert i Microsoft Store.",
+      "The program is not signed by Microsoft yet, so Windows may warn you when you open it. The label goes away once the program is approved and signed in the Microsoft Store.")}</p>` : "")
+    + `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
       "AI Scanner finds AI on this PC with fixed rules. There is no AI in the program. It only reads, changes nothing and saves nothing unless you ask.")}</p>`
     + del(L("Bygget på", "Built on"), [
       L("C# og .NET Framework 4.8 (følger med Windows), én exe under 10 MB.", "C# and .NET Framework 4.8 (ships with Windows), one exe under 10 MB."),
