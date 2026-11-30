@@ -23,6 +23,13 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.5] - 2026-11-30
+
+### Endret
+
+- **Raskere søk, ingen sjekker fjernet:** regelsjekken brukte over 200 søkemønstre, og .NET husker bare 15. Hvert mønster ble derfor tolket på nytt for hver prosess, fil og logglinje, i alle sjekkene samtidig. Nå tolkes hvert mønster én gang per kjøring (bare i minnet). Samme mønstre og samme regler gir samme funn. Målt i byggeløypa (AISkanner.exe, Windows): Windows-historikk 7,5 s → 3,2 s; leverandørsjekken rekker 2,7 ganger flere mapper innen tidsgrensen i vanlig søk; fullt søk 364–510 s → 307 s.
+- **Typosjekken (pakkenavn én bokstav unna en AI-pakke):** de kjente pakkenavnene gjøres om én gang, ikke én gang for hver pakke i hver node_modules.
+
 ## [2.60.4] - 2026-11-30
 
 ### Rettet
