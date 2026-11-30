@@ -245,7 +245,14 @@ public sealed class Hovedvindu : Form
             var js = await _web.CoreWebView2.ExecuteScriptAsync("document.documentElement.classList.contains('js') && document.documentElement.classList.contains('vist') && !!document.querySelector('.storTittel')?.offsetHeight");
             using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest.png")))
                 await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
-            Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: startskjermen er ikke synlig ({js})");
+            if (js != "true") { Console.WriteLine($"VINDUTEST FEILET: startskjermen er ikke synlig ({js})"); Environment.Exit(1); }
+            // Søkeskjermen med testdata (ingen skanning): radene skal tegnes, og et skjermbilde lagres som bevis
+            await _web.CoreWebView2.ExecuteScriptAsync("vis('soker');for(const t of [1,2])setTimeout(()=>motta({type:'fremdrift',mapper:t*4000,sekunder:t,fullt:true,sted:'C:\\\\Windows\\\\System32',steg:[{navn:'Test A',s:1,n:t*900},{navn:'Test B',s:t-1,n:40}]}),t*400)");
+            await Task.Delay(2000);
+            js = await _web.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('#fremdrift li:not(.ut)').length > 0 && !!document.querySelector('.sokTittel')?.offsetHeight");
+            using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest-sok.png")))
+                await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
+            Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: søkeskjermen er ikke synlig ({js})");
             Environment.Exit(js == "true" ? 0 : 1);
         }
         catch (Exception x) { Console.WriteLine($"VINDUTEST FEILET: {x.Message}"); Environment.Exit(1); }
@@ -313,8 +320,6 @@ public sealed class Hovedvindu : Form
             var klokke = System.Diagnostics.Stopwatch.StartNew();
             _skanner = new Skanner(_regler, historikk) { MedAgentlogger = !_args.Contains("--uten-agentlogger"), LytteSekunder = LytteSekunder(_args), LyttIBakgrunnen = true, Fullt = _fullt };
             _revisjonSti = null;
-            // Progress<int> sender tilbake til UI-tråden; søkesirkelen viser 0–100 % fra faktisk fremdrift
-            var prosent = new Progress<int>(p => Send(new { type = "prosent", p }));
             // Fullt søk tar minutter: siden får vite hvor mange mapper som er gått gjennom og hvor lang tid som er brukt
             var aktiv = _skanner;
             using var fremdrift = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -330,7 +335,7 @@ public sealed class Hovedvindu : Form
             // Startes i bakgrunnen, så søket ikke venter på den
             _vaktStart ??= Task.Run(() => Vakt.Start(aktiv, Kommandolinje.Tillatt(_regler, out _), Array.Empty<string>()));
             _ = _vaktStart.ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion) aktiv.Vakt = _vakt = t.Result; }, TaskScheduler.Default);
-            _resultat = await Task.Run(() => _skanner.KjorAsync(prosent: prosent));
+            _resultat = await Task.Run(() => _skanner.KjorAsync());
             _ = LagLogg();
             fremdrift.Stop();
             _sekunder = klokke.Elapsed.TotalSeconds;
