@@ -210,6 +210,14 @@ public sealed partial class Skanner
 
     private void Ordne() { foreach (var f in _funn.Values) f.Ordne(); }
 
+    /// <summary>Måler en del av en sjekk («Del: navn») for rapporten. Samme navn flere ganger legges sammen.</summary>
+    private void Maal(string navn, Action gjor)
+    {
+        var tid = Stopwatch.StartNew();
+        try { gjor(); }
+        finally { lock (Tider) Tider[navn] = (Tider.TryGetValue(navn, out var f) ? f : TimeSpan.Zero) + tid.Elapsed; }
+    }
+
     /// <summary>Resultatet vises før nettverkslyttingen er ferdig; lyttingen fortsetter og fullføres med FullforLyttingAsync.</summary>
     public bool LyttIBakgrunnen { get; set; }
 
@@ -825,8 +833,8 @@ public sealed partial class Skanner
                     var tilg = Liste(m, "permissions").Concat(Liste(m, "host_permissions"))
                         .Concat(Liste(m, "content_scripts").SelectMany(cs => Liste(cs, "matches")))
                         .Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!);
-                    VurderUtvidelse($"{nettleser} ({Path.GetFileName(profil)})", navn, besk, tilg, idMappe, Str(m, "version"));
-                    UtvidelseAiAdresser($"{nettleser} ({Path.GetFileName(profil)})", navn, ver);
+                    Maal("Nettleserutvidelser: vurdering", () => VurderUtvidelse($"{nettleser} ({Path.GetFileName(profil)})", navn, besk, tilg, idMappe, Str(m, "version")));
+                    Maal("Nettleserutvidelser: AI-adresser i koden", () => UtvidelseAiAdresser($"{nettleser} ({Path.GetFileName(profil)})", navn, ver));
                 }
             }
         }
@@ -844,7 +852,7 @@ public sealed partial class Skanner
                     Path.Combine(profil, "extensions", (Str(a, "id") ?? "") + ".xpi"), Str(a, "version"));
             }
         }
-        NettleserBroer();
+        Maal("Nettleserutvidelser: broer", NettleserBroer);
     }
 
     /// <summary>Slår opp __MSG_navn__ i utvidelsens språkfil.</summary>

@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.6] - 2026-11-30
+
+### Endret
+
+- **Raskere sjekk av nettleserutvidelser, ingen sjekk fjernet:** AI-adressene i utvidelsenes JavaScript (opptil 12 MB per utvidelse i fullt søk) ble funnet ved å prøve alle 78 adressene på hvert tegn. Nå leses teksten én gang og hvert ord slås opp i lista. Samme grenser og samme treff som før; `--kontroll` sammenligner det nye med det gamle mønsteret i grensetilfeller. På Jørunds PC var dette den tregeste sjekken i 2.60.5 (34,6 s av 35,2 s).
+
+### Lagt til
+
+- **Tid per del i rapporten:** nettleserutvidelser (vurdering, AI-adresser i koden, broer), AI-modeller i nettsider (Cache Storage, IndexedDB og File System, Firefox) og Prefetch (lese og pakke ut filene), slik Windows-historikken allerede var delt opp. Viser neste flaskehals med målte tall.
+
 ## [2.60.5] - 2026-11-30
 
 ### Endret

@@ -409,6 +409,22 @@ public sealed partial class Skanner
         psNb.Tilkoblinger.Add(new Tilkobling(7004, IPAddress.Parse("192.168.1.10"), 52012, psAi, 443));
         psS.Trafikk(psNb);
         Sjekk(psS._funn.Values.Any(f => f.Navn == "Ukjent program snakker med AI: powershell" && f.Advarsler.Any(a => a.StartsWith("Skript (powershell)"))), "PowerShell mot AI ble ikke et ukjent skript");
+        // AI-adresser i utvidelseskode: samme svar som det gamle søkemønsteret, også i grensetilfeller
+        {
+            var dom = regler.AiTjenester.SelectMany(t => t.Domener).Where(d => d.Contains('.')).Distinct().ToList();
+            var gammel = new System.Text.RegularExpressions.Regex(@"(?<![\w.-])(" + string.Join("|", dom.OrderByDescending(d => d.Length).Select(System.Text.RegularExpressions.Regex.Escape)) + @")(?![\w-])", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var sett = new HashSet<string>(dom, StringComparer.OrdinalIgnoreCase);
+            bool lik = true;
+            foreach (var t in new[] { "fetch('https://API.openai.com/v1')", "x.api.openai.com", "api.openai.com.", "api.openai.com.au", "api.openai.com-x", "_api.openai.com", "api.openai.comx",
+                "\"api.anthropic.com\",\"generativelanguage.googleapis.com/v1\"", "øapi.openai.com", "é.api.openai.com", "api.openai.com/api.anthropic.com", "", "...", "a-b.c_d", "bedrock-runtime.us-east-1.amazonaws.com.evil" })
+            {
+                var a = new SortedSet<string>(gammel.Matches(t).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value.ToLowerInvariant()));
+                var b = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+                FinnAiAdresser(t, sett, sett.Max(d => d.Length), b);
+                lik &= a.SetEquals(b);
+            }
+            Sjekk(lik, "AI-adresser i utvidelseskode gir ikke samme svar som før");
+        }
         Sjekk(psS.AiAdresseITekst("Invoke-RestMethod https://api.openai.com/v1/chat/completions -Body $x") != null && psS.AiAdresseITekst("Invoke-RestMethod https://example.com/api") == null, "AI-kall i skript kjennes feil igjen");
         // Møteopptaker: ukjent program med mikrofonbruk og AI-funn blir rødt; mikrofon uten AI gir ingenting
         var mo = new Skanner(regler);
