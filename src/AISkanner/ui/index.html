@@ -1606,13 +1606,13 @@ function motta(m) {
     // Hva søket gjør nå: sjekkene som går, med det hver har lest så langt, og hvor mange som er ferdige
     const min = Math.floor(m.sekunder / 60), sek = m.sekunder % 60, steg = m.steg || [], ferdig = steg.filter(x => x.s === 2).length;
     const gar = steg.filter(x => x.s === 1);
-    // Linjen bygges én gang per søk; bare tallene byttes, og mappetallet teller jevnt mot nyeste verdi
+    // Linjen bygges én gang per søk; bare tallene byttes
     const na = $("sokNa");
     if (na.dataset.l !== språk + m.fullt) {
       na.dataset.l = språk + m.fullt;
       na.innerHTML = `${m.fullt ? `${L("Fullt søk", "Full scan")} · <span id="naMapper">0</span> ${L("mapper", "folders")} · ` : ""}<span id="naFerdig"></span> ${L("av", "of")} <span id="naAlle"></span> ${L("sjekker ferdige", "checks done")} · <span id="naTid"></span>`;
     }
-    if (m.fullt) glidTil($("naMapper"), m.mapper);
+    if (m.fullt) $("naMapper").textContent = tall(m.mapper);
     $("naFerdig").textContent = tall(ferdig); $("naAlle").textContent = tall(steg.length);
     $("naTid").textContent = `${min ? `${min} min ` : ""}${sek} s`;
     // Hvor søket leser akkurat nå: siste mappe eller fil (bare stier på disk). Lange stier kortes i starten, så slutten vises.
@@ -1750,25 +1750,8 @@ function settSpråk(l, fraProgram) {
   }
 }
 document.querySelectorAll("#sprak button").forEach(b => b.onclick = () => { if (b.dataset.l !== språk) settSpråk(b.dataset.l); });
-// Søkevisningen er rolig: tall glir jevnt mot nyeste verdi (programmet melder hvert sekund), ingenting tegnes på nytt
-const rolig = matchMedia("(prefers-reduced-motion: reduce)"), glid = new Map();
-let glidRaf = 0;
-function glidTil(el, til, fmt = tall) {
-  const g = glid.get(el), fra = g ? g.vis : (+el.dataset.n || 0);
-  el.dataset.n = til;
-  if (rolig.matches || fra === til) { glid.delete(el); el.textContent = fmt(til); return; }
-  glid.set(el, { fra, til, t0: performance.now(), vis: fra, fmt });
-  if (!glidRaf) glidRaf = requestAnimationFrame(glidSteg);
-}
-function glidSteg(t) {
-  glidRaf = 0;
-  for (const [el, g] of glid) {
-    const k = Math.min(1, (t - g.t0) / 950), v = Math.round(g.fra + (g.til - g.fra) * k);
-    if (v !== g.vis) { g.vis = v; el.textContent = g.fmt(v); }
-    if (k >= 1) glid.delete(el);
-  }
-  if (glid.size) glidRaf = requestAnimationFrame(glidSteg);
-}
+// Søkevisningen er rolig: ingenting tegnes på nytt, bare tallene byttes. Alle tall er målt, ingen er pyntet eller regnet mellom.
+const rolig = matchMedia("(prefers-reduced-motion: reduce)");
 // Sjekkene som går: hver rad blir på sin plass til sjekken er ferdig. Ledige plasser (maks seks) fylles nederst.
 function tegnStrom(gar) {
   const ul = $("fremdrift").firstElementChild || $("fremdrift").appendChild(Object.assign(document.createElement("ul"), { className: "strom" }));
@@ -1780,9 +1763,9 @@ function tegnStrom(gar) {
   }
   for (const n of vist) {
     const li = rader.find(r => r.dataset.navn === n);
-    if (li) { glidTil(li.lastChild, nye.get(n).n); continue; }
+    if (li) { li.lastChild.textContent = tall(nye.get(n).n); continue; }
     const ny = document.createElement("li"); ny.dataset.navn = n;
-    ny.innerHTML = `<span>${esc(n)}</span><b data-n="${nye.get(n).n}">${tall(nye.get(n).n)}</b>`;
+    ny.innerHTML = `<span>${esc(n)}</span><b>${tall(nye.get(n).n)}</b>`;
     ul.append(ny);
   }
   if (!vist.length && !rader.some(li => li.classList.contains("tomt")))
@@ -1794,11 +1777,10 @@ function settProsent(p, direkte) {
   if (direkte) { bue.style.transition = "none"; bue.getBoundingClientRect(); }
   bue.style.strokeDashoffset = (289.03 * (1 - p / 100)).toFixed(2);
   if (direkte) { bue.getBoundingClientRect(); bue.style.transition = ""; }
-  if (direkte) { glid.delete($("ringProsent")); $("ringProsent").dataset.n = p; $("ringProsent").textContent = p + " %"; }
-  else glidTil($("ringProsent"), p, v => v + " %");
+  $("ringProsent").textContent = p + " %";
   $("ringProsent").setAttribute("aria-valuenow", p);
 }
-function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; glid.clear(); $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settProsent(0, true); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
+function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settProsent(0, true); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
 // Midten søker. Med Admin valgt søker den som administrator (Windows ber om godkjenning hvis programmet ikke alt er admin).
 function sokNa() {
   if (visning !== "admin") { sisteValg = "sok"; start(); return; }

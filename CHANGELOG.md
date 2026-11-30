@@ -27,7 +27,7 @@ Kategoriene er:
 
 ### Endret
 
-- **Rolig søkeskjerm:** «Sjekker som går nå» ble tegnet helt på nytt hvert sekund, så alle radene blinket og byttet plass. Nå blir hver rad stående til sjekken er ferdig, tallene teller jevnt, en ny sjekk glir inn og en ferdig sjekk toner ut. Prosent og mappetall glir også jevnt. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
+- **Rolig søkeskjerm:** «Sjekker som går nå» ble tegnet helt på nytt hvert sekund, så alle radene blinket og byttet plass. Nå blir hver rad stående til sjekken er ferdig og bare tallet byttes (alle tall er målt, ingen regnes mellom). En ny sjekk glir inn og en ferdig sjekk toner ut. Prosentbuen glir mykt. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
 
 ### Lagt til
 
