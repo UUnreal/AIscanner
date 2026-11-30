@@ -814,6 +814,7 @@ public sealed partial class Skanner
 
     private void Nettlesere()
     {
+        var kode = new List<(string Hvor, string? Navn, string Mappe)>();
         foreach (var (nettleser, rotSti) in ChromiumRotter())
         {
             foreach (var profil in Mapper(Utvid(rotSti)))
@@ -834,10 +835,18 @@ public sealed partial class Skanner
                         .Concat(Liste(m, "content_scripts").SelectMany(cs => Liste(cs, "matches")))
                         .Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!);
                     Maal("Nettleserutvidelser: vurdering", () => VurderUtvidelse($"{nettleser} ({Path.GetFileName(profil)})", navn, besk, tilg, idMappe, Str(m, "version")));
-                    Maal("Nettleserutvidelser: AI-adresser i koden", () => UtvidelseAiAdresser($"{nettleser} ({Path.GetFileName(profil)})", navn, ver));
+                    kode.Add(($"{nettleser} ({Path.GetFileName(profil)})", navn, ver));
                 }
             }
         }
+
+        // AI-adresser i koden: utvidelsene leses flere om gangen (hver fil venter på disk og antivirus), funnene lages i samme rekkefølge
+        Maal("Nettleserutvidelser: AI-adresser i koden", () =>
+        {
+            var treff = new SortedSet<string>[kode.Count];
+            Parallel.For(0, kode.Count, new ParallelOptions { MaxDegreeOfParallelism = Lesere }, i => treff[i] = AiAdresserIKode(kode[i].Navn, kode[i].Mappe));
+            for (int i = 0; i < kode.Count; i++) LeggTilAiAdresser(kode[i].Hvor, kode[i].Navn, kode[i].Mappe, treff[i]);
+        });
 
         foreach (var (ffNavn, profil) in FirefoxProfiler())
         {

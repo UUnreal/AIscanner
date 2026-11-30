@@ -99,16 +99,33 @@ public sealed partial class Skanner
                     r => { if (r.Tekst(1) is { Length: > 0 } h) botter[r.Tall(0)] = h; });
                 var cacher = Mapper(Path.Combine(profil, "Service Worker", "CacheStorage")).Select(d => (Mappe: d, Sted: (string?)null))
                     .Concat(Mapper(Path.Combine(profil, "WebStorage")).Select(d => (Mappe: d, Sted: long.TryParse(Path.GetFileName(d), out var id) && botter.TryGetValue(id, out var h) ? h : null)));
-                foreach (var (mappe, botte) in cacher)
+                // Hver lagringsmappe leses for seg, flere om gangen (hver fil venter på disk og antivirus).
+                // Samme filer og samme sjekk; resultatene legges inn i samme rekkefølge som før.
+                var liste = cacher.ToList();
+                var lestMappe = new List<(FileInfo F, string? Adresse, bool Gguf, string? Format)>[liste.Count];
+                var steder = new string[liste.Count];
+                Parallel.For(0, liste.Count, new ParallelOptions { MaxDegreeOfParallelism = Lesere }, i =>
                 {
+                    var (mappe, botte) = liste[i];
                     var cs = Directory.Exists(Path.Combine(mappe, "CacheStorage")) ? Path.Combine(mappe, "CacheStorage") : mappe;
-                    var sted = botte ?? OpprinnelseFraIndeks(Path.Combine(cs, "index.txt")) ?? "ukjent nettsted";
+                    steder[i] = botte ?? OpprinnelseFraIndeks(Path.Combine(cs, "index.txt")) ?? "ukjent nettsted";
+                    var r = new List<(FileInfo, string?, bool, string?)>();
                     foreach (var f in Plattform.Filer(mappe, "*", 4).Where(f => f.Length > 1024 * 1024).Take(5000))
                     {
                         Interlocked.Increment(ref lest);
                         var (adresse, gguf) = CacheNokkel(f.FullName);
                         var m = adresse != null ? ModellAdresse.Match(adresse) : Match.Empty;
                         var format = !m.Success && !gguf && adresse == null ? ModellFormat.Gjenkjenn(f.FullName)?.Format : null;
+                        r.Add((f, adresse, gguf, format));
+                    }
+                    lestMappe[i] = r;
+                });
+                for (int i = 0; i < liste.Count; i++)
+                {
+                    var sted = steder[i];
+                    foreach (var (f, adresse, gguf, format) in lestMappe[i])
+                    {
+                        var m = adresse != null ? ModellAdresse.Match(adresse) : Match.Empty;
                         if (!m.Success && !gguf && format == null) continue;   // ikke en modellfil: adressen forkastes
                         var bib = Bibliotek(m.Success ? m.Value : format ?? "GGUF");
                         var modell = m.Success ? ModellNavnFraAdresse(m) : null;
