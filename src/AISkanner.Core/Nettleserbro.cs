@@ -90,7 +90,39 @@ public sealed partial class Skanner
 
 public sealed partial class Skanner
 {
-    private System.Text.RegularExpressions.Regex? _aiApiRegex;
+    private HashSet<string>? _aiApiDomener;
+    private int _aiApiMaks;
+
+    /// <summary>Bokstav, tall, _ (som \\w i .NET), punktum eller bindestrek: tegn som kan stå i et vertsnavn.</summary>
+    private static bool Vertstegn(char c)
+    {
+        if (c < 128) return c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '_' or '.' or '-';
+        var k = char.GetUnicodeCategory(c);
+        return char.IsLetter(c) || k is System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.DecimalDigitNumber or System.Globalization.UnicodeCategory.ConnectorPunctuation;
+    }
+
+    /// <summary>
+    /// Kjente AI-adresser i en tekst, med samme grenser som før: ingen bokstav, tall, punktum eller bindestrek rett før,
+    /// og ingen bokstav, tall eller bindestrek rett etter (punktum er lov). Leser teksten én gang i stedet for å prøve
+    /// alle adressene på hvert tegn. Lengste treff vinner, som før.
+    /// </summary>
+    internal static void FinnAiAdresser(string tekst, HashSet<string> domener, int maks, ISet<string> treff)
+    {
+        int i = 0, n = tekst.Length;
+        while (i < n)
+        {
+            if (!Vertstegn(tekst[i])) { i++; continue; }
+            int start = i;
+            while (i < n && Vertstegn(tekst[i])) i++;
+            // Et treff må starte der ordet starter, og slutte der ordet slutter eller foran et punktum
+            for (int slutt = Math.Min(i, start + maks); slutt > start; slutt--)
+            {
+                if (slutt < i && tekst[slutt] != '.') continue;
+                var kandidat = tekst.Substring(start, slutt - start);
+                if (domener.Contains(kandidat)) { treff.Add(kandidat.ToLowerInvariant()); break; }
+            }
+        }
+    }
 
     /// <summary>
     /// Adresser til AI-tjenester (API-ene i regelfila) i utvidelsens egen JavaScript. Viser at utvidelsen er laget for å
@@ -99,9 +131,12 @@ public sealed partial class Skanner
     internal void UtvidelseAiAdresser(string hvor, string? navn, string mappe)
     {
         if (string.IsNullOrWhiteSpace(navn) || !Directory.Exists(mappe)) return;
-        _aiApiRegex ??= new System.Text.RegularExpressions.Regex(
-            @"(?<![\w.-])(" + string.Join("|", _regler.AiTjenester.SelectMany(t => t.Domener).Where(d => d.Contains('.')).Distinct().OrderByDescending(d => d.Length).Select(System.Text.RegularExpressions.Regex.Escape)) + @")(?![\w-])",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+        if (_aiApiDomener == null)
+        {
+            var d = new HashSet<string>(_regler.AiTjenester.SelectMany(t => t.Domener).Where(x => x.Contains('.')), StringComparer.OrdinalIgnoreCase);
+            _aiApiMaks = d.Count == 0 ? 0 : d.Max(x => x.Length);
+            _aiApiDomener = d;
+        }
         var treff = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         long lest = 0;
         foreach (var fil in Plattform.Filer(mappe, "*.js", 6).Take(200))
@@ -111,7 +146,7 @@ public sealed partial class Skanner
             {
                 var tekst = File.ReadAllText(fil.FullName);
                 lest += fil.Length;
-                foreach (System.Text.RegularExpressions.Match m in _aiApiRegex.Matches(tekst)) treff.Add(m.Value.ToLowerInvariant());
+                FinnAiAdresser(tekst, _aiApiDomener, _aiApiMaks, treff);
             }
             catch (Exception e) { Tilgangslogg.Feil("Fil", fil.FullName, e); }
         }

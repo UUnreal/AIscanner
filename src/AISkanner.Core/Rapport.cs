@@ -39,13 +39,14 @@ public static class Rapport
         {
             List<KeyValuePair<string, TimeSpan>> tider;
             lock (skanner.Tider) tider = skanner.Tider.Where(t => t.Key != "Totalt").OrderByDescending(t => t.Value).ToList();
-            bool Del(string k) => k.StartsWith("Windows-historikk: ", StringComparison.Ordinal);
+            // Deler av en sjekk heter «Del: navn» (Windows-historikk: Prefetch, Nettleserutvidelser: koden …)
+            bool Del(string k) => k.Contains(": ");
             var treg = tider.Where(t => !Del(t.Key)).Take(3).Select(t => $"{t.Key} {t.Value.TotalSeconds:0.0} s");
             L($"Søketid: {totalt.TotalSeconds:0.0} sekunder (tregest: {string.Join(", ", treg)}).");
             // Tid per sjekk (sjekkene går samtidig, så summen er større enn søketiden), og Windows-historikken delt opp
             L($"Tid per sjekk: {string.Join(" · ", tider.Where(t => !Del(t.Key)).Select(t => $"{t.Key} {t.Value.TotalMilliseconds:0} ms"))}.");
-            var hist = tider.Where(t => Del(t.Key)).ToList();
-            if (hist.Count > 0) L($"Windows-historikk delt opp: {string.Join(" · ", hist.Select(t => $"{t.Key.Substring(19)} {t.Value.TotalMilliseconds:0} ms"))}.");
+            foreach (var g in tider.Where(t => Del(t.Key)).GroupBy(t => t.Key.Substring(0, t.Key.IndexOf(": ", StringComparison.Ordinal))))
+                L($"{g.Key} delt opp: {string.Join(" · ", g.Select(t => $"{t.Key.Substring(g.Key.Length + 2)} {t.Value.TotalMilliseconds:0} ms"))}.");
         }
         if (skanner != null)
             L($"YARA-regler for AI-modeller: {skanner.Yara.Regler.Count} regler ({(skanner.Yara.Kilde == "innebygd" ? "innebygde" : skanner.Yara.Kilde)}).");

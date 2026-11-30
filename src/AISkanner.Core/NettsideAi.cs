@@ -71,6 +71,13 @@ public sealed partial class Skanner
         return navn.Length > 120 ? navn.Substring(0, 120) + "…" : navn;
     }
 
+    /// <summary>Legger tiden siden forrige del til «Nettsidemodeller: navn» og starter klokka på nytt.</summary>
+    private void Delt(string navn, System.Diagnostics.Stopwatch klokke)
+    {
+        lock (Tider) Tider["Nettsidemodeller: " + navn] = (Tider.TryGetValue("Nettsidemodeller: " + navn, out var f) ? f : TimeSpan.Zero) + klokke.Elapsed;
+        klokke.Restart();
+    }
+
     private void NettsideModeller()
     {
         lock (_nettsideLinjer) _nettsideLinjer.Clear();
@@ -85,6 +92,7 @@ public sealed partial class Skanner
             foreach (var profil in Mapper(Utvid(rotSti)))
             {
                 var hvor = $"{nettleser} ({Path.GetFileName(profil)})";
+                var del = System.Diagnostics.Stopwatch.StartNew();
                 // Nye Chromium: én mappe per lagringsbotte, nettstedet står i QuotaManager
                 var botter = new Dictionary<long, string>();
                 LesSqlite(Path.Combine(profil, "WebStorage", "QuotaManager"), "SELECT id, host FROM buckets", 0,
@@ -108,6 +116,7 @@ public sealed partial class Skanner
                         For(nettleser, hvor, sted).Legg(bib, modell, $"Modellfil: {hva} · {Rapport.Storrelse(f.Length)} · lagret {Tid(f.LastWriteTime)} · {f.FullName}", f, ErSprak(bib));
                     }
                 }
+                Delt("Cache Storage", del);
                 // IndexedDB-blobber: nettstedet står i mappenavnet (https_chat.webllm.ai_0.indexeddb.blob)
                 foreach (var d in Mapper(Path.Combine(profil, "IndexedDB")))
                 {
@@ -115,8 +124,10 @@ public sealed partial class Skanner
                     if (n.Success) Formatfiler(d, n.Groups[1].Value, nettleser, hvor, For, ref lest);
                 }
                 Formatfiler(Path.Combine(profil, "File System"), "ukjent nettsted (File System)", nettleser, hvor, For, ref lest);
+                Delt("IndexedDB og File System", del);
             }
 
+        var ff = System.Diagnostics.Stopwatch.StartNew();
         foreach (var (ffNavn, profil) in FirefoxProfiler())
         {
             var hvor = $"{ffNavn} ({Path.GetFileName(profil)})";
@@ -146,6 +157,7 @@ public sealed partial class Skanner
             }
         }
 
+        Delt("Firefox", ff);
         // Mens søket går: bruker nettleserne GPU til beregning? Viser ikke hvilken fane, bare at nettleseren gjør det.
         var gpu = funnet.Count > 0 && TestNett == null ? GpuBeregning(navn => Nettleserprosesser.ContainsKey(navn)) : null;
 

@@ -56,12 +56,14 @@ public sealed partial class Skanner
         foreach (var d in DriveInfo.GetDrives())
             try { if (GetVolumeInformation(d.Name, null, 0, out var s, out _, out _, null, 0)) volum[s.ToString("x8")] = d.Name.Substring(0, 2); } catch { }
         int lest = 0;
+        var lesing = new System.Diagnostics.Stopwatch();
         foreach (var fil in filer)
         {
             var exe = Path.GetFileName(fil);
             int bindestrek = exe.LastIndexOf('-');
             if (bindestrek > 0) exe = exe.Substring(0, bindestrek);
             byte[]? data;
+            lesing.Start();
             try
             {
                 using var fs = Admintilgang.AapneLes(fil);
@@ -72,6 +74,7 @@ public sealed partial class Skanner
                 Tilgangslogg.Tell("Fil", Utfall.Lest, sted: fil, detalj: "programnavn, kjøretider og filnavn programmet åpnet");
             }
             catch (Exception e) { Tilgangslogg.Feil("Fil", fil, e); continue; }
+            finally { lesing.Stop(); }
             if (data == null || data.Length < 0x100 || Encoding.ASCII.GetString(data, 4, 4) != "SCCA")
             {
                 Tilgangslogg.Tell("Fil", Utfall.HoppetOver, sted: fil, detalj: "ukjent Prefetch-format");
@@ -141,6 +144,7 @@ public sealed partial class Skanner
             }
             data = null;
         }
+        lock (Tider) Tider["Prefetch: lese og pakke ut filene"] = lesing.Elapsed;
         Tilgangslogg.Logg("Mappe", mappe, lest > 0 ? Utfall.Lest : Utfall.Nektet,
             lest > 0 ? $"{lest} Prefetch-filer: programnavn, kjøretider og filnavn programmet åpnet" : "Prefetch krever administrator");
     }
