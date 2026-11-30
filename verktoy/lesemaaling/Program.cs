@@ -79,8 +79,11 @@ static unsafe class Lesemaaling
 
         Skriv("");
         Skriv("## Hele C: fra NTFS selv (administrator)");
+        if (Environment.GetEnvironmentVariable("LM_NTFS") == "1")
+        {
         try { Usn(rotter); } catch (Exception e) { Skriv($"USN: feil {e.GetType().Name}: {e.Message}"); }
         try { Mft(rotter); } catch (Exception e) { Skriv($"MFT: feil {e.GetType().Name}: {e.Message}"); }
+        }
 
         Skriv("");
         Skriv("## Åpne og lese de første 4 KB (hver rad bruker filer ingen andre rader har rørt)");
@@ -91,7 +94,7 @@ static unsafe class Lesemaaling
         sma = sma.OrderBy(_ => r.Next()).ToList();
         foreach (var (hva, liste) in new[] { ("≥ 1 MB", store), ("≤ 8 KB", sma) })
         {
-            const int Bit = 600;
+            const int Bit = 400;
             int neste = 0;
             List<string> Ta() { var x = liste.Skip(neste).Take(Bit).ToList(); neste += Bit; return x; }
             var tester = new (string, Action<List<string>>)[]
@@ -104,6 +107,9 @@ static unsafe class Lesemaaling
                 ("CreateFile + ReadFile, 16 samtidig", l => Parallell(l, 16)),
                 ("CreateFile + ReadFile, 32 samtidig", l => Parallell(l, 32)),
                 ("CreateFile + ReadFile, 64 samtidig", l => Parallell(l, 64)),
+                ("Uten filcache (rett fra disken), én og én", l => l.ForEach(LesRaa)),
+                ("Uten filcache (rett fra disken), 8 samtidig", l => Parallel.ForEach(l, new ParallelOptions { MaxDegreeOfParallelism = 8 }, LesRaa)),
+                ("Uten filcache (rett fra disken), 32 samtidig", l => Parallel.ForEach(l, new ParallelOptions { MaxDegreeOfParallelism = 32 }, LesRaa)),
             };
             List<string> forste = null;
             foreach (var (navn, t) in tester)
@@ -449,6 +455,15 @@ static unsafe class Lesemaaling
         using var h = CreateFileW(s, GENERIC_READ, 7, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
         if (h.IsInvalid) return;
         fixed (byte* p = Buf.Value) ReadFile(h, p, 4096, out _, IntPtr.Zero);
+    }
+
+    static readonly ThreadLocal<IntPtr> Justert = new ThreadLocal<IntPtr>(() => new IntPtr((Marshal.AllocHGlobal(8192).ToInt64() + 4095) & ~4095L));
+
+    static void LesRaa(string s)
+    {
+        using var h = CreateFileW(s, GENERIC_READ, 7, IntPtr.Zero, OPEN_EXISTING, 0x20000000, IntPtr.Zero);
+        if (h.IsInvalid) return;
+        ReadFile(h, (byte*)Justert.Value, 4096, out _, IntPtr.Zero);
     }
 
     static void BareAttr(string s)
