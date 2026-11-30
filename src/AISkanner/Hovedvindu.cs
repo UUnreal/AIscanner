@@ -71,6 +71,13 @@ public sealed class Hovedvindu : Form
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) => await StartAsync();
+        // Byggeløypa: kommer ikke «klar» fra siden innen 60 sekunder, er vinduet tomt eller hengt
+        if (args.Contains("--vindutest"))
+        {
+            var frist = new System.Windows.Forms.Timer { Interval = 60000 };
+            frist.Tick += (_, _) => { Console.WriteLine("VINDUTEST FEILET: siden sa aldri klar (skript blokkert eller feil)"); Environment.Exit(1); };
+            frist.Start();
+        }
     }
 
     private async Task StartAsync()
@@ -126,6 +133,8 @@ public sealed class Hovedvindu : Form
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AISkanner.ui.index.html")!;
         using var r = new StreamReader(s, Encoding.UTF8);
         var html = await r.ReadToEndAsync();
+        // Linjeskift som nettleseren ser dem (\n). Bygges exe-en fra en Windows-utsjekk har fila \r\n, og da stemmer ikke
+        // hashen under med skriptet nettleseren hasher: alle skript blokkeres og vinduet blir tomt (2.60.2 og 2.60.3).
         // Bare de to skriptene i selve fila får kjøre (hash i CSP i stedet for 'unsafe-inline'), så tekst som ved en feil blir HTML aldri kan kjøre skript
         using (var sha = System.Security.Cryptography.SHA256.Create())
             html = html.Replace("script-src 'unsafe-inline'", "script-src " + string.Join(" ", System.Text.RegularExpressions.Regex.Matches(html, "<script>(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline)
@@ -233,7 +242,12 @@ public sealed class Hovedvindu : Form
         var m = doc.RootElement;
         var type = m.TryGetProperty("type", out var t) ? t.GetString() : null;
         // Siden har tegnet ferdig startskjermen (riktig språk og admin-valg): vis vinduet, så toner innholdet inn
-        if (type == "klar") { Vis(); return; }
+        if (type == "klar")
+        {
+            // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
+            if (_args.Contains("--vindutest")) { Console.WriteLine("VINDUTEST OK"); Environment.Exit(0); }
+            Vis(); return;
+        }
         if (type is "sok" or "admin" && m.TryGetProperty("revisjon", out var rv)) _revisjon = rv.ValueKind == JsonValueKind.True;
         if (type is "sok" or "admin" && m.TryGetProperty("fullt", out var fu)) _fullt = fu.ValueKind == JsonValueKind.True;
         if (type == "sok" && !_soker)

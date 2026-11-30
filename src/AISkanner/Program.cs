@@ -113,7 +113,7 @@ internal static class Program
     {
         // Byggeløypa: laster bibliotekene og kjører kontrollen uten vindu, i mappa slik brukeren får den
         // UTF-8 ut, ellers blir æøå til � i CI-merknadene
-        if (args.Contains("--lastetest") || args.Contains("--ytelse"))
+        if (args.Contains("--lastetest") || args.Contains("--ytelse") || args.Contains("--vindutest"))
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
         if (args.Contains("--lastetest")) { Environment.Exit(Lastetest()); return; }
         if (args.Contains("--ytelse")) { Environment.Exit(Ytelse(args.Contains("--fullt"))); return; }

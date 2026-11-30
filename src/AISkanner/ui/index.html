@@ -34,7 +34,11 @@
   html, body { height: 100%; overflow: hidden; }
   html { background: var(--bg); }
   /* Oppstart: innholdet er usynlig til vinduet er vist, så stiger det mykt inn */
-  html:not(.vist) body { opacity: 0; }
+  html.js:not(.vist) body { opacity: 0; }
+  /* Kjører ikke skriptene (blokkert eller feil), vises en feilmelding i stedet for et tomt vindu */
+  .ingenSkript { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; background: var(--bg); color: var(--tekst); }
+  .ingenSkript h1 { font: var(--t20); } .ingenSkript p { color: var(--dempet); max-width: 520px; user-select: text; }
+  html.js .ingenSkript { display: none; }
   html.vist body { animation: inn .38s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes inn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { html.vist body, .side.aktiv, .side.aktiv * { animation: none !important; } }
@@ -635,6 +639,7 @@
 </style>
 </head>
 <body>
+<div class="ingenSkript" role="alert"><h1>Vinduet kunne ikke starte</h1><p>Lukk programmet og last ned siste versjon fra findhiddenai.com. Skjer det igjen, meld feilen på github.com/UUnreal/AIscanner/issues.</p><h1 lang="en">The window could not start</h1><p lang="en">Close the program and download the latest version from findhiddenai.com. If it happens again, report it at github.com/UUnreal/AIscanner/issues.</p></div>
 
 
 <div class="app">
@@ -734,6 +739,7 @@ const KART={w:1000,h:394,land:{"FJ":"M995 282L995 281L996 282L996 283L994 284L99
 </script>
 <script>
 "use strict";
+document.documentElement.classList.add("js");
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Vakt: hvilke «Vis kommando» som er åpne, så de ikke lukkes når lista oppdateres
