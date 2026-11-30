@@ -23,12 +23,12 @@ jobs:
           (Get-MpPreference).ExclusionPath
           Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, Size | Format-Table
           fsutil fsinfo ntfsinfo C:
-      - name: Mål på C: (antivirus av, virtuell disk)
+      - name: "Mål på C: (antivirus av, virtuell disk)"
         shell: pwsh
         run: |
           & "${{ runner.temp }}/lm/Lesemaaling.exe" "${{ runner.temp }}/c.md" "C:\Program Files"
           Get-Content "${{ runner.temp }}/c.md" >> $env:GITHUB_STEP_SUMMARY
-      - name: Kopier til lokal NVMe (D:) og slå på sanntidsbeskyttelse
+      - name: "Kopier til lokal NVMe (D:) og slå på sanntidsbeskyttelse"
         shell: pwsh
         run: |
           robocopy C:\hostedtoolcache\windows D:\lab /E /MT:16 /NFL /NDL /NJH /NJS /R:0 /W:0 | Out-Null
@@ -36,7 +36,7 @@ jobs:
           Start-Sleep 20
           Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled, OnAccessProtectionEnabled | Format-List
           $global:LASTEXITCODE = 0
-      - name: Mål på D: (antivirus på, lokal NVMe)
+      - name: "Mål på D: (antivirus på, lokal NVMe)"
         shell: pwsh
         run: |
           & "${{ runner.temp }}/lm/Lesemaaling.exe" "${{ runner.temp }}/d.md" "D:\lab"
