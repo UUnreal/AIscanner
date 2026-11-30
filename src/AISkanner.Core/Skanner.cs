@@ -34,6 +34,7 @@ public sealed partial class Skanner
     {
         _regler = regler;
         _historikk = historikk;
+        Monstre.StorBuffer();
         // Pakke- og bildelistene kommer fra regelfila (§9), ikke fra koden
         PythonAi = regler.PythonPakker.GroupBy(p => p.Navn, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Agent, StringComparer.OrdinalIgnoreCase);
         NodeAi = regler.NodePakker.GroupBy(p => p.Navn, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Agent, StringComparer.OrdinalIgnoreCase);
@@ -288,9 +289,11 @@ public sealed partial class Skanner
     }
 
     // Et ord som starter eller slutter med en skillestrek (\\programs\\kiro\\) er en mappe: da avgjør streken grensen
+    // Mønsteret for hvert ord lages én gang (regelsjekken kalles for hver prosess, fil og logglinje)
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Regex> OrdMonstre = new();
     private static bool Treffer(string tekst, string ord) =>
-        Regex.IsMatch(tekst, (ord.StartsWith("\\") || ord.StartsWith("/") ? "" : "(?<![a-z0-9])") + Regex.Escape(ord.ToLowerInvariant())
-            + (ord.EndsWith("\\") || ord.EndsWith("/") ? "" : "(?![a-z0-9])"), RegexOptions.IgnoreCase);
+        OrdMonstre.GetOrAdd(ord, o => new Regex((o.StartsWith("\\") || o.StartsWith("/") ? "" : "(?<![a-z0-9])") + Regex.Escape(o.ToLowerInvariant())
+            + (o.EndsWith("\\") || o.EndsWith("/") ? "" : "(?![a-z0-9])"), RegexOptions.IgnoreCase)).IsMatch(tekst);
 
     internal Produkt? FinnRegel(string? tekst, bool utvidelse = false)
     {

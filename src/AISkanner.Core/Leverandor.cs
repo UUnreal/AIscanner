@@ -453,7 +453,7 @@ public sealed partial class Skanner
             var t = Tilgangslogg.Prov("Fil", fil, () => File.ReadAllText(fil), "");
             string? Tag(string navn)
             {
-                var m = Regex.Match(t, $"<{navn}>([^<]+)</{navn}>");
+                var m = Monstre.Hent($"<{navn}>([^<]+)</{navn}>").Match(t);
                 if (!m.Success) return null;
                 var v = m.Groups[1].Value.Trim();
                 return v.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase) ? Ressursnavn(rot, t, v) : v;
@@ -509,7 +509,7 @@ public sealed partial class Skanner
 
     /// <summary>Firmaet bak en utgiver: «Microsoft Windows» og «Microsoft Corporation» blir begge «Microsoft».</summary>
     internal static string Firma(string utgiver) =>
-        KjenteLeverandorer.Where(k => Regex.IsMatch(utgiver, @"(?<![\p{L}\d])" + Regex.Escape(k) + @"(?![\p{L}\d])", RegexOptions.IgnoreCase))
+        KjenteLeverandorer.Where(k => Monstre.Hent(@"(?<![\p{L}\d])" + Regex.Escape(k) + @"(?![\p{L}\d])", RegexOptions.IgnoreCase).IsMatch(utgiver))
             .OrderByDescending(k => k.Length).FirstOrDefault() ?? Forkort(utgiver);
 
     /// <summary>"Microsoft Corporation" → "Microsoft", "NVIDIA Corporation" → "NVIDIA".</summary>

@@ -27,6 +27,8 @@ Kategoriene er:
 
 ### Endret
 
+- **Raskere søk, ingen sjekker fjernet:** regelsjekken brukte over 200 søkemønstre, og .NET husker bare 15. Hvert mønster ble derfor tolket på nytt for hver prosess, fil og logglinje, i alle sjekkene samtidig. Nå tolkes hvert mønster én gang per kjøring (bare i minnet). Samme mønstre og samme regler gir samme funn. Målt i AISkanner.exe på Windows (byggeløypa): regelsjekken på 644 tekster tok 638 ms før og 20 ms etter, og 3018 ms før og 76 ms etter med 8 sjekker samtidig. Windows-historikk 7,5 s → 3,2–4,1 s. Mappegjennomgangen er begrenset av disken og er uendret i byggeløypa.
+- **Typosjekken (pakkenavn én bokstav unna en AI-pakke):** de kjente pakkenavnene gjøres om én gang, ikke én gang for hver pakke i hver node_modules.
 - **Rolig søkeskjerm:** lista ble tegnet helt på nytt hvert sekund, så radene blinket og byttet plass. Nå er det en fast sjekkliste i samme rekkefølge hvert søk, alltid fem linjer synlige, som glir opp når sjekkene øverst er ferdige. Hver linje viser venter, går eller ferdig og det sjekken har lest. Sirkelen viser «X av Y sjekker ferdige» (målt) i stedet for en beregnet prosent. Bare målte tall vises. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
 
 ### Lagt til

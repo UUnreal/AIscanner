@@ -535,15 +535,17 @@ public sealed partial class Skanner
         }
     }
 
+    private static string TypoNavn(string s) => s.ToLowerInvariant().Replace('-', '_').Replace('.', '_');
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Dictionary<string, bool>, (string, string)[]> KjenteTypoNavn = new();
+
     /// <summary>Kjent pakkenavn med nøyaktig én bokstav byttet, lagt til eller fjernet. Bare navn på minst 7 tegn, så korte ord ikke gir treff.</summary>
     internal static string? Ligner(string navn, Dictionary<string, bool> kjente)
     {
-        static string N(string s) => s.ToLowerInvariant().Replace('-', '_').Replace('.', '_');
-        var n = N(navn);
+        var n = TypoNavn(navn);
         if (kjente.ContainsKey(navn) || n.Length < 7 || n.EndsWith("_dist_info") || n.EndsWith("_egg_info") || IkkeTypo.Contains(n)) return null;
-        foreach (var k in kjente.Keys)
+        // De kjente navnene gjøres om én gang per liste, ikke én gang for hver pakke i hver node_modules
+        foreach (var (k, m) in KjenteTypoNavn.GetValue(kjente, d => d.Keys.Select(x => (x, TypoNavn(x))).ToArray()))
         {
-            var m = N(k);
             if (m.Length < 7 || m == n || Math.Abs(m.Length - n.Length) > 1) continue;
             int i = 0; while (i < Math.Min(m.Length, n.Length) && m[i] == n[i]) i++;
             int a = m.Length - 1, b = n.Length - 1; while (a >= i && b >= i && m[a] == n[b]) { a--; b--; }
