@@ -491,14 +491,16 @@
   .kortTopp { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .kortTopp h3 { font: 600 14px/20px var(--tekstFont); }
   .liveMerke { font: 600 11px/16px var(--tekstFont); color: var(--bla); background: var(--bla-myk); padding: 2px 8px; border-radius: 999px; }
-  /* Rader blir stående. En ny sjekk åpner plassen sin mykt, en ferdig sjekk toner ut og lukker den mykt: kortet hopper aldri. */
-  .strom { list-style: none; display: flex; flex-direction: column; min-height: 46px; }
-  @keyframes rad { from { opacity: 0; height: 0; margin-bottom: 0; } 60% { opacity: 0; } }
-  .strom li { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 12px; background: var(--flate); animation: rad .32s ease both; overflow: hidden; transition: opacity .2s ease, height .22s ease .1s, margin .22s ease .1s; }
-  .strom li.ut { opacity: 0; height: 0; margin-bottom: 0; }
-  .strom li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  /* Fast sjekkliste i samme rekkefølge hvert søk. Alltid fem linjer synlige: lista glir opp når sjekkene øverst er ferdige. */
+  .strom { height: 222px; overflow: hidden; }
+  .strom ul { list-style: none; transition: transform .45s cubic-bezier(.25,.6,.3,1); }
+  .strom li { display: flex; align-items: center; gap: 10px; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 12px; background: var(--flate); transition: opacity .3s ease; }
+  .strom li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .strom li b { font-weight: 400; color: var(--dempet); font-variant-numeric: tabular-nums; }
-  .strom li.tomt span { color: var(--dempet); font-weight: 400; }
+  .strom i { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--dempet); opacity: .6; }
+  .strom li.gar i { border-color: var(--bla); background: var(--bla); opacity: 1; }
+  .strom li.ferdig i { border: 0; opacity: 1; background: var(--gronn-tekst); clip-path: polygon(14% 50%, 0 64%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); border-radius: 0; }
+  .strom li.venter span { font-weight: 400; color: var(--dempet); }
 
   /* Resultat */
   #resultat { padding: 26px 32px 12px; max-width: none; gap: 16px; }
@@ -562,7 +564,7 @@
   .merke { padding: 3px 10px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: rgba(17,19,24,.9); color: #fff; padding: 9px 18px; border-radius: 999px; font: 500 13px/18px var(--tekstFont); opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 60; }
   .toast.vis { opacity: 1; transform: translate(-50%, 0); }
-  @media (prefers-reduced-motion: reduce) { .orbGlod, .strom li { animation: none; transition: none; } .ringFyll { transition: none; } .ark, .arkBak, .funnKort, .orb { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .orbGlod, .strom li, .strom ul { animation: none; transition: none; } .ringFyll { transition: none; } .ark, .arkBak, .funnKort, .orb { transition: none; } }
 
   /* Admin: Live nettverk, Mapper og Datagrunnlag i samme stil som resten */
   .hoved.full .ark { background: none; border: 0; box-shadow: none; }
@@ -699,10 +701,10 @@
     <div class="sokHode">
       <div class="orbBoks sokOrb"><div class="orbGlod" aria-hidden="true"></div>
         <div class="orb sokRing"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066e0"/><stop offset="1" stop-color="#5ac8fa"/></linearGradient></defs><circle class="ringSpor" cx="50" cy="50" r="46"/><circle class="ringFyll" id="ringBue" cx="50" cy="50" r="46"/></svg>
-          <span class="orbTekst" id="ringProsent" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0 %</span><span class="orbHint" data-en="Scanning">Søker</span></div></div>
+          <span class="orbTekst" id="ringProsent" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">0</span><span class="orbHint" id="ringHint"></span></div></div>
       <h2 class="sokTittel" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p><p class="sokSted" id="sokSted"></p>
     </div>
-    <div class="glass"><div class="kortTopp"><h3 data-en="Checks running now">Sjekker som går nå</h3><span class="liveMerke" data-en="Live">Live</span></div><div id="fremdrift"></div></div>
+    <div class="glass"><div class="kortTopp"><h3 data-en="Checklist">Sjekkliste</h3><span class="liveMerke" data-en="Live">Live</span></div><div id="fremdrift"></div></div>
   </div>
 </section>
 
@@ -1601,24 +1603,22 @@ function motta(m) {
   }
   else if (m.type === "nettdata") mottaNett(m);
   else if (m.type === "prosessinfo") { nettProsess[m.pid] = m; if (nettApen) tegnNett(); }
-  else if (m.type === "prosent") settProsent(m.p);
   else if (m.type === "fremdrift") {
     // Hva søket gjør nå: sjekkene som går, med det hver har lest så langt, og hvor mange som er ferdige
     const min = Math.floor(m.sekunder / 60), sek = m.sekunder % 60, steg = m.steg || [], ferdig = steg.filter(x => x.s === 2).length;
-    const gar = steg.filter(x => x.s === 1);
     // Linjen bygges én gang per søk; bare tallene byttes
     const na = $("sokNa");
     if (na.dataset.l !== språk + m.fullt) {
       na.dataset.l = språk + m.fullt;
-      na.innerHTML = `${m.fullt ? `${L("Fullt søk", "Full scan")} · <span id="naMapper">0</span> ${L("mapper", "folders")} · ` : ""}<span id="naFerdig"></span> ${L("av", "of")} <span id="naAlle"></span> ${L("sjekker ferdige", "checks done")} · <span id="naTid"></span>`;
+      na.innerHTML = `${m.fullt ? `${L("Fullt søk", "Full scan")} · <span id="naMapper">0</span> ${L("mapper", "folders")} · ` : ""}<span id="naTid"></span>`;
     }
     if (m.fullt) $("naMapper").textContent = tall(m.mapper);
-    $("naFerdig").textContent = tall(ferdig); $("naAlle").textContent = tall(steg.length);
+    settRing(ferdig, steg.length);
     $("naTid").textContent = `${min ? `${min} min ` : ""}${sek} s`;
     // Hvor søket leser akkurat nå: siste mappe eller fil (bare stier på disk). Lange stier kortes i starten, så slutten vises.
     const st = m.sted || "";
     if ($("sokSted").title !== st) { $("sokSted").textContent = st ? L("Leser nå: ", "Reading now: ") + (st.length > 60 ? "…" + st.slice(-58) : st) : ""; $("sokSted").title = st; }
-    tegnStrom(gar);
+    tegnStrom(steg);
   }
   else if (m.type === "lytter") { lytterIgjen = m.igjen; if (info && info.lytter) tegnBunn(); }
   else if (m.type === "logg") { logg = m.d; if (dataApen) tegnData(); }
@@ -1751,36 +1751,33 @@ function settSpråk(l, fraProgram) {
 }
 document.querySelectorAll("#sprak button").forEach(b => b.onclick = () => { if (b.dataset.l !== språk) settSpråk(b.dataset.l); });
 // Søkevisningen er rolig: ingenting tegnes på nytt, bare tallene byttes. Alle tall er målt, ingen er pyntet eller regnet mellom.
-const rolig = matchMedia("(prefers-reduced-motion: reduce)");
-// Sjekkene som går: hver rad blir på sin plass til sjekken er ferdig. Ledige plasser (maks seks) fylles nederst.
-function tegnStrom(gar) {
-  const ul = $("fremdrift").firstElementChild || $("fremdrift").appendChild(Object.assign(document.createElement("ul"), { className: "strom" }));
-  const nye = new Map(gar.map(x => [x.navn, x])), rader = [...ul.children].filter(li => !li.classList.contains("ut"));
-  const vist = rader.map(li => li.dataset.navn).filter(n => nye.has(n));
-  for (const x of gar) if (vist.length < 6 && !vist.includes(x.navn)) vist.push(x.navn);
-  for (const li of rader) if (li.classList.contains("tomt") ? vist.length : !vist.includes(li.dataset.navn)) {
-    li.classList.add("ut"); setTimeout(() => li.remove(), rolig.matches ? 0 : 340);
+// Den faste sjekklista: alle sjekker i samme rekkefølge, fem linjer synlige. Vinduet starter ved første sjekk som ikke er
+// ferdig og glir opp etter hvert. Tallene er det hver sjekk har lest (målt); en sjekk som venter viser ikke tall.
+function tegnStrom(steg) {
+  const boks = $("fremdrift"), nokkel = steg.map(x => x.navn).join("\n");
+  if (boks.dataset.n !== nokkel) {
+    boks.dataset.n = nokkel;
+    boks.innerHTML = `<div class="strom"><ul>${steg.map(x => `<li><i></i><span>${esc(x.navn)}</span><b></b></li>`).join("")}</ul></div>`;
   }
-  for (const n of vist) {
-    const li = rader.find(r => r.dataset.navn === n);
-    if (li) { li.lastChild.textContent = tall(nye.get(n).n); continue; }
-    const ny = document.createElement("li"); ny.dataset.navn = n;
-    ny.innerHTML = `<span>${esc(n)}</span><b>${tall(nye.get(n).n)}</b>`;
-    ul.append(ny);
-  }
-  if (!vist.length && !rader.some(li => li.classList.contains("tomt")))
-    ul.insertAdjacentHTML("beforeend", `<li class="tomt" data-navn=""><span>${L("Gjør klar …", "Getting ready …")}</span></li>`);
+  const rader = boks.querySelectorAll("li");
+  steg.forEach((x, i) => {
+    rader[i].className = ["venter", "gar", "ferdig"][x.s] || "venter";
+    rader[i].lastChild.textContent = x.s ? tall(x.n) : "";
+  });
+  const forst = steg.findIndex(x => x.s !== 2), topp = Math.max(0, Math.min(steg.length - 5, forst < 0 ? steg.length : forst));
+  boks.querySelector("ul").style.transform = `translateY(${-46 * topp}px)`;
 }
-function settProsent(p, direkte) {
-  p = Math.max(0, Math.min(100, Math.round(p)));
-  const bue = $("ringBue");
-  if (direkte) { bue.style.transition = "none"; bue.getBoundingClientRect(); }
-  bue.style.strokeDashoffset = (289.03 * (1 - p / 100)).toFixed(2);
-  if (direkte) { bue.getBoundingClientRect(); bue.style.transition = ""; }
-  $("ringProsent").textContent = p + " %";
-  $("ringProsent").setAttribute("aria-valuenow", p);
+// Sirkelen viser målt fremdrift: sjekker ferdige av alle sjekker (ingen beregnet prosent)
+function settRing(ferdig, alle) {
+  const bue = $("ringBue"), r = $("ringProsent");
+  if (!alle) { bue.style.transition = "none"; bue.getBoundingClientRect(); }
+  bue.style.strokeDashoffset = (289.03 * (1 - (alle ? ferdig / alle : 0))).toFixed(2);
+  if (!alle) { bue.getBoundingClientRect(); bue.style.transition = ""; }
+  r.textContent = alle ? `${tall(ferdig)} ${L("av", "of")} ${tall(alle)}` : "";
+  $("ringHint").textContent = alle ? L("sjekker ferdige", "checks done") : L("Søker", "Scanning");
+  r.setAttribute("aria-valuemax", alle); r.setAttribute("aria-valuenow", ferdig);
 }
-function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settProsent(0, true); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
+function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; delete $("fremdrift").dataset.n; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settRing(0, 0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
 // Midten søker. Med Admin valgt søker den som administrator (Windows ber om godkjenning hvis programmet ikke alt er admin).
 function sokNa() {
   if (visning !== "admin") { sisteValg = "sok"; start(); return; }
@@ -1828,7 +1825,7 @@ function demo(m) {
   if ((m.type === "sok" || m.type === "admin") && window.DEMOSOK) {
     // Demo: et kort søk med oppdiktede steg og stier, så skjermen kan vises
     let i = 0; clearInterval(demo.st);
-    demo.st = setInterval(() => { const x = window.DEMOSOK[i]; motta({ type: "prosent", p: x.p }); motta({ type: "fremdrift", sekunder: i, sted: x.sted, steg: x.steg }); if (++i >= window.DEMOSOK.length) { clearInterval(demo.st); setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 500); } }, 450);
+    demo.st = setInterval(() => { const x = window.DEMOSOK[i]; motta({ type: "fremdrift", sekunder: i, sted: x.sted, steg: x.steg }); if (++i >= window.DEMOSOK.length) { clearInterval(demo.st); setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 500); } }, 450);
   }
   else if (m.type === "sok" || m.type === "admin") setTimeout(() => motta({ type: "resultat", funn: demoFunn(), info: window.DEMOINFO }), 1200);
   if (m.type === "logg" || (m.type === "sprak" && m.logg)) setTimeout(() => motta({ type: "logg", d: (språk === "en" && window.DEMOLOGG_EN) || window.DEMOLOGG }), 100);

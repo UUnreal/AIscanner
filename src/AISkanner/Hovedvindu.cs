@@ -320,8 +320,6 @@ public sealed class Hovedvindu : Form
             var klokke = System.Diagnostics.Stopwatch.StartNew();
             _skanner = new Skanner(_regler, historikk) { MedAgentlogger = !_args.Contains("--uten-agentlogger"), LytteSekunder = LytteSekunder(_args), LyttIBakgrunnen = true, Fullt = _fullt };
             _revisjonSti = null;
-            // Progress<int> sender tilbake til UI-tråden; søkesirkelen viser 0–100 % fra faktisk fremdrift
-            var prosent = new Progress<int>(p => Send(new { type = "prosent", p }));
             // Fullt søk tar minutter: siden får vite hvor mange mapper som er gått gjennom og hvor lang tid som er brukt
             var aktiv = _skanner;
             using var fremdrift = new System.Windows.Forms.Timer { Interval = 1000 };
@@ -337,7 +335,7 @@ public sealed class Hovedvindu : Form
             // Startes i bakgrunnen, så søket ikke venter på den
             _vaktStart ??= Task.Run(() => Vakt.Start(aktiv, Kommandolinje.Tillatt(_regler, out _), Array.Empty<string>()));
             _ = _vaktStart.ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion) aktiv.Vakt = _vakt = t.Result; }, TaskScheduler.Default);
-            _resultat = await Task.Run(() => _skanner.KjorAsync(prosent: prosent));
+            _resultat = await Task.Run(() => _skanner.KjorAsync());
             _ = LagLogg();
             fremdrift.Stop();
             _sekunder = klokke.Elapsed.TotalSeconds;

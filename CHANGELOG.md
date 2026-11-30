@@ -27,7 +27,7 @@ Kategoriene er:
 
 ### Endret
 
-- **Rolig søkeskjerm:** «Sjekker som går nå» ble tegnet helt på nytt hvert sekund, så alle radene blinket og byttet plass. Nå blir hver rad stående til sjekken er ferdig og bare tallet byttes (alle tall er målt, ingen regnes mellom). En ny sjekk glir inn og en ferdig sjekk toner ut. Prosentbuen glir mykt. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
+- **Rolig søkeskjerm:** lista ble tegnet helt på nytt hvert sekund, så radene blinket og byttet plass. Nå er det en fast sjekkliste i samme rekkefølge hvert søk, alltid fem linjer synlige, som glir opp når sjekkene øverst er ferdige. Hver linje viser venter, går eller ferdig og det sjekken har lest. Sirkelen viser «X av Y sjekker ferdige» (målt) i stedet for en beregnet prosent. Bare målte tall vises. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
 
 ### Lagt til
 
