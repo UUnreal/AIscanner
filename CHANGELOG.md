@@ -23,6 +23,17 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.4] - 2026-11-30
+
+### Rettet
+
+- **Tomt vindu (2.60.2 og 2.60.3):** skriptlåsen (CSP-hash) ble regnet ut av siden med Windows-linjeskift, mens nettleseren regner med vanlige linjeskift. Hashene stemte aldri, alle skript ble blokkert og vinduet ble helt tomt. Linjeskiftene gjøres nå like før hashen regnes ut.
+- **Aldri tomt vindu igjen:** kjører ikke sidens skript, viser vinduet en feilmelding (norsk og engelsk) i stedet for en tom flate.
+
+### Lagt til
+
+- **Vindutest i CI:** `AISkanner.exe --vindutest` åpner vinduet på Windows og stopper bygget hvis siden ikke tegnes innen 60 sekunder.
+
 ## [2.60.3] - 2026-11-30
 
 ### Endret

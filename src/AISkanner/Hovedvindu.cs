@@ -135,6 +135,7 @@ public sealed class Hovedvindu : Form
         var html = await r.ReadToEndAsync();
         // Linjeskift som nettleseren ser dem (\n). Bygges exe-en fra en Windows-utsjekk har fila \r\n, og da stemmer ikke
         // hashen under med skriptet nettleseren hasher: alle skript blokkeres og vinduet blir tomt (2.60.2 og 2.60.3).
+        html = html.Replace("\r\n", "\n").Replace('\r', '\n');
         // Bare de to skriptene i selve fila får kjøre (hash i CSP i stedet for 'unsafe-inline'), så tekst som ved en feil blir HTML aldri kan kjøre skript
         using (var sha = System.Security.Cryptography.SHA256.Create())
             html = html.Replace("script-src 'unsafe-inline'", "script-src " + string.Join(" ", System.Text.RegularExpressions.Regex.Matches(html, "<script>(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline)
