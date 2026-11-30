@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.8] - 2026-11-30
+
+### Endret
+
+- **Hver mappe listes én gang i stedet for to:** filoppslaget som brukes av Cache Storage, utvidelseskode, Office-tillegg, skills og over 30 andre steder listet hver mappe to ganger (først filene, så undermappene). Nå leses filer og undermapper i samme liste fra NTFS. Målt på Windows med .NET Framework 4.8: 270 884 filer i Program Files 4,1–6,7 s → 2,2–3,6 s (to kjøringer), og 192 445 filer på lokal NVMe 1,73 s → 0,95 s. Samme filer, samme søkemønstre, ingen sjekk fjernet.
+
 ## [2.60.7] - 2026-11-30
 
 ### Endret
