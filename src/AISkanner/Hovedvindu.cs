@@ -71,6 +71,13 @@ public sealed class Hovedvindu : Form
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) => await StartAsync();
+        // Byggeløypa: kommer ikke «klar» fra siden innen 60 sekunder, er vinduet tomt eller hengt
+        if (args.Contains("--vindutest"))
+        {
+            var frist = new System.Windows.Forms.Timer { Interval = 60000 };
+            frist.Tick += (_, _) => { Console.WriteLine("VINDUTEST FEILET: siden sa aldri klar (skript blokkert eller feil)"); Environment.Exit(1); };
+            frist.Start();
+        }
     }
 
     private async Task StartAsync()
@@ -126,6 +133,9 @@ public sealed class Hovedvindu : Form
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AISkanner.ui.index.html")!;
         using var r = new StreamReader(s, Encoding.UTF8);
         var html = await r.ReadToEndAsync();
+        // Linjeskift som nettleseren ser dem (\n). Bygges exe-en fra en Windows-utsjekk har fila \r\n, og da stemmer ikke
+        // hashen under med skriptet nettleseren hasher: alle skript blokkeres og vinduet blir tomt (2.60.2 og 2.60.3).
+        html = html.Replace("\r\n", "\n").Replace('\r', '\n');
         // Bare de to skriptene i selve fila får kjøre (hash i CSP i stedet for 'unsafe-inline'), så tekst som ved en feil blir HTML aldri kan kjøre skript
         using (var sha = System.Security.Cryptography.SHA256.Create())
             html = html.Replace("script-src 'unsafe-inline'", "script-src " + string.Join(" ", System.Text.RegularExpressions.Regex.Matches(html, "<script>(.*?)</script>", System.Text.RegularExpressions.RegexOptions.Singleline)
@@ -225,6 +235,22 @@ public sealed class Hovedvindu : Form
         catch { return false; }
     }
 
+    // Byggeløypa (--vindutest): sidens skript kjørte, startskjermen er synlig, og et skjermbilde av vinduet
+    // (vindutest.png i arbeidsmappa) lastes opp som bevis. Avslutter programmet med 0 (OK) eller 1.
+    private async Task Vindutest()
+    {
+        try
+        {
+            await Task.Delay(1500);
+            var js = await _web.CoreWebView2.ExecuteScriptAsync("document.documentElement.classList.contains('js') && document.documentElement.classList.contains('vist') && !!document.querySelector('.storTittel')?.offsetHeight");
+            using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest.png")))
+                await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
+            Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: startskjermen er ikke synlig ({js})");
+            Environment.Exit(js == "true" ? 0 : 1);
+        }
+        catch (Exception x) { Console.WriteLine($"VINDUTEST FEILET: {x.Message}"); Environment.Exit(1); }
+    }
+
     private void Send(object melding) => _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(melding, Json));
 
     private async Task MottaAsync(string json)
@@ -233,7 +259,13 @@ public sealed class Hovedvindu : Form
         var m = doc.RootElement;
         var type = m.TryGetProperty("type", out var t) ? t.GetString() : null;
         // Siden har tegnet ferdig startskjermen (riktig språk og admin-valg): vis vinduet, så toner innholdet inn
-        if (type == "klar") { Vis(); return; }
+        if (type == "klar")
+        {
+            // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
+            Vis();
+            if (_args.Contains("--vindutest")) await Vindutest();
+            return;
+        }
         if (type is "sok" or "admin" && m.TryGetProperty("revisjon", out var rv)) _revisjon = rv.ValueKind == JsonValueKind.True;
         if (type is "sok" or "admin" && m.TryGetProperty("fullt", out var fu)) _fullt = fu.ValueKind == JsonValueKind.True;
         if (type == "sok" && !_soker)

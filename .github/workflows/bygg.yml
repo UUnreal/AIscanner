@@ -107,6 +107,23 @@ jobs:
           "::notice title=Lastetest::Avslutningskode $($p.ExitCode)"
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path lastetest.txt -Pattern 'LASTETEST OK' -Quiet)) { "::error title=Lastetest::AISkanner.exe startet ikke riktig (kode $($p.ExitCode))"; exit 1 }
 
+      # Vinduet slik brukeren ser det: WebView2 åpnes, sidens skript kjører (CSP-hash stemmer) og startskjermen
+      # sier «klar». Feiler skriptene, blir vinduet tomt (2.60.2/2.60.3), og bygget stopper her.
+      - name: Vindutest (vinduet tegnes, ikke tomt)
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $p = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vindutest.txt -RedirectStandardError vindutest-feil.txt
+          Get-Content vindutest.txt, vindutest-feil.txt -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { if ($_.Trim()) { "::notice title=Vindutest::$_" } }
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path vindutest.txt -Pattern 'VINDUTEST OK' -Quiet)) { "::error title=Vindutest::Vinduet ble tomt eller hang (kode $($p.ExitCode))"; exit 1 }
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: vindutest-skjermbilde
+          path: vindutest.png
+          if-no-files-found: ignore
+
       # Størrelsesgrense: programmet skal være lite, som 7-Zip. Bygget stopper hvis det blir for stort.
       - name: Sjekk størrelse (maks 10 MB)
         shell: pwsh
