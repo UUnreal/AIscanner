@@ -121,7 +121,7 @@ jobs:
         if: always()
         with:
           name: vindutest-skjermbilde
-          path: vindutest.png
+          path: vindutest*.png
           if-no-files-found: ignore
 
       # Størrelsesgrense: programmet skal være lite, som 7-Zip. Bygget stopper hvis det blir for stort.

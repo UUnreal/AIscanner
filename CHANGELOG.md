@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.5] - 2026-11-30
+
+### Endret
+
+- **Rolig søkeskjerm:** «Sjekker som går nå» ble tegnet helt på nytt hvert sekund, så alle radene blinket og byttet plass. Nå blir hver rad stående til sjekken er ferdig, tallene teller jevnt, en ny sjekk glir inn og en ferdig sjekk toner ut. Prosent og mappetall glir også jevnt. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
+
+### Lagt til
+
+- **Vindutest:** tester også søkeskjermen (med testdata) og lagrer skjermbilde av den.
+
 ## [2.60.4] - 2026-11-30
 
 ### Rettet

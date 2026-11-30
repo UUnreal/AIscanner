@@ -40,7 +40,7 @@ const P = (k) => `<img src=x onerror="window.__x=(window.__x||[]).concat('${k}')
   }
   await pg.evaluate(p => {
     const S = window.__motta;
-    S({ type: 'fremdrift', mapper: 1, sekunder: 1, fullt: true, steg: [{ navn: p, s: 1, n: 1 }] });
+    S({ type: 'fremdrift', mapper: 1, sekunder: 1, fullt: true, sted: p, steg: [{ navn: p, s: 1, n: 1 }] });
     S({ type: 'feil', tekst: p });
   }, P('melding'));
   await pg.waitForTimeout(300);
