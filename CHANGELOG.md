@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.5] - 2026-11-30
+
+### Endret
+
+- **Rolig søkeskjerm:** lista ble tegnet helt på nytt hvert sekund, så radene blinket og byttet plass. Nå er det en fast sjekkliste i samme rekkefølge hvert søk, alltid fem linjer synlige, som glir opp når sjekkene øverst er ferdige. Hver linje viser venter, går eller ferdig og det sjekken har lest. Sirkelen viser «X av Y sjekker ferdige» (målt) i stedet for en beregnet prosent. Bare målte tall vises. «Leser nå» har fast bredde. Følger «reduser bevegelse» i Windows. Ingen sjekker er endret.
+
+### Lagt til
+
+- **Vindutest:** tester også søkeskjermen (med testdata) og lagrer skjermbilde av den.
+
 ## [2.60.4] - 2026-11-30
 
 ### Rettet
