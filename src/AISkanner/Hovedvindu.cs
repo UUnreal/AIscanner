@@ -235,6 +235,22 @@ public sealed class Hovedvindu : Form
         catch { return false; }
     }
 
+    // Byggeløypa (--vindutest): sidens skript kjørte, startskjermen er synlig, og et skjermbilde av vinduet
+    // (vindutest.png i arbeidsmappa) lastes opp som bevis. Avslutter programmet med 0 (OK) eller 1.
+    private async Task Vindutest()
+    {
+        try
+        {
+            await Task.Delay(1500);
+            var js = await _web.CoreWebView2.ExecuteScriptAsync("document.documentElement.classList.contains('js') && document.documentElement.classList.contains('vist') && !!document.querySelector('.storTittel')?.offsetHeight");
+            using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest.png")))
+                await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
+            Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: startskjermen er ikke synlig ({js})");
+            Environment.Exit(js == "true" ? 0 : 1);
+        }
+        catch (Exception x) { Console.WriteLine($"VINDUTEST FEILET: {x.Message}"); Environment.Exit(1); }
+    }
+
     private void Send(object melding) => _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(melding, Json));
 
     private async Task MottaAsync(string json)
@@ -246,8 +262,9 @@ public sealed class Hovedvindu : Form
         if (type == "klar")
         {
             // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
-            if (_args.Contains("--vindutest")) { Console.WriteLine("VINDUTEST OK"); Environment.Exit(0); }
-            Vis(); return;
+            Vis();
+            if (_args.Contains("--vindutest")) await Vindutest();
+            return;
         }
         if (type is "sok" or "admin" && m.TryGetProperty("revisjon", out var rv)) _revisjon = rv.ValueKind == JsonValueKind.True;
         if (type is "sok" or "admin" && m.TryGetProperty("fullt", out var fu)) _fullt = fu.ValueKind == JsonValueKind.True;
