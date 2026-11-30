@@ -162,30 +162,9 @@ internal static class Program
 
     /// <summary>Måler et helt søk i .NET Framework 4.8 (det brukeren kjører) og skriver tiden per sjekk. Brukes av CI.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    // MIDLERTIDIG MÅLING (fjernes før merge): gammel og ny regelsjekk på samme tekster, 1 og 8 tråder
-    private static void MalRegelsjekk(Skanner sok)
-    {
-        var tekster = Directory.EnumerateFiles(Environment.SystemDirectory, "*.exe").Take(1000).ToList();
-        var ord = Regelsett.Last().Produkter.Where(p => !p.KunUtvidelse).SelectMany(p => p.Treff).ToList();
-        bool Gammel(string t) => ord.Any(o => System.Text.RegularExpressions.Regex.IsMatch(t, (o.StartsWith("\\") || o.StartsWith("/") ? "" : "(?<![a-z0-9])")
-            + System.Text.RegularExpressions.Regex.Escape(o.ToLowerInvariant()) + (o.EndsWith("\\") || o.EndsWith("/") ? "" : "(?![a-z0-9])"), System.Text.RegularExpressions.RegexOptions.IgnoreCase));
-        foreach (var traader in new[] { 1, 8 })
-        {
-            System.Text.RegularExpressions.Regex.CacheSize = 15;
-            var t1 = System.Diagnostics.Stopwatch.StartNew();
-            Parallel.For(0, traader, _ => { foreach (var t in tekster) Gammel(t); });
-            var gammel = t1.Elapsed.TotalMilliseconds;
-            Monstre.StorBuffer();
-            var t2 = System.Diagnostics.Stopwatch.StartNew();
-            Parallel.For(0, traader, _ => { foreach (var t in tekster) sok.FinnRegel(t); });
-            Console.WriteLine($"Regelsjekk {tekster.Count} tekster x {traader} tråder: før {gammel:0} ms, etter {t2.Elapsed.TotalMilliseconds:0} ms");
-        }
-    }
-
     private static int Ytelse(bool fullt)
     {
         var sok = new Skanner(Regelsett.Last()) { LytteSekunder = 0, Fullt = fullt };
-        if (!fullt) MalRegelsjekk(sok);
         Task.Run(() => sok.KjorAsync()).GetAwaiter().GetResult();
         foreach (var t in sok.Tider.OrderByDescending(t => t.Value)) Console.WriteLine($"{t.Value.TotalSeconds,7:0.00} s  {t.Key}");
         Console.WriteLine($"Mapper gått gjennom: {sok.MapperLest}, filhoder lest: {ModellFormat.Filhoder}");
