@@ -57,92 +57,104 @@ public sealed partial class Skanner
             try { if (GetVolumeInformation(d.Name, null, 0, out var s, out _, out _, null, 0)) volum[s.ToString("x8")] = d.Name.Substring(0, 2); } catch { }
         int lest = 0;
         var lesing = new System.Diagnostics.Stopwatch();
-        foreach (var fil in filer)
+        // Filene leses flere om gangen (hver åpning venter på disk og antivirus), 64 om gangen så minnet holdes lite.
+        // Alle filene leses og vurderes i samme rekkefølge og på samme måte som før.
+        for (int start = 0; start < filer.Length; start += 64)
         {
-            var exe = Path.GetFileName(fil);
-            int bindestrek = exe.LastIndexOf('-');
-            if (bindestrek > 0) exe = exe.Substring(0, bindestrek);
-            byte[]? data;
+            var bit = filer.Skip(start).Take(64).ToArray();
+            var innhold = new (byte[]? Data, Exception? Feil)[bit.Length];
             lesing.Start();
-            try
+            Parallel.For(0, bit.Length, new ParallelOptions { MaxDegreeOfParallelism = Lesere }, i =>
             {
-                using var fs = Admintilgang.AapneLes(fil);
-                using var ms = new MemoryStream();
-                fs.CopyTo(ms);
-                data = AISkanner.Prefetch.Pakkut(ms.ToArray());
+                try
+                {
+                    using var fs = Admintilgang.AapneLes(bit[i]);
+                    using var ms = new MemoryStream();
+                    fs.CopyTo(ms);
+                    innhold[i] = (AISkanner.Prefetch.Pakkut(ms.ToArray()), null);
+                }
+                catch (Exception e) { innhold[i] = (null, e); }
+            });
+            lesing.Stop();
+            for (int nr = 0; nr < bit.Length; nr++)
+            {
+                var fil = bit[nr];
+                var exe = Path.GetFileName(fil);
+                int bindestrek = exe.LastIndexOf('-');
+                if (bindestrek > 0) exe = exe.Substring(0, bindestrek);
+                if (innhold[nr].Feil is { } feil) { Tilgangslogg.Feil("Fil", fil, feil); continue; }
+                var data = innhold[nr].Data;
+                innhold[nr] = default;
                 lest++;
                 Tilgangslogg.Tell("Fil", Utfall.Lest, sted: fil, detalj: "programnavn, kjøretider og filnavn programmet åpnet");
-            }
-            catch (Exception e) { Tilgangslogg.Feil("Fil", fil, e); continue; }
-            finally { lesing.Stop(); }
-            if (data == null || data.Length < 0x100 || Encoding.ASCII.GetString(data, 4, 4) != "SCCA")
-            {
-                Tilgangslogg.Tell("Fil", Utfall.HoppetOver, sted: fil, detalj: "ukjent Prefetch-format");
-                continue;
-            }
-            var kjort = AISkanner.Prefetch.Tolk(data)?.Tider ?? new List<DateTime>();
-            var sist = kjort.Count > 0 ? kjort.Max() : File.GetLastWriteTime(fil);
-            var forst = kjort.Count > 0 ? kjort.Min() : (DateTime?)null;
-
-            // Filene programmet åpnet
-            var referanser = new List<string>();
-            foreach (var s in AISkanner.Prefetch.Filer(data))
-            {
-                var m = VolumIPrefetch.Match(s);
-                referanser.Add(m.Success && volum.TryGetValue(m.Groups[1].Value, out var bokstav) ? bokstav + s.Substring(m.Length) : s);
-            }
-            var tid = $"sist kjørt {Nar(sist, "Prefetch i Windows")}{(kjort.Count > 1 ? $", {kjort.Count} av de siste kjøringene registrert" : "")}";
-            var programfil = referanser.FirstOrDefault(r => r.EndsWith("\\" + exe, StringComparison.OrdinalIgnoreCase));
-
-            var regel = FinnRegel(Path.GetFileNameWithoutExtension(exe)) ?? (programfil != null ? FinnRegel(programfil) : null);
-            Funn? f = null;
-            if (regel != null)
-            {
-                f = FraRegel(regel, "Kjørt før", $"Kjørt før: {programfil ?? exe} · {tid}");
-                f.Bruk ??= "Brukt før.";
-                f.Merk(Tilstand.BruktFor);
-                f.Tidspunkt(forst, sist);
-            }
-            // Python og Node: AI-bibliotekene de lastet
-            var navn = Path.GetFileNameWithoutExtension(exe);
-            if (Kommandolinje.ErTolk(navn))
-            {
-                var bruker = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-                bool agent = false;
-                foreach (var r in referanser)
+                if (data == null || data.Length < 0x100 || Encoding.ASCII.GetString(data, 4, 4) != "SCCA")
                 {
-                    var m = Regex.Match(r, @"\\(?:site|dist)-packages\\([^\\]+)\\", RegexOptions.IgnoreCase);
-                    if (m.Success && PythonAi.TryGetValue(m.Groups[1].Value, out var ag)) { bruker.Add(m.Groups[1].Value.ToLowerInvariant()); agent |= ag; }
-                    m = Regex.Match(r, @"\\node_modules\\((?:@[^\\]+\\)?[^\\]+)\\", RegexOptions.IgnoreCase);
-                    if (m.Success && NodeAi.TryGetValue(m.Groups[1].Value.Replace('\\', '/'), out ag)) { bruker.Add(m.Groups[1].Value.Replace('\\', '/').ToLowerInvariant()); agent |= ag; }
+                    Tilgangslogg.Tell("Fil", Utfall.HoppetOver, sted: fil, detalj: "ukjent Prefetch-format");
+                    continue;
                 }
-                if (bruker.Count > 0)
+                var kjort = AISkanner.Prefetch.Tolk(data)?.Tider ?? new List<DateTime>();
+                var sist = kjort.Count > 0 ? kjort.Max() : File.GetLastWriteTime(fil);
+                var forst = kjort.Count > 0 ? kjort.Min() : (DateTime?)null;
+
+                // Filene programmet åpnet
+                var referanser = new List<string>();
+                foreach (var s in AISkanner.Prefetch.Filer(data))
                 {
-                    var sprak = navn.StartsWith("py", StringComparison.OrdinalIgnoreCase) ? "Python" : "Node";
-                    var skript = referanser.Where(r => Skriptendelser.Contains(Path.GetExtension(r))
-                        && r.IndexOf("-packages\\", StringComparison.OrdinalIgnoreCase) < 0 && r.IndexOf("\\node_modules\\", StringComparison.OrdinalIgnoreCase) < 0
-                        && r.IndexOf("\\Lib\\", StringComparison.OrdinalIgnoreCase) < 0).Take(5).ToList();
-                    var t = LeggTil($"{sprak} har kjørt AI-biblioteker", agent ? "Skygge-AI (agent)" : "Skygge-AI", Risiko.Rod,
-                        $"{sprak} på PC-en har lastet AI-biblioteker. Windows har registrert det i Prefetch. Viser AI som er kjørt fra skript, også når skriptet er borte.",
-                        "Kjørt før", $"{exe}: lastet {string.Join(", ", bruker)}{(skript.Count > 0 ? $" · skript: {string.Join(", ", skript)}" : "")} · {tid}",
-                        enkelt: $"{sprak} med AI-biblioteker");
-                    t.Bruk ??= "Brukt før.";
-                    t.Merk(Tilstand.BruktFor); t.Sterkt();
-                    t.Tidspunkt(forst, sist);
+                    var m = VolumIPrefetch.Match(s);
+                    referanser.Add(m.Success && volum.TryGetValue(m.Groups[1].Value, out var bokstav) ? bokstav + s.Substring(m.Length) : s);
+                }
+                var tid = $"sist kjørt {Nar(sist, "Prefetch i Windows")}{(kjort.Count > 1 ? $", {kjort.Count} av de siste kjøringene registrert" : "")}";
+                var programfil = referanser.FirstOrDefault(r => r.EndsWith("\\" + exe, StringComparison.OrdinalIgnoreCase));
+
+                var regel = FinnRegel(Path.GetFileNameWithoutExtension(exe)) ?? (programfil != null ? FinnRegel(programfil) : null);
+                Funn? f = null;
+                if (regel != null)
+                {
+                    f = FraRegel(regel, "Kjørt før", $"Kjørt før: {programfil ?? exe} · {tid}");
+                    f.Bruk ??= "Brukt før.";
+                    f.Merk(Tilstand.BruktFor);
+                    f.Tidspunkt(forst, sist);
+                }
+                // Python og Node: AI-bibliotekene de lastet
+                var navn = Path.GetFileNameWithoutExtension(exe);
+                if (Kommandolinje.ErTolk(navn))
+                {
+                    var bruker = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+                    bool agent = false;
+                    foreach (var r in referanser)
+                    {
+                        var m = Regex.Match(r, @"\\(?:site|dist)-packages\\([^\\]+)\\", RegexOptions.IgnoreCase);
+                        if (m.Success && PythonAi.TryGetValue(m.Groups[1].Value, out var ag)) { bruker.Add(m.Groups[1].Value.ToLowerInvariant()); agent |= ag; }
+                        m = Regex.Match(r, @"\\node_modules\\((?:@[^\\]+\\)?[^\\]+)\\", RegexOptions.IgnoreCase);
+                        if (m.Success && NodeAi.TryGetValue(m.Groups[1].Value.Replace('\\', '/'), out ag)) { bruker.Add(m.Groups[1].Value.Replace('\\', '/').ToLowerInvariant()); agent |= ag; }
+                    }
+                    if (bruker.Count > 0)
+                    {
+                        var sprak = navn.StartsWith("py", StringComparison.OrdinalIgnoreCase) ? "Python" : "Node";
+                        var skript = referanser.Where(r => Skriptendelser.Contains(Path.GetExtension(r))
+                            && r.IndexOf("-packages\\", StringComparison.OrdinalIgnoreCase) < 0 && r.IndexOf("\\node_modules\\", StringComparison.OrdinalIgnoreCase) < 0
+                            && r.IndexOf("\\Lib\\", StringComparison.OrdinalIgnoreCase) < 0).Take(5).ToList();
+                        var t = LeggTil($"{sprak} har kjørt AI-biblioteker", agent ? "Skygge-AI (agent)" : "Skygge-AI", Risiko.Rod,
+                            $"{sprak} på PC-en har lastet AI-biblioteker. Windows har registrert det i Prefetch. Viser AI som er kjørt fra skript, også når skriptet er borte.",
+                            "Kjørt før", $"{exe}: lastet {string.Join(", ", bruker)}{(skript.Count > 0 ? $" · skript: {string.Join(", ", skript)}" : "")} · {tid}",
+                            enkelt: $"{sprak} med AI-biblioteker");
+                        t.Bruk ??= "Brukt før.";
+                        t.Merk(Tilstand.BruktFor); t.Sterkt();
+                        t.Tidspunkt(forst, sist);
+                    }
+                }
+                // AI-modeller programmet åpnet
+                var modeller = referanser.Where(r => PrefetchModeller.Contains(Path.GetExtension(r))).Take(5).ToList();
+                if (modeller.Count > 0)
+                {
+                    f ??= LeggTil($"Program som har lastet AI-modeller: {exe}", "Lokal AI", Risiko.Rod,
+                        "Et program har åpnet AI-modellfiler. Windows har registrert det i Prefetch.", "Kjørt før", null, enkelt: "Program med AI-modeller");
+                    f.Bruk ??= "Brukt før.";
+                    f.Merk(Tilstand.BruktFor); f.Sterkt();
+                    f.Tidspunkt(forst, sist);
+                    f.Detalj($"{exe} åpnet {string.Join(", ", modeller)} · {tid}");
                 }
             }
-            // AI-modeller programmet åpnet
-            var modeller = referanser.Where(r => PrefetchModeller.Contains(Path.GetExtension(r))).Take(5).ToList();
-            if (modeller.Count > 0)
-            {
-                f ??= LeggTil($"Program som har lastet AI-modeller: {exe}", "Lokal AI", Risiko.Rod,
-                    "Et program har åpnet AI-modellfiler. Windows har registrert det i Prefetch.", "Kjørt før", null, enkelt: "Program med AI-modeller");
-                f.Bruk ??= "Brukt før.";
-                f.Merk(Tilstand.BruktFor); f.Sterkt();
-                f.Tidspunkt(forst, sist);
-                f.Detalj($"{exe} åpnet {string.Join(", ", modeller)} · {tid}");
-            }
-            data = null;
         }
         lock (Tider) Tider["Prefetch: lese og pakke ut filene"] = lesing.Elapsed;
         Tilgangslogg.Logg("Mappe", mappe, lest > 0 ? Utfall.Lest : Utfall.Nektet,

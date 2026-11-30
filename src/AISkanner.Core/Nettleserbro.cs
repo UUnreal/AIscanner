@@ -92,6 +92,7 @@ public sealed partial class Skanner
 {
     private HashSet<string>? _aiApiDomener;
     private int _aiApiMaks;
+    private readonly object _aiApiLas = new();
 
     /// <summary>Bokstav, tall, _ (som \\w i .NET), punktum eller bindestrek: tegn som kan stå i et vertsnavn.</summary>
     private static bool Vertstegn(char c)
@@ -128,16 +129,20 @@ public sealed partial class Skanner
     /// Adresser til AI-tjenester (API-ene i regelfila) i utvidelsens egen JavaScript. Viser at utvidelsen er laget for å
     /// snakke med AI-tjenesten, ikke at den har sendt noe. Maks 200 filer og 4 MB per utvidelse (12 MB i fullt søk); teksten beholdes aldri.
     /// </summary>
-    internal void UtvidelseAiAdresser(string hvor, string? navn, string mappe)
+    internal void UtvidelseAiAdresser(string hvor, string? navn, string mappe) => LeggTilAiAdresser(hvor, navn, mappe, AiAdresserIKode(navn, mappe));
+
+    /// <summary>Leser utvidelsens JavaScript og gir AI-adressene den nevner. Endrer ingen funn, så flere utvidelser kan leses samtidig.</summary>
+    internal SortedSet<string> AiAdresserIKode(string? navn, string mappe)
     {
-        if (string.IsNullOrWhiteSpace(navn) || !Directory.Exists(mappe)) return;
-        if (_aiApiDomener == null)
-        {
-            var d = new HashSet<string>(_regler.AiTjenester.SelectMany(t => t.Domener).Where(x => x.Contains('.')), StringComparer.OrdinalIgnoreCase);
-            _aiApiMaks = d.Count == 0 ? 0 : d.Max(x => x.Length);
-            _aiApiDomener = d;
-        }
         var treff = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(navn) || !Directory.Exists(mappe)) return treff;
+        lock (_aiApiLas)
+            if (_aiApiDomener == null)
+            {
+                var d = new HashSet<string>(_regler.AiTjenester.SelectMany(t => t.Domener).Where(x => x.Contains('.')), StringComparer.OrdinalIgnoreCase);
+                _aiApiMaks = d.Count == 0 ? 0 : d.Max(x => x.Length);
+                _aiApiDomener = d;
+            }
         long lest = 0;
         foreach (var fil in Plattform.Filer(mappe, "*.js", 6).Take(200))
         {
@@ -151,6 +156,11 @@ public sealed partial class Skanner
             catch (Exception e) { Tilgangslogg.Feil("Fil", fil.FullName, e); }
         }
         if (lest > 0) Tilgangslogg.Tell("Fil", Utfall.Lest, sted: mappe, detalj: "utvidelsens JavaScript: bare adresser til AI-tjenester");
+        return treff;
+    }
+
+    private void LeggTilAiAdresser(string hvor, string? navn, string mappe, SortedSet<string> treff)
+    {
         if (treff.Count == 0) return;
         var tjenester = treff.Select(v => (Vert: v, Tj: Tjeneste(v))).ToList();
         var nettleser = hvor.Split(' ')[0];

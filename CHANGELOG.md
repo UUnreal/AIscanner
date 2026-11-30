@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.7] - 2026-11-30
+
+### Endret
+
+- **Filer leses flere om gangen der søket venter på disk og antivirus, ingen sjekk fjernet:** rapporten fra 2.60.6 viste at tiden gikk til å åpne tusenvis av små filer én og én (Chromes Cache Storage 29,8 s, JavaScript i utvidelser 27,5 s, Prefetch 11,2 s). Nå leses inntil 8 filer eller mapper samtidig i disse tre delene. Samme filer, samme grenser og samme sjekker; funnene legges inn i samme rekkefølge som før.
+
 ## [2.60.6] - 2026-11-30
 
 ### Endret
