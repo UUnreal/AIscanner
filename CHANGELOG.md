@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.62.0] - 2026-12-01
+
+### Lagt til
+
+- **AI som er åpnet mot internett via tunnel:** ngrok, Cloudflare Tunnel (cloudflared), frp (frpc), zrok og bore. Peker oppsettet til tunnelen på en lokal AI-server, eller sender tunnelen trafikk til Ollama eller LM Studio mens søket går, blir funnet rødt. Fra oppsettfilene brukes bare portnummeret i linjer med lokal adresse; linjer med nøkler (authtoken, token) tolkes og vises aldri. Kjører en tunnel uten at vi ser hva den deler, eller kjører Tailscale (Funnel kan ikke ses uten å lese nøkkelfila), står det i blindsonene.
+- **AI-server videresendt mot nettverket (netsh portproxy):** en port som tar imot fra nettverket og sender videre til en lokal AI-server, blir rød. Leses fra registeret.
+- **Brannmurregler som slipper andre maskiner inn til et AI-program:** vises som merknad på funnet, med navnet på regelen og om den også gjelder offentlige nett. Leses fra registeret.
+- **A2A (Agent2Agent):** agenter som tilbyr ferdighetene sine til andre AI-agenter. Agentkort i prosjekter (.well-known\agent-card.json), lokale porter som svarer med et agentkort (ett lesende kall, bare til porter som svarte på HTTP men ikke som modellserver), og pakkene a2a-sdk (Python) og @a2a-js/sdk (Node). Bare navn, ferdigheter og adresse leses; navnet er det agenten sier om seg selv.
+- **MCP-server uten låst versjon:** npx, bunx, pnpx, uvx, uv tool run og pipx run som henter nyeste versjon av pakken hver gang serveren starter. Vises som grunn på MCP-funnet og «versjon ikke låst» i detaljene.
+
 ## [2.61.0] - 2026-12-01
 
 ### Lagt til

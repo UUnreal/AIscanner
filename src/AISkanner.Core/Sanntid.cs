@@ -204,6 +204,7 @@ public sealed partial class Skanner
         // andre sjekkene også brukte trådpoolen. På .NET Framework kan det sulte ut trådpoolen så søket stopper opp.)
         var svar = new List<string>?[lyttere.Count];
         var lastet = new List<string>?[lyttere.Count];
+        var kort = new Agentkort?[lyttere.Count];
         using (var ko = new SemaphoreSlim(16))
         {
             async Task Ett(int i)
@@ -211,7 +212,10 @@ public sealed partial class Skanner
                 await ko.WaitAsync().ConfigureAwait(false);
                 try
                 {
-                    svar[i] = await SporAsync(klient, lyttere[i].Port).ConfigureAwait(false);
+                    var (modeller, http) = await SporHttpAsync(klient, lyttere[i].Port).ConfigureAwait(false);
+                    svar[i] = modeller;
+                    // Svarte på HTTP, men ikke som modellserver: kan være en A2A-agent
+                    if (modeller == null && http) kort[i] = await AgentkortAsync(klient, lyttere[i].Port).ConfigureAwait(false);
                     // Ollama: modellene som er lastet i minnet akkurat nå
                     if (svar[i] != null) lastet[i] = await LastetNaAsync(klient, lyttere[i].Port).ConfigureAwait(false);
                 }
@@ -222,6 +226,7 @@ public sealed partial class Skanner
         for (int i = 0; i < lyttere.Count; i++)
         {
             var l = lyttere[i];
+            if (kort[i] is { } k) A2aPaPort(l, k);
             var modeller = svar[i];
             if (modeller == null) continue;
             string prosess = "ukjent program", sti = "";
@@ -287,13 +292,18 @@ public sealed partial class Skanner
         catch (JsonException) { return null; }
     }
 
-    internal static async Task<List<string>?> SporAsync(HttpClient klient, int port)
+    internal static async Task<List<string>?> SporAsync(HttpClient klient, int port) => (await SporHttpAsync(klient, port).ConfigureAwait(false)).Modeller;
+
+    /// <summary>Som SporAsync, og om porten svarte på HTTP i det hele tatt (da kan den spørres om et A2A-agentkort).</summary>
+    internal static async Task<(List<string>? Modeller, bool Http)> SporHttpAsync(HttpClient klient, int port)
     {
+        bool http = false;
         foreach (var sti in new[] { "/api/tags", "/v1/models", "/sdapi/v1/sd-models" })
         {
             try
             {
                 using var svar = await klient.GetAsync($"http://127.0.0.1:{port}{sti}").ConfigureAwait(false);
+                http = true;
                 Tilgangslogg.Logg("Port", $"127.0.0.1:{port}{sti}", svar.IsSuccessStatusCode ? Utfall.Lest : Utfall.IkkeFunnet, $"HTTP {(int)svar.StatusCode}");
                 if (!svar.IsSuccessStatusCode) continue;
                 var tekst = await svar.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -308,7 +318,7 @@ public sealed partial class Skanner
                 else if (rot.ValueKind == JsonValueKind.Array && sti.StartsWith("/sdapi"))
                     navn.AddRange(rot.EnumerateArray().Select(x => Str(x, "model_name") ?? Str(x, "title")).OfType<string>());
                 else continue;
-                return navn;
+                return (navn, true);
             }
             catch (Exception e)
             {
@@ -318,7 +328,7 @@ public sealed partial class Skanner
                 if (e is TaskCanceledException) break;
             }
         }
-        return null;
+        return (null, http);
     }
 
     // ---------- AI-nøkler (bare navnet på variabelen, aldri verdien) ----------
@@ -624,7 +634,7 @@ public sealed partial class Skanner
         if (navn is "site-packages" or "dist-packages") { SjekkPip(mappe); Miljo(mappe, PythonAi, "Python", ff); return; }
         if (navn == "node_modules") { Miljo(mappe, NodeAi, "Node", ff); SjekkNodeModules(mappe); return; }
         if (Fullt && navn is ".git" or ".svn" or ".hg") { Tilgangslogg.TellMappe(mappe, Utfall.HoppetOver, detalj: "versjonskontroll (git), ikke AI"); return; }
-        if (!Fullt && navn.StartsWith(".") && navn is not (".ollama" or ".lmstudio" or ".cache" or ".local" or ".venv" or ".env" or ".conda" or ".foundry" or ".aitk" or ".docker" or ".vscode" or ".cursor" or ".claude" or ".gemini" or ".github" or ".codex"
+        if (!Fullt && navn.StartsWith(".") && navn is not (".ollama" or ".lmstudio" or ".cache" or ".local" or ".venv" or ".env" or ".conda" or ".foundry" or ".aitk" or ".docker" or ".vscode" or ".cursor" or ".claude" or ".gemini" or ".github" or ".codex" or ".well-known"
             // Modellmapper: Metas nedlastinger, PaddleOCR/PaddleX (Baidu), InsightFace, Keras, EasyOCR, rembg (u2net), TabbyML, DeepFace
             or ".llama" or ".paddleocr" or ".paddlex" or ".insightface" or ".keras" or ".EasyOCR" or ".u2net" or ".tabby" or ".deepface")) { Tilgangslogg.TellMappe(mappe, Utfall.HoppetOver, detalj: "mappe som starter med punktum, ikke en kjent AI-mappe"); return; }
         if (!Fullt && navn is "Windows" or "$Recycle.Bin" or "System Volume Information" or "Program Files" or "Program Files (x86)" or "ProgramData") { Tilgangslogg.Logg("Mappe", mappe, Utfall.HoppetOver, "hoppes over av regel (systemmappe eller sjekkes av egen sjekk)"); return; }
