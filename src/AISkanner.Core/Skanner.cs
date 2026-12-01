@@ -495,15 +495,29 @@ public sealed partial class Skanner
                     var arg = Regex.Match(tekst.Substring(m.Index), @"^<Command>[^<]*</Command>\s*<Arguments>([^<]{0,4000})</Arguments>");
                     var g = OppsettKommando($"\"{exe}\" {(arg.Success ? WebUtility.HtmlDecode(arg.Groups[1].Value) : "")}", "Planlagt oppgave", $"Planlagt oppgave {oppgave}");
                     if (g != null && OppgaveSistKjort(oppgave) is { } n0) g.Detalj($"Oppgaven {oppgave} sist kjørt {Nar(n0, "oppgavelageret i Windows")}");
+                    if (g != null) { var (k0, h0) = OppgaveKonto(tekst); KontoOgEier(g, k0, h0, m.Groups[1].Value.IndexOf('%') < 0 ? exe : null, "Oppgaven"); }
                     continue;
                 }
                 var sist = OppgaveSistKjort(oppgave);
                 var f = FraRegel(r, "Planlagt oppgave", $"Planlagt oppgave: {oppgave} · starter {exe}{(sist is { } n ? $" · sist kjørt {Nar(n, "oppgavelageret i Windows")}" : "")}");
                 f.Merknad("Startes av en planlagt oppgave i Windows.");
                 if (sist != null) f.Tidspunkt(null, sist);
+                var (konto, hoyeste) = OppgaveKonto(tekst);
+                KontoOgEier(f, konto, hoyeste, m.Groups[1].Value.IndexOf('%') < 0 ? exe : null, "Oppgaven");
             }
         }
         Tilgangslogg.Logg("Mappe", rot, lest > 0 ? Utfall.Lest : Utfall.Nektet, lest > 0 ? $"{lest} oppgavefiler: bare programstien (Command), aldri argumentene" : "oppgavefilene krever administrator");
+    }
+
+    /// <summary>Kontoen en planlagt oppgave kjører som (Principal/UserId) og om den har høyeste rettigheter (RunLevel). Bare disse feltene leses.</summary>
+    internal static (string? Konto, bool Hoyeste) OppgaveKonto(string xml)
+    {
+        var p = Regex.Match(xml, @"<Principal\b[^>]*>([\s\S]{0,2000}?)</Principal>");
+        if (!p.Success) return (null, false);
+        var bruker = Regex.Match(p.Groups[1].Value, @"<UserId>([^<]{1,200})</UserId>");
+        var gruppe = Regex.Match(p.Groups[1].Value, @"<GroupId>([^<]{1,200})</GroupId>");
+        var konto = bruker.Success ? WebUtility.HtmlDecode(bruker.Groups[1].Value).Trim() : gruppe.Success ? WebUtility.HtmlDecode(gruppe.Groups[1].Value).Trim() : null;
+        return (konto, Regex.IsMatch(p.Groups[1].Value, @"<RunLevel>\s*HighestAvailable\s*</RunLevel>"));
     }
 
     /// <summary>Fullt søk: Run/RunOnce og avinstallering for andre brukere som er logget inn (registeret deres er lastet).</summary>
@@ -622,6 +636,9 @@ public sealed partial class Skanner
                     if (r == null) continue;
                     var f = FraRegel(r, "Windows-tjeneste", $"Tjeneste: {visning ?? navn}");
                     if (t.GetValue("Start") is int start && start == 2) f.Merknad("Starter automatisk som tjeneste.");
+                    // Drivere har ingen ObjectName; tjenester uten verdi kjører som LocalSystem
+                    var type = t.GetValue("Type") is int ty ? ty : 0;
+                    if ((type & 0x30) != 0) KontoOgEier(f, t.GetValue("ObjectName") as string ?? "LocalSystem", false, bilde != null && bilde.IndexOf('%') < 0 ? Programsti(bilde) : null, "Tjenesten");
                 }
             }
 
@@ -648,6 +665,8 @@ public sealed partial class Skanner
                     if (f == null) continue;
                     if (av) f.Merknad($"Oppstarten er slått av i Oppgavebehandling{(avSiden is { } t ? $" ({Nar(t, "StartupApproved i registeret")})" : "")}.");
                     else f.Merknad("Starter automatisk når PC-en slås på.");
+                    // Miljøvariabler i HKLM peker på brukeren søket gjelder, ikke nødvendigvis eieren av oppføringen
+                    KontoOgEier(f, null, false, rot == Registry.LocalMachine && kommando.IndexOf('%') >= 0 ? null : Programsti(kommando), "Oppstarten");
                 }
             }
 

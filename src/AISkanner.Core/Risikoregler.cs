@@ -39,6 +39,7 @@ public static class Risikoregler
         "Angrepsmodell:",
         "Angrepsverktøy med AI",
         "Deepfake eller stemmekloning",
+        "Beholderen kan nå hele PC-en",
     };
 
     /// <summary>Faresignaler som gjør en godkjent AI gul: den er ikke installert slik IT har godkjent den.</summary>

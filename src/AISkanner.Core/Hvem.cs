@@ -60,6 +60,53 @@ public sealed partial class Skanner
         finally { CloseHandle(h); }
     }
 
+    /// <summary>
+    /// Navnet på kontoen en tjeneste eller planlagt oppgave kjører som (ObjectName eller UserId), uten oppslag på nettet:
+    /// kjente systemkontoer har faste SID-er, brukerkontoer slås opp i ProfileList. <c>UtenProfil</c>: en brukerkonto
+    /// (SID S-1-5-21 eller S-1-12-1) som ikke har noen profil på PC-en. Kilde: learn.microsoft.com well-known SIDs.
+    /// </summary>
+    internal static (string Navn, bool System, bool UtenProfil) KontoFor(string id, Func<string, string?>? profil = null)
+    {
+        var s = id.Trim();
+        if (s.Equals("S-1-5-18", StringComparison.OrdinalIgnoreCase) || s.Equals("LocalSystem", StringComparison.OrdinalIgnoreCase)
+            || s.Equals("SYSTEM", StringComparison.OrdinalIgnoreCase) || s.Equals(@"NT AUTHORITY\SYSTEM", StringComparison.OrdinalIgnoreCase))
+            return ("Windows' systemkonto (LocalSystem)", true, false);
+        if (s.Equals("S-1-5-19", StringComparison.OrdinalIgnoreCase)) return (@"NT AUTHORITY\LocalService", false, false);
+        if (s.Equals("S-1-5-20", StringComparison.OrdinalIgnoreCase)) return (@"NT AUTHORITY\NetworkService", false, false);
+        if (!s.StartsWith("S-1-5-21-", StringComparison.OrdinalIgnoreCase) && !s.StartsWith("S-1-12-1-", StringComparison.OrdinalIgnoreCase)) return (s, false, false);
+        var mappe = (profil ?? Profilmappe)(s);
+        return mappe != null ? ($"{Kommandolinje.Filnavn(mappe.TrimEnd('\\'))} ({s})", false, false) : (s, false, true);
+    }
+
+    private static string? Profilmappe(string sid)
+    {
+        if (!Plattform.ErWindows) return null;
+        using var p = Tilgangslogg.Nokkel(Microsoft.Win32.Registry.LocalMachine, $@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\{sid}");
+        return p?.GetValue("ProfileImagePath") as string;
+    }
+
+    /// <summary>Sann når en full sti til et program er oppgitt, men fila ikke finnes: programmet er fjernet, oppstarten står igjen.</summary>
+    internal static bool ProgramBorte(string? sti)
+    {
+        if (string.IsNullOrWhiteSpace(sti) || !Path.IsPathRooted(sti) || sti!.StartsWith(@"\\", StringComparison.Ordinal)) return false;
+        try { return !File.Exists(sti) && Directory.Exists(Path.GetPathRoot(sti)); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException) { return false; }
+    }
+
+    /// <summary>Merknader om konto og eierløs oppstart for en tjeneste, oppgave eller Run-oppføring som er et AI-funn.</summary>
+    private static void KontoOgEier(Funn f, string? konto, bool hoyeste, string? program, string hva)
+    {
+        if (konto is { Length: > 0 })
+        {
+            var (navn, system, utenProfil) = KontoFor(konto);
+            f.Detalj($"{hva} kjører som {navn}{(hoyeste ? " med høyeste rettigheter" : "")}");
+            if (system) f.Merknad($"{hva} kjører som Windows' systemkonto, med full tilgang til hele PC-en.");
+            else if (hoyeste) f.Merknad($"{hva} kjører med høyeste rettigheter (administrator).");
+            if (utenProfil) f.Merknad($"Mulig eierløs: {hva.ToLowerInvariant()} kjører som en konto uten brukerprofil på PC-en ({navn}). Kan være en slettet konto.");
+        }
+        if (ProgramBorte(program)) f.Merknad($"Mulig eierløs: programfila finnes ikke lenger ({program}), men {hva.ToLowerInvariant()} står igjen.");
+    }
+
     /// <summary>SHA-256 av programfila, en gang per sti. Filer over 512 MB hashes ikke.</summary>
     internal string? Sha256(string? sti)
     {
