@@ -32,7 +32,8 @@ public sealed class Hovedvindu : Form
     private bool _fullt;
     private string? _revisjonSti;
     private bool _vist;
-    private readonly bool _mork = MorkModus();
+    // Lys eller mørk følger brukerens valg i vinduet (siden starter lyst), ikke Windows. Valget følger med til administrator-vinduet.
+    private bool _mork;
     private double _sekunder;
     private readonly string[] _args;
 
@@ -45,6 +46,7 @@ public sealed class Hovedvindu : Form
         // Valgene følger med når programmet startes på nytt som administrator
         _revisjon = args.Contains("--revisjon");
         _fullt = args.Contains("--fullt");
+        _mork = args.Contains("--mork");
         if (args.Contains("--en")) _engelsk = true;
         else if (args.Contains("--no")) _engelsk = false;
         // Store-utgaven heter findhiddenai i Start og i Store. Samme navn i tittellinjen, så navnet stemmer overalt.
@@ -66,8 +68,9 @@ public sealed class Hovedvindu : Form
                 if (d[4] == "max") WindowState = FormWindowState.Maximized;
             }
         }
-        // Samme bakgrunn som siden (lys eller mørk etter Windows), så vinduet aldri skifter farge når det åpnes
-        BackColor = _mork ? Color.FromArgb(17, 17, 19) : Color.FromArgb(242, 242, 245);
+        // Samme bakgrunn som siden, så vinduet aldri viser en annen farge (sort) før siden er tegnet.
+        // Før 2.60.9 fulgte vinduet Windows' mørke modus mens siden startet lyst: det ga et sort glimt.
+        BackColor = Bakgrunn(_mork);
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) => await StartAsync();
@@ -106,7 +109,7 @@ public sealed class Hovedvindu : Form
 
         var w = _web.CoreWebView2;
         // Siden følger samme tema som vinduet, også om WebView2 ville valgt noe annet
-        try { w.Profile.PreferredColorScheme = _mork ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light; } catch { }
+        try { w.Profile.PreferredColorScheme = CoreWebView2PreferredColorScheme.Light; } catch { }
         w.Settings.AreDevToolsEnabled = false;
         w.Settings.AreDefaultContextMenusEnabled = false;
         w.Settings.AreDefaultScriptDialogsEnabled = false;
@@ -126,7 +129,7 @@ public sealed class Hovedvindu : Form
         {
             // Fra Windows startet prosessen (også lasting av .NET) til vinduet er klart
             Program.OppstartMs ??= Program.FraStart();
-            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, beta = VisBeta, oppstartMs = Program.OppstartMs });
+            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, beta = VisBeta, oppstartMs = Program.OppstartMs });
             if (_args.Contains("--sok")) Send(new { type = "start" });
         };
 
@@ -158,7 +161,7 @@ public sealed class Hovedvindu : Form
         int paa = 1;
         try { _skjult = DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref paa, sizeof(int)) == 0; } catch { }
         // Mørk tittellinje når Windows er i mørk modus (Windows 10 20H1 og nyere)
-        if (_mork) try { DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref paa, sizeof(int)); } catch { }
+        if (_mork) MorkTittel();
         // Sikkerhetsnett: vises uansett etter 3 s, så vinduet aldri blir borte
         if (_skjult) _ = Task.Delay(3000).ContinueWith(_ => { try { BeginInvoke(new Action(Vis)); } catch { } });
     }
@@ -189,15 +192,13 @@ public sealed class Hovedvindu : Form
         try { Send(new { type = "vist" }); } catch { }
     }
 
-    /// <summary>Windows-innstillingen «Velg appmodus: Mørk» for brukeren som er logget inn.</summary>
-    private static bool MorkModus()
+    private static Color Bakgrunn(bool mork) => mork ? Color.FromArgb(16, 18, 22) : Color.FromArgb(238, 241, 246);   // --bg i siden (#101216 / #eef1f6)
+
+    /// <summary>Tittellinjen og bakgrunnen følger valget Lys/Mørk i vinduet.</summary>
+    private void MorkTittel()
     {
-        try
-        {
-            using var k = Bruker.Hkcu.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return k?.GetValue("AppsUseLightTheme") is int v && v == 0;
-        }
-        catch { return false; }
+        int v = _mork ? 1 : 0;
+        try { DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref v, sizeof(int)); } catch { }
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -246,6 +247,20 @@ public sealed class Hovedvindu : Form
             using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest.png")))
                 await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
             if (js != "true") { Console.WriteLine($"VINDUTEST FEILET: startskjermen er ikke synlig ({js})"); Environment.Exit(1); }
+            // Vinduets bakgrunn (det som vises før siden er tegnet) må ha samme farge som siden, ellers blinker vinduet (sort glimt i 2.60.8)
+            var bg = await _web.CoreWebView2.ExecuteScriptAsync("getComputedStyle(document.documentElement).backgroundColor");
+            var vindu = $"\"rgb({BackColor.R}, {BackColor.G}, {BackColor.B})\"";
+            if (bg != vindu) { Console.WriteLine($"VINDUTEST FEILET: vinduet er {vindu} før siden tegnes, siden er {bg} (glimt ved oppstart)"); Environment.Exit(1); }
+            Console.WriteLine($"VINDUTEST: samme bakgrunn i vindu og side {bg}");
+            // Mørk: tittellinje og vindu følger valget i siden
+            await _web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#tema [data-t=mork]').click()");
+            await Task.Delay(500);
+            bg = await _web.CoreWebView2.ExecuteScriptAsync("getComputedStyle(document.documentElement).backgroundColor");
+            vindu = $"\"rgb({BackColor.R}, {BackColor.G}, {BackColor.B})\"";
+            if (bg != vindu) { Console.WriteLine($"VINDUTEST FEILET: mørk side {bg}, vinduet {vindu}"); Environment.Exit(1); }
+            Console.WriteLine($"VINDUTEST: mørk følger med {bg}");
+            await _web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#tema [data-t=lys]').click()");
+            await Task.Delay(300);
             // Søkeskjermen med testdata (ingen skanning): radene skal tegnes, og et skjermbilde lagres som bevis
             await _web.CoreWebView2.ExecuteScriptAsync("vis('soker');for(const t of [1,2])setTimeout(()=>motta({type:'fremdrift',mapper:t*4000,sekunder:t,fullt:true,sted:'C:\\\\Windows\\\\System32',steg:[{navn:'Test A',s:1,n:t*900},{navn:'Test B',s:t-1,n:40}]}),t*400)");
             await Task.Delay(2000);
@@ -271,6 +286,14 @@ public sealed class Hovedvindu : Form
             // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
             Vis();
             if (_args.Contains("--vindutest")) await Vindutest();
+            return;
+        }
+        if (type == "tema")
+        {
+            _mork = m.TryGetProperty("mork", out var mk) && mk.ValueKind == JsonValueKind.True;
+            BackColor = Bakgrunn(_mork);
+            _web.DefaultBackgroundColor = BackColor;
+            MorkTittel();
             return;
         }
         if (type is "sok" or "admin" && m.TryGetProperty("revisjon", out var rv)) _revisjon = rv.ValueKind == JsonValueKind.True;
@@ -499,7 +522,7 @@ public sealed class Hovedvindu : Form
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             var vindu = $" --vindu {b.X},{b.Y},{b.Width},{b.Height},{(WindowState == FormWindowState.Maximized ? "max" : "normal")} --klar {klarNavn}";
             try { AllowSetForegroundWindow(-1); } catch { }
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath, "--sok" + vindu + (historikk ? "" : " --uten-historikk") + (_args.Contains("--uten-agentlogger") ? " --uten-agentlogger" : "") + (Array.IndexOf(_args, "--lytt") is var li && li >= 0 && li + 1 < _args.Length ? $" --lytt {LytteSekunder(_args)}" : "") + (_revisjon ? " --revisjon" : "") + (_fullt ? " --fullt" : "") + (_engelsk ? " --en" : " --no"))
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath, "--sok" + vindu + (historikk ? "" : " --uten-historikk") + (_args.Contains("--uten-agentlogger") ? " --uten-agentlogger" : "") + (Array.IndexOf(_args, "--lytt") is var li && li >= 0 && li + 1 < _args.Length ? $" --lytt {LytteSekunder(_args)}" : "") + (_revisjon ? " --revisjon" : "") + (_fullt ? " --fullt" : "") + (_mork ? " --mork" : "") + (_engelsk ? " --en" : " --no"))
             {
                 UseShellExecute = true,
                 Verb = "runas",

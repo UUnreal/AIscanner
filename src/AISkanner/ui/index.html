@@ -1631,6 +1631,7 @@ function motta(m) {
     if (erAdmin) sisteValg = "admin";
     if (m.revisjon != null) revisjon = !!m.revisjon;
     if (m.fullt != null) fullt = !!m.fullt;
+    if (m.mork) settTema(true);
     if (m.oppstartMs != null) oppstartMs = m.oppstartMs;
     beta = !!m.beta; $("beta").hidden = !beta;
     tegnModus();
@@ -1785,10 +1786,15 @@ function sokNa() {
 }
 $("sok").onclick = sokNa;
 // Lys eller mørk: brukeren velger selv, Windows bestemmer ikke. Starter lyst. Valget lagres ikke (programmet lagrer ingenting).
+// Programmet får vite valget, så tittellinjen og bakgrunnen følger (og administrator-vinduet åpner i samme tema).
+function settTema(mork) {
+  document.documentElement.classList.toggle("mork", mork);
+  document.querySelectorAll("#tema button").forEach(x => { const paa = (x.dataset.t === "mork") === mork; x.classList.toggle("aktiv", paa); x.setAttribute("aria-pressed", paa); });
+}
 document.querySelectorAll("#tema button").forEach(b => b.onclick = () => {
   const mork = b.dataset.t === "mork";
-  document.documentElement.classList.toggle("mork", mork);
-  document.querySelectorAll("#tema button").forEach(x => { const paa = x === b; x.classList.toggle("aktiv", paa); x.setAttribute("aria-pressed", paa); });
+  settTema(mork);
+  if (vert) send({ type: "tema", mork });
 });
 document.querySelectorAll("#visning button").forEach(b => b.onclick = () => {
   if (b.dataset.v === visning) return;

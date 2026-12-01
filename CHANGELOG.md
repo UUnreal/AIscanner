@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.9] - 2026-12-01
+
+### Rettet
+
+- **Sort glimt før søket startet:** vinduet fulgte Windows' mørke modus (nesten sort bakgrunn og mørk tittellinje), mens siden alltid starter lys. Før siden var tegnet, særlig når programmet startet på nytt som administrator, kunne man se et sort vindu. Nå har vinduet samme bakgrunn som siden fra første bilde, og tittellinjen og bakgrunnen følger valget Lys/Mørk i vinduet, også i administrator-vinduet. Vindutesten i bygget kjører med Windows i mørk modus og feiler hvis vinduets bakgrunn og sidens bakgrunn ikke er like.
+
 ## [2.60.8] - 2026-11-30
 
 ### Endret
