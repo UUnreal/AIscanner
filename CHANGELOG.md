@@ -31,6 +31,8 @@ Kategoriene er:
 
 ## [2.60.9] - 2026-12-01
 
+Aldri utgitt som exe: taggen v2.60.9 ble laget før denne rettingen var merget, så den peker på koden til 2.60.8 og utgivelsen stoppet. Rettingen under kommer med 2.60.10.
+
 ### Rettet
 
 - **Sort glimt før søket startet:** vinduet fulgte Windows' mørke modus (nesten sort bakgrunn og mørk tittellinje), mens siden alltid starter lys. Før siden var tegnet, særlig når programmet startet på nytt som administrator, kunne man se et sort vindu. Nå har vinduet samme bakgrunn som siden fra første bilde, og tittellinjen og bakgrunnen følger valget Lys/Mørk i vinduet, også i administrator-vinduet. Vindutesten i bygget kjører med Windows i mørk modus og feiler hvis vinduets bakgrunn og sidens bakgrunn ikke er like.
