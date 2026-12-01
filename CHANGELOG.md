@@ -23,6 +23,14 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.61.0] - 2026-12-01
+
+### Lagt til
+
+- **Hvem AI-tjenester og planlagte AI-oppgaver kjører som:** for en Windows-tjeneste som er et AI-funn, vises kontoen fra registeret (ObjectName). Kjører den som Windows' systemkonto, står det at den har full tilgang til hele PC-en. For en planlagt AI-oppgave (fullt søk, som administrator) vises kontoen og om den kjører med høyeste rettigheter. Bare feltene for konto og rettigheter leses fra oppgavefila, aldri argumentene. Kontonavn slås opp i Windows' egen profilliste, aldri på nettet. For AI-programmer som kjører, ble konto og administrator allerede vist.
+- **Mulig eierløs AI-oppstart:** en tjeneste, oppgave eller oppstartsoppføring for AI der programfila ikke finnes lenger (programmet er fjernet, men oppstarten står igjen), eller som kjører som en konto uten brukerprofil på PC-en (kan være en slettet konto). Vises som merknad med «Mulig eierløs», aldri som bevis. Stier med miljøvariabler som kan peke på en annen bruker, sjekkes ikke, så det ikke blir falske funn.
+- **AI i Docker som kan nå hele PC-en:** en AI-beholder som kjører med Docker-motoren montert inn (docker.sock), med roten av disken montert inn, eller privilegert, blir rød. Kilde og mål for monteringene leses fra svaret søket allerede henter; «privilegert» krever ett ekstra lesende kall til Docker, bare for AI-beholdere som kjører.
+
 ## [2.60.10] - 2026-12-01
 
 ### Endret

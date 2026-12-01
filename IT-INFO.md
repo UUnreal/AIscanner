@@ -40,7 +40,8 @@ Alt er bare lesing. Ingenting endres.
   `openvino`, `DirectML` m.fl.). `DirectML` alene regnes ikke som AI, fordi det følger med mange programmer som
   aldri kjører en AI-modell.
 - Installerte programmer (Uninstall-nøkler), Store-apper (nøkkelnavn), tjenester, Run- og RunOnce-nøkler,
-  Oppstart-mapper og navn på planlagte oppgaver.
+  Oppstart-mapper og navn på planlagte oppgaver. For AI-tjenester også kontoen (`ObjectName`), og for AI-oppstart
+  om programfila fortsatt finnes (bare om fila finnes, den åpnes ikke).
 - Globale npm-pakker og kommandoer i `PATH`, bare om fila finnes.
 
 ### Lokale AI-servere
@@ -188,7 +189,7 @@ fil»), fordi endringstider kan forfalskes.
 | Prefetch (admin) | `C:\Windows\Prefetch\*.pf` | Programnavn, de siste kjøretidene og filnavnene programmet åpnet (AI-biblioteker i `site-packages`/`node_modules`, `.gguf`/`.safetensors`) |
 | BAM (admin) | `HKLM\SYSTEM\CurrentControlSet\Services\bam\State\UserSettings` | Programsti og siste kjøretid per konto, for AI-programmer |
 | Amcache (admin) | `C:\Windows\appcompat\Programs\Amcache.hve`, lest rett fra disken og tolket i minnet | Sti, navn, versjon, utgiver og SHA-1 for AI-programmer, også avinstallerte. Transaksjonsloggene leses ikke. |
-| Planlagte oppgaver (admin) | `TaskCache` i registeret, `System32\Tasks` | Siste kjøretid for oppgaver som starter AI. Starter oppgaven en tolk eller et skript, leses argumentene i minnet som en kommandolinje, og skriptet sjekkes for AI. |
+| Planlagte oppgaver (admin) | `TaskCache` i registeret, `System32\Tasks` | Siste kjøretid for oppgaver som starter AI, og kontoen og rettighetsnivået oppgaven kjører som (`Principal`: `UserId`, `RunLevel`). Starter oppgaven en tolk eller et skript, leses argumentene i minnet som en kommandolinje, og skriptet sjekkes for AI. |
 | Oppstart som er slått av | `Explorer\StartupApproved\Run` og `Run32` (HKCU og HKLM) | Om en oppstart med AI er slått av i Oppgavebehandling, og når |
 | Skript i oppstart | Skriptet en Run-oppføring eller oppgave starter (`.ps1 .vbs .js .py .bat .cmd` …, maks 2 MB) | AI-biblioteker, navn på AI-tjenester, om noe ligner en nøkkel. Teksten beholdes aldri. |
 | Hvem og hvordan | Tilgangsbilletten til AI-prosesser (`TOKEN_QUERY`), Toolhelp-lista, programfila | Konto, om den kjører som administrator, hvem som startet den, SHA-256 av programfila (maks 512 MB), og hvilke programmer en AI-agent har startet nå (bare programnavn) |
@@ -214,7 +215,7 @@ fil»), fordi endringstider kan forfalskes.
 | Vektordatabaser | Filnavn i filgjennomgangen: `chroma.sqlite3`, `*.faiss`, `*.lance`, Qdrant `collections\*\collection.json`, LlamaIndex `docstore.json`, `*.usearch` | Bare sti, størrelse og endringstid. Innholdet leses aldri. |
 | Brannmurlogg (admin) | `pfirewall.log` (standard sti og `LogFilePath` fra brannmurregler), siste 16 MB | Bare linjer til adressene kjente AI-tjenester har nå: tid, protokoll, port, PID |
 | GPU/NPU | Ytelsestellere «GPU Engine» (Compute, Cuda), bare for PID-er som er AI-funn | Prosent beregning over ett sekund |
-| Docker | `\\.\pipe\docker_engine`, bare når Docker kjører: `GET /images/json` og `/containers/json` | Bildenavn, størrelse, om beholderen kjører og åpne porter. `~/.docker/config.json` åpnes aldri. |
+| Docker | `\\.\pipe\docker_engine`, bare når Docker kjører: `GET /images/json`, `/containers/json` og `/containers/{id}/json` (bare for AI-beholdere som kjører) | Bildenavn, størrelse, om beholderen kjører, åpne porter, monteringer (kilde) og om den er privilegert. `~/.docker/config.json` åpnes aldri. |
 | WSL | `Lxss` i registeret; `\\wsl.localhost\<distro>\home\*`, `\root` og `\usr\share\ollama` bare når Linux kjører | Navn på distribusjoner; filer i `.ollama\models`, `.cache\huggingface\hub`, `.cache\lm-studio\models` og `.cache\modelscope\hub` (maks 5000). Filer over 20 MB sjekkes som modeller på Windows (filhode, metadata, fingeravtrykk). |
 | Windows' egen AI | `AppxManifest.xml` i `Program Files\WindowsApps` (leses fra før for MCP) | Om appen ber om `systemAIModels` (Phi Silica og AI-funksjoner i Windows), og appens navn og utgiver. Apper med Microsofts pakke-ID `8wekyb3d8bbwe` samles i ett grønt funn; andre utgivere er gule |
 | Utvidelsers kode | `*.js` i utvidelsens mappe (maks 200 filer, 2 MB per fil, 4 MB per utvidelse) | Bare adresser til AI-tjenester fra `regler.json`. Teksten beholdes aldri. |

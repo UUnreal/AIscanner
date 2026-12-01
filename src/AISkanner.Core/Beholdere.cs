@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 namespace AISkanner;
@@ -95,6 +96,7 @@ public sealed partial class Skanner
         var bilder = DockerGet("/images/json");
         if (bilder == null) return;
         var kjorer = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var monterer = new Dictionary<string, (string Id, List<string> Tilgang)>(StringComparer.OrdinalIgnoreCase);
         if (DockerGet("/containers/json") is { } bj)
         {
             using var cd = JsonDocument.Parse(bj);
@@ -105,6 +107,7 @@ public sealed partial class Skanner
                     ? ps.EnumerateArray().Where(p => p.TryGetProperty("PublicPort", out _)).Select(p => $"{Str(p, "IP") ?? ""}:{p.GetProperty("PublicPort")}") : Enumerable.Empty<string>();
                 if (!kjorer.TryGetValue(img, out var l)) kjorer[img] = l = new List<string>();
                 l.AddRange(porter);
+                if (Str(c, "Id") is { } id && Regex.IsMatch(id, "^[0-9a-f]{12,64}$")) monterer[id] = (img, VertsTilgang(c));
             }
         }
         using var doc = JsonDocument.Parse(bilder);
@@ -129,9 +132,42 @@ public sealed partial class Skanner
                 f.Detalj($"Beholder kjører nå{(porter.Count > 0 ? $" · åpne porter: {string.Join(", ", porter)}" : "")}");
                 f.Merk(Tilstand.KjorerNa);
                 if (porter.Any(p => p.StartsWith("0.0.0.0:") || p.StartsWith(":::"))) f.Advarsel("Beholderen er åpen mot nettverket (0.0.0.0), ikke bare denne PC-en.");
+                foreach (var (id, (img, tilgang)) in monterer.Where(x => tagger.Contains(x.Value.Id) || x.Value.Id.Split(':')[0] == navn))
+                {
+                    // Privilegert står bare i detaljene til beholderen: ett lesende kall til, bare for AI-beholdere
+                    if (DockerGet($"/containers/{id}/json") is { } ij)
+                    {
+                        using var idoc = JsonDocument.Parse(ij);
+                        if (idoc.RootElement.TryGetProperty("HostConfig", out var hc) && hc.TryGetProperty("Privileged", out var pr) && pr.ValueKind == JsonValueKind.True)
+                            if (!tilgang.Contains("kjører privilegert (--privileged)")) tilgang.Add("kjører privilegert (--privileged)");
+                    }
+                    if (tilgang.Count == 0) continue;
+                    f.Advarsel($"Beholderen kan nå hele PC-en: {string.Join(", ", tilgang)}.");
+                    f.Detalj($"Beholder {id.Substring(0, 12)} ({img}): {string.Join(", ", tilgang)}");
+                    f.Risiko = Risiko.Rod;
+                }
             }
             f.Sterkt();
         }
+    }
+
+    /// <summary>
+    /// Monteringer i en beholder som gir den makt over verten: Docker-motoren selv (docker.sock eller pipen) eller roten av
+    /// disken. Bare kilde og mål leses. Kilder: docs.docker.com/engine/security (daemon attack surface), docs.docker.com/desktop (host-stier).
+    /// </summary>
+    internal static List<string> VertsTilgang(JsonElement beholder)
+    {
+        var ut = new List<string>();
+        if (!beholder.TryGetProperty("Mounts", out var ms) || ms.ValueKind != JsonValueKind.Array) return ut;
+        foreach (var m in ms.EnumerateArray())
+        {
+            var kilde = (Str(m, "Source") ?? "").Replace('\\', '/').TrimEnd('/').ToLowerInvariant();
+            if (kilde.EndsWith("/docker.sock") || kilde.EndsWith("/pipe/docker_engine"))
+            { if (!ut.Contains("styrer Docker på PC-en (docker.sock)")) ut.Add("styrer Docker på PC-en (docker.sock)"); }
+            else if (Str(m, "Type") == "bind" && Regex.IsMatch(kilde, "^([a-z]:|/run/desktop/mnt/host/[a-z]|/mnt/[a-z]|/mnt/host/[a-z])?$"))
+            { if (!ut.Contains("hele disken er montert inn")) ut.Add("hele disken er montert inn"); }
+        }
+        return ut;
     }
 
     internal static bool ErAiBilde(string tag)

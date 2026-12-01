@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 
 namespace AISkanner;
 
@@ -501,6 +502,33 @@ public sealed partial class Skanner
         Sjekk(V("vanlig/notat.sqlite3") == null, "vanlig SQLite-fil ble tatt for vektordatabase");
         Sjekk(ErAiBilde("ollama/ollama:latest") && ErAiBilde("ghcr.io/open-webui/open-webui:main") && ErAiBilde("vllm/vllm-openai:v0.6") && ErAiBilde("nvcr.io/nim/meta/llama3:1")
               && !ErAiBilde("postgres:16") && !ErAiBilde("nginx:latest") && !ErAiBilde("mcr.microsoft.com/dotnet/sdk:8.0"), "Docker-bilder for AI ble ikke kjent igjen, eller vanlige bilder ble tatt for AI");
+        // Hvem kjører agenten: konto og rettigheter for oppgaver og tjenester, og tegn på eierløs oppstart
+        var (okonto, ohoy) = OppgaveKonto("<Task><Principals><Principal id=\"Author\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals></Task>");
+        Sjekk(okonto == "S-1-5-18" && ohoy, "konto og høyeste rettigheter i en planlagt oppgave ble ikke lest");
+        Sjekk(OppgaveKonto("<Task><Principals><Principal><GroupId>S-1-5-32-545</GroupId><RunLevel>LeastPrivilege</RunLevel></Principal></Principals></Task>") == ("S-1-5-32-545", false)
+              && OppgaveKonto("<Task><Actions/></Task>") == (null, false), "oppgave uten høyeste rettigheter eller uten Principal ble lest feil");
+        string? Profil(string sid) => sid == "S-1-5-21-1-2-3-1001" ? @"C:\Users\ola" : null;
+        Sjekk(KontoFor("LocalSystem", Profil).System && KontoFor("S-1-5-18", Profil).System && !KontoFor(@"NT AUTHORITY\LocalService", Profil).System,
+            "systemkontoen ble ikke kjent igjen, eller LocalService ble tatt for systemkontoen");
+        Sjekk(KontoFor("S-1-5-21-1-2-3-1001", Profil) == ("ola (S-1-5-21-1-2-3-1001)", false, false) && KontoFor("S-1-5-21-1-2-3-1002", Profil).UtenProfil
+              && !KontoFor(@"DOMENE\kari", Profil).UtenProfil && !KontoFor("S-1-5-19", Profil).UtenProfil, "konto uten brukerprofil ble ikke skilt fra konto med profil");
+        var finnes = Path.Combine(rot, "finnes.exe");
+        File.WriteAllText(finnes, "x");
+        Sjekk(ProgramBorte(Path.Combine(rot, "borte", "agent.exe")) && !ProgramBorte(finnes) && !ProgramBorte("node.exe") && !ProgramBorte(@"\\server\del\a.exe") && !ProgramBorte(null),
+            "fjernet programfil ble ikke oppdaget, eller relativ sti, nettverkssti eller eksisterende fil ble tatt for fjernet");
+        var eier = new Funn { Navn = "kontroll", Kategori = "Skygge-AI (agent)", Hvorfor = "kontroll" };
+        KontoOgEier(eier, "S-1-5-21-9-9-9-1234", true, Path.Combine(rot, "borte.exe"), "Oppgaven");
+        Sjekk(eier.Merknader.Count(m => m.StartsWith("Mulig eierløs:")) == 2 && eier.Merknader.Any(m => m.Contains("høyeste rettigheter")),
+            "eierløs oppgave (konto uten profil og fjernet program) eller høyeste rettigheter ga ikke merknad");
+        // AI-beholder med makt over PC-en: docker.sock eller roten av disken montert inn. Vanlige mapper er ikke det.
+        List<string> Vt(string json) { using var d = JsonDocument.Parse(json); return VertsTilgang(d.RootElement.Clone()); }
+        Sjekk(Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/run/docker.sock\"}]}").Single().Contains("docker.sock")
+              && Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"//./pipe/docker_engine\"}]}").Count == 1
+              && Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/run/desktop/mnt/host/c\"}]}").Single().Contains("hele disken")
+              && Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/\"}]}").Count == 1 && Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"C:\\\\\"}]}").Count == 1,
+            "beholder med docker.sock eller hele disken montert ble ikke oppdaget");
+        Sjekk(Vt("{\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/run/desktop/mnt/host/c/Users/ola/modeller\"},{\"Type\":\"volume\",\"Source\":\"/var/lib/docker/volumes/x/_data\"},{\"Type\":\"tmpfs\",\"Source\":\"\"}]}").Count == 0
+              && Vt("{\"Id\":\"abc\"}").Count == 0, "vanlig mappe, volum eller tmpfs ble tatt for hele disken");
         Directory.CreateDirectory(Path.Combine(rot, "asar"));
         var asarAi = Path.Combine(rot, "asar", "ai.asar");
         File.WriteAllBytes(asarAi, Asar("\"lodash\":{\"files\":{}},\"@langchain\":{\"files\":{\"core\":{\"files\":{}}}}", "{\"name\":\"x\",\"dependencies\":{\"openai\":\"^4\",\"react\":\"^18\"}}"));
