@@ -121,6 +121,7 @@ public sealed partial class Skanner
             if (!navn.Equals("copilot-instructions.md", StringComparison.OrdinalIgnoreCase) || forelder == ".github") _instruksjonsfiler.Add(fil.FullName);
         }
         else if (forelder == ".gemini" && navn == ".env") _geminiEnv.Add(fil.FullName);
+        else if (forelder == ".well-known" && Agentkortfiler.Contains(navn)) _agentkort.Add(fil.FullName);
         else if (forelder == ".vscode" && navn.Equals("tasks.json", StringComparison.OrdinalIgnoreCase)) _oppgavefiler.Add(fil.FullName);
         else if (forelder is ".claude" or ".vscode" && KjorbareEndelser.Contains(fil.Extension)) _kjorbareIOppsett.Add(fil.FullName);
         else if (navn.Equals("SKILL.md", StringComparison.OrdinalIgnoreCase) && besteforelder == "skills" && fil.Directory?.Parent?.Parent?.Name == ".claude")
@@ -180,6 +181,7 @@ public sealed partial class Skanner
         }
         EnvNokler(_envFiler.Distinct(StringComparer.OrdinalIgnoreCase).Take(2000));
         Vektordatabaser(_vektorDb.ToList());
+        AgentkortFiler();
         foreach (var sti in _oppgavefiler.Distinct(StringComparer.OrdinalIgnoreCase).Take(200)) OppgaverVedApning(sti);
         foreach (var g in _kjorbareIOppsett.Distinct(StringComparer.OrdinalIgnoreCase).GroupBy(x => Path.GetDirectoryName(x)!).Take(100))
             KjorbareIAgentmappe(g.Key, g.ToList());

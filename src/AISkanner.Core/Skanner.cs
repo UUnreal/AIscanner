@@ -182,6 +182,7 @@ public sealed partial class Skanner
             InnTilAiServer(nb);
             KortlivedeProsesser(nb);
             LyttendeAiPorter();
+            NasUtenfra(nb);
             Tider["Ser hvor AI sender data"] = tid.Elapsed;
         }
         catch (Exception e) when (e is not OperationCanceledException) { Debug.WriteLine($"Trafikk feilet: {e.Message}"); }

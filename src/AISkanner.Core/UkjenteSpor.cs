@@ -278,15 +278,17 @@ public sealed partial class Skanner
                     grunner.Add($"kobler til en ukjent tjeneste ({vert})");
             }
             if (DaarligVersjon(hele) is { } d) grunner.Add($"pakkeversjon på lista over kjente dårlige versjoner: {d}");
+            var ulaast = s.Url == null ? UlaastPakke(s.Kommando, s.Argument) : null;
             // Angrepsverktøy som gir agenten hundrevis av hackerverktøy. Kilde: Check Point om HexStrike AI
             // https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/
             if (AngrepMcp.IsMatch($"{s.Navn} {hele} {s.Url}")) { f.Risiko = Risiko.Rod; f.Advarsel($"Angrepsverktøy med AI: MCP-server «{s.Navn}» (HexStrike, Villager, PentestGPT eller lignende)."); }
             if (prosjekt) grunner.Add("ligger i en prosjektmappe");
+            if (ulaast != null) grunner.Add($"henter nyeste versjon av {Kutt(ulaast, 60)} hver gang den starter (versjonen er ikke låst)");
             if (grunner.Count > 0) f.Advarsel($"MCP-server «{s.Navn}» {grunner[0]}.");
             var hva = s.Url != null ? $"fjern: {vert ?? s.Url}" : Kutt($"{Path.GetFileName(s.Kommando ?? "")} {FørsteArgument(s.Argument)}".Trim(), 90);
             var tilgang = McpTilgang(s);
             foreach (var t in tilgang) kart[t] = kart.TryGetValue(t, out var n) ? n + 1 : 1;
-            f.Detalj($"Fil: {sti} · MCP-server «{s.Navn}» · {hva}{(tilgang.Count > 0 ? $" · tilgang: {string.Join(", ", tilgang)}" : "")}{(endret != null ? " · endret " + Nar(endret.Value, "endringstid på fil") : "")}");
+            f.Detalj($"Fil: {sti} · MCP-server «{s.Navn}» · {hva}{(tilgang.Count > 0 ? $" · tilgang: {string.Join(", ", tilgang)}" : "")}{(ulaast != null ? " · versjon ikke låst" : "")}{(endret != null ? " · endret " + Nar(endret.Value, "endringstid på fil") : "")}");
         }
         // Personlig agent: leser e-post eller kalender og kan handle selv (kommandoer, nettleser eller skjermen). Kan sende e-post og lage avtaler uten deg.
         if ((kart.ContainsKey("e-post og chat") || kart.ContainsKey("kalender og avtaler")) && (kart.ContainsKey("kjører kommandoer") || kart.ContainsKey("styrer en nettleser") || kart.ContainsKey("styrer skjermen og programmer")))
@@ -300,6 +302,38 @@ public sealed partial class Skanner
     }
 
     // Pakkenavnet (første argument som ikke er et flagg), aldri resten: kan inneholde stier eller tokens
+    /// <summary>
+    /// Pakken en MCP-server henter på nytt hver gang den starter, når versjonen ikke er låst: npx/bunx/pnpx uten @versjon,
+    /// uvx/pipx run uten ==versjon eller @versjon. Null når versjonen er låst, eller når kommandoen ikke henter en pakke.
+    /// Kilde: OWASP Top 10 for LLM 2025 LLM03 (forsyningskjede), docs.npmjs.com/cli/commands/npx, docs.astral.sh/uv (uvx).
+    /// </summary>
+    internal static string? UlaastPakke(string? kommando, string? args)
+    {
+        var program = Path.GetFileNameWithoutExtension(Kommandolinje.Filnavn(kommando ?? "")).ToLowerInvariant();
+        var deler = (args ?? "").Split(' ').Where(x => x.Length > 0).ToList();
+        bool node = program is "npx" or "bunx" or "pnpx";
+        bool py = program is "uvx";
+        if (program == "pipx" && deler.FirstOrDefault() == "run") { py = true; deler.RemoveAt(0); }
+        if (program == "uv" && deler.Take(2).SequenceEqual(new[] { "tool", "run" })) { py = true; deler.RemoveRange(0, 2); }
+        if (!node && !py) return null;
+        string? pakke = null;
+        for (int i = 0; i < deler.Count; i++)
+        {
+            var d = deler[i];
+            // npx -p/--package pakke og uvx --from pakke: pakken står etter valget
+            if (d is "-p" or "--package" or "--from" && i + 1 < deler.Count) { pakke = deler[i + 1]; break; }
+            if (d.StartsWith("--package=") || d.StartsWith("--from=")) { pakke = d.Substring(d.IndexOf('=') + 1); break; }
+            if (d.StartsWith("-")) continue;
+            pakke = d;
+            break;
+        }
+        if (pakke == null || pakke.StartsWith(".") || pakke.StartsWith("/") || pakke.Contains('\\') || Regex.IsMatch(pakke, "^[A-Za-z]:")) return null;
+        var versjon = node
+            ? Regex.Match(pakke, @"^(@[^/@]+/)?[^@]+@(.+)$").Groups[2].Value
+            : Regex.Match(pakke, @"(?:==|@)(.+)$").Groups[1].Value;
+        return versjon.Length == 0 || versjon is "latest" or "next" ? pakke : null;
+    }
+
     internal static string FørsteArgument(string? args)
     {
         if (string.IsNullOrEmpty(args)) return "";
