@@ -192,7 +192,7 @@ public sealed class Hovedvindu : Form
         try { Send(new { type = "vist" }); } catch { }
     }
 
-    private static Color Bakgrunn(bool mork) => mork ? Color.FromArgb(17, 17, 19) : Color.FromArgb(242, 242, 245);
+    private static Color Bakgrunn(bool mork) => mork ? Color.FromArgb(16, 18, 22) : Color.FromArgb(238, 241, 246);   // --bg i siden (#101216 / #eef1f6)
 
     /// <summary>Tittellinjen og bakgrunnen følger valget Lys/Mørk i vinduet.</summary>
     private void MorkTittel()
@@ -252,6 +252,15 @@ public sealed class Hovedvindu : Form
             var vindu = $"\"rgb({BackColor.R}, {BackColor.G}, {BackColor.B})\"";
             if (bg != vindu) { Console.WriteLine($"VINDUTEST FEILET: vinduet er {vindu} før siden tegnes, siden er {bg} (glimt ved oppstart)"); Environment.Exit(1); }
             Console.WriteLine($"VINDUTEST: samme bakgrunn i vindu og side {bg}");
+            // Mørk: tittellinje og vindu følger valget i siden
+            await _web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#tema [data-t=mork]').click()");
+            await Task.Delay(500);
+            bg = await _web.CoreWebView2.ExecuteScriptAsync("getComputedStyle(document.documentElement).backgroundColor");
+            vindu = $"\"rgb({BackColor.R}, {BackColor.G}, {BackColor.B})\"";
+            if (bg != vindu) { Console.WriteLine($"VINDUTEST FEILET: mørk side {bg}, vinduet {vindu}"); Environment.Exit(1); }
+            Console.WriteLine($"VINDUTEST: mørk følger med {bg}");
+            await _web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#tema [data-t=lys]').click()");
+            await Task.Delay(300);
             // Søkeskjermen med testdata (ingen skanning): radene skal tegnes, og et skjermbilde lagres som bevis
             await _web.CoreWebView2.ExecuteScriptAsync("vis('soker');for(const t of [1,2])setTimeout(()=>motta({type:'fremdrift',mapper:t*4000,sekunder:t,fullt:true,sted:'C:\\\\Windows\\\\System32',steg:[{navn:'Test A',s:1,n:t*900},{navn:'Test B',s:t-1,n:40}]}),t*400)");
             await Task.Delay(2000);
