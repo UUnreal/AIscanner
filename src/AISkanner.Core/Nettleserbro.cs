@@ -136,26 +136,97 @@ public sealed partial class Skanner
     {
         var treff = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         if (string.IsNullOrWhiteSpace(navn) || !Directory.Exists(mappe)) return treff;
+        var (domener, maks) = AiApiDomener();
+        long lest = 0;
+        foreach (var fil in Plattform.Filer(mappe, "*.js", 6).Take(200))
+        {
+            if (fil.Length > 2 * 1024 * 1024 || lest > KodeGrense) continue;
+            try
+            {
+                var tekst = File.ReadAllText(fil.FullName);
+                lest += fil.Length;
+                FinnAiAdresser(tekst, domener, maks, treff);
+            }
+            catch (Exception e) { Tilgangslogg.Feil("Fil", fil.FullName, e); }
+        }
+        if (lest > 0) Tilgangslogg.Tell("Fil", Utfall.Lest, sted: mappe, detalj: "utvidelsens JavaScript: bare adresser til AI-tjenester");
+        return treff;
+    }
+
+    private long KodeGrense => (Fullt ? 12 : 4) * 1024 * 1024;
+
+    private (HashSet<string> Domener, int Maks) AiApiDomener()
+    {
         lock (_aiApiLas)
+        {
             if (_aiApiDomener == null)
             {
                 var d = new HashSet<string>(_regler.AiTjenester.SelectMany(t => t.Domener).Where(x => x.Contains('.')), StringComparer.OrdinalIgnoreCase);
                 _aiApiMaks = d.Count == 0 ? 0 : d.Max(x => x.Length);
                 _aiApiDomener = d;
             }
-        long lest = 0;
-        foreach (var fil in Plattform.Filer(mappe, "*.js", 6).Take(200))
+            return (_aiApiDomener, _aiApiMaks);
+        }
+    }
+
+    /// <summary>
+    /// AI-adresser i koden til mange utvidelser. Samme filer og grenser som <see cref="AiAdresserIKode"/>, men:
+    ///  - filene leses flere om gangen på tvers av utvidelsene, så én stor utvidelse ikke holder igjen resten;
+    ///  - samme utvidelse og versjon med nøyaktig samme filer (navn og størrelse) i flere profiler eller nettlesere leses én gang.
+    /// Feiler en fil, leses den utvidelsen på nytt på den gamle måten, så grensen på 4 MB gir nøyaktig samme filer som før.
+    /// </summary>
+    internal SortedSet<string>[] AiAdresserIKode(IReadOnlyList<(string? Navn, string Mappe)> utvidelser)
+    {
+        int n = utvidelser.Count;
+        var treff = new SortedSet<string>[n];
+        var filer = new List<FileInfo>[n];
+        var kopiAv = new int[n];
+        var forste = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < n; i++)
         {
-            if (fil.Length > 2 * 1024 * 1024 || lest > (Fullt ? 12 : 4) * 1024 * 1024) continue;
+            treff[i] = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            filer[i] = new List<FileInfo>();
+            kopiAv[i] = -1;
+            var (navn, mappe) = utvidelser[i];
+            if (string.IsNullOrWhiteSpace(navn) || !Directory.Exists(mappe)) continue;
+            var alle = Plattform.Filer(mappe, "*.js", 6).Take(200).ToList();
+            long lest = 0;
+            foreach (var f in alle)
+            {
+                if (f.Length > 2 * 1024 * 1024 || lest > KodeGrense) continue;
+                filer[i].Add(f);
+                lest += f.Length;
+            }
+            // ID-mappe, versjon og hver fil (sti i utvidelsen og størrelse): er alt likt, er det samme utvidelse
+            var nokkel = Path.GetFileName(Path.GetDirectoryName(mappe)) + "\\" + Path.GetFileName(mappe) + "|"
+                         + string.Join("|", alle.Select(f => (f.FullName.Length > mappe.Length ? f.FullName.Substring(mappe.Length) : f.Name) + ":" + f.Length));
+            if (forste.TryGetValue(nokkel, out var j)) kopiAv[i] = j; else forste[nokkel] = i;
+        }
+        var (domener, maks) = AiApiDomener();
+        var feilet = new bool[n];
+        var jobber = Enumerable.Range(0, n).Where(i => kopiAv[i] < 0).SelectMany(i => filer[i].Select(f => (I: i, F: f))).ToList();
+        Parallel.ForEach(jobber, new ParallelOptions { MaxDegreeOfParallelism = Lesere }, jobb =>
+        {
             try
             {
-                var tekst = File.ReadAllText(fil.FullName);
-                lest += fil.Length;
-                FinnAiAdresser(tekst, _aiApiDomener, _aiApiMaks, treff);
+                var lokalt = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                FinnAiAdresser(File.ReadAllText(jobb.F.FullName), domener, maks, lokalt);
+                lock (treff[jobb.I]) treff[jobb.I].UnionWith(lokalt);
             }
-            catch (Exception e) { Tilgangslogg.Feil("Fil", fil.FullName, e); }
+            catch (Exception e) { Tilgangslogg.Feil("Fil", jobb.F.FullName, e); feilet[jobb.I] = true; }
+        });
+        for (int i = 0; i < n; i++)
+        {
+            if (kopiAv[i] >= 0) continue;
+            if (feilet[i]) treff[i] = AiAdresserIKode(utvidelser[i].Navn, utvidelser[i].Mappe);
+            else if (filer[i].Count > 0) Tilgangslogg.Tell("Fil", Utfall.Lest, sted: utvidelser[i].Mappe, detalj: "utvidelsens JavaScript: bare adresser til AI-tjenester");
         }
-        if (lest > 0) Tilgangslogg.Tell("Fil", Utfall.Lest, sted: mappe, detalj: "utvidelsens JavaScript: bare adresser til AI-tjenester");
+        for (int i = 0; i < n; i++)
+        {
+            if (kopiAv[i] < 0) continue;
+            treff[i] = new SortedSet<string>(treff[kopiAv[i]], StringComparer.OrdinalIgnoreCase);
+            Tilgangslogg.Tell("Fil", Utfall.Lest, sted: utvidelser[i].Mappe, detalj: $"utvidelsens JavaScript: samme filer som i {utvidelser[kopiAv[i]].Mappe}, lest der");
+        }
         return treff;
     }
 

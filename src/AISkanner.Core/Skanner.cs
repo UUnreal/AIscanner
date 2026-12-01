@@ -840,11 +840,10 @@ public sealed partial class Skanner
             }
         }
 
-        // AI-adresser i koden: utvidelsene leses flere om gangen (hver fil venter på disk og antivirus), funnene lages i samme rekkefølge
+        // AI-adresser i koden: filene leses flere om gangen på tvers av utvidelsene (hver fil venter på disk og antivirus), funnene lages i samme rekkefølge
         Maal("Nettleserutvidelser: AI-adresser i koden", () =>
         {
-            var treff = new SortedSet<string>[kode.Count];
-            Parallel.For(0, kode.Count, new ParallelOptions { MaxDegreeOfParallelism = Lesere }, i => treff[i] = AiAdresserIKode(kode[i].Navn, kode[i].Mappe));
+            var treff = AiAdresserIKode(kode.Select(k => (k.Navn, k.Mappe)).ToList());
             for (int i = 0; i < kode.Count; i++) LeggTilAiAdresser(kode[i].Hvor, kode[i].Navn, kode[i].Mappe, treff[i]);
         });
 

@@ -23,7 +23,15 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.60.10] - 2026-12-01
+
+### Endret
+
+- **JavaScript i nettleserutvidelser leses raskere, ingen sjekk fjernet:** rapporten fra 2.60.8 viste at denne delen var tregest (25,5 s). Før ble én utvidelse lest av gangen per tråd, så én stor utvidelse kunne holde igjen resten. Nå leses filene flere om gangen på tvers av alle utvidelsene. Samme utvidelse og versjon med nøyaktig de samme filene (navn og størrelse) i flere profiler eller nettlesere, for eksempel både i Chrome og Edge, leses én gang. Det står i tilgangsloggen. Det er de samme filene og den samme grensen på 4 MB per utvidelse; feiler en fil, leses den utvidelsen på nytt på den gamle måten.
+
 ## [2.60.9] - 2026-12-01
+
+Aldri utgitt som exe: taggen v2.60.9 ble laget før denne rettingen var merget, så den peker på koden til 2.60.8 og utgivelsen stoppet. Rettingen under kommer med 2.60.10.
 
 ### Rettet
 
