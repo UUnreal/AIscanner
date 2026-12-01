@@ -25,6 +25,8 @@ internal static class Plattform
     {
         var mappe = Path.GetFullPath(AppContext.BaseDirectory);
         var profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        // Som administrator: ingen regelfil fra noen brukers profil (C:\Users\…), der en vanlig bruker kan legge den
+        if (profil.Length > 0 && Nettverk.ErAdmin() && Path.GetDirectoryName(Path.GetFullPath(profil).TrimEnd('\\', '/')) is { } brukere) profil = brukere;
         if (profil.Length > 0 && (mappe.TrimEnd('\\', '/') + Path.DirectorySeparatorChar).StartsWith(Path.GetFullPath(profil).TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) return null;
         return Path.Combine(mappe, navn);
     }

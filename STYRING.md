@@ -45,3 +45,23 @@ Dette dokumentet styrer alt arbeid med prosjektet. Her står det som gjelder nå
 - Bruk primærkilder: Microsoft Learn, MITRE ATT&CK, NIST, OWASP, leverandørenes dokumentasjon, GitHub og MCP-spesifikasjonen. Dikt aldri opp stier, nøkler eller porter. Det som ikke kan bekreftes, merkes «ikke bekreftet».
 - Dekningskart A–T med status per kategori (`Kategoristatus.cs`) og kapabilitetsmatrisen (`ai-skanner/dekning/kapabiliteter.md`). Sjekk hver ny idé mot dem før noe bygges.
 - Selvrevisjon før store valg: Hva overser vi? Kan AI kjøre uten disse sporene? Skiller vi evne fra bruk? Samler vi mer enn nødvendig? Finnes det en enklere løsning?
+
+## 5. Feilsjekk før hver utgivelse
+
+Kjøres på hver versjon, som en profesjonell utvikler ville gjort det. Hver port må være grønn før neste. Feiler en port, rettes koden, aldri testen.
+
+| # | Port | Hva | Hvem/hvor |
+|---|------|-----|-----------|
+| 1 | Bygg | Kompilerer uten feil, sårbare pakker (`dotnet list package --vulnerable`) | CI `bygg` |
+| 2 | Statisk analyse | Semgrep (C#, arbeidsflyter, HTML/JS, hemmeligheter), gitleaks i hele historikken | CI `sikkerhet` + lokalt før push |
+| 3 | Regler | `--kontroll` (hver regel: positiv og negativ test) og `--selvtest` | CI `bygg` |
+| 4 | Gjennomgang med flere modeller | Uavhengige gjennomganger av endringene, hver med sin linse: krasj og heng, sikkerhet (AI-securevibe, OWASP, CWE Top 25, SDL, WebView2), Microsoft Store-krav, falske funn og bom, tilgjengelighet, ytelse. Funn slås sammen, hvert funn sjekkes mot koden før det rettes | Claude, før PR |
+| 5 | Angrepstest | XSS-test av vinduet (hvert felt får skript som innhold), fiendtlige filer til tolkerne | CI `sikkerhet` |
+| 6 | Vindu | `--vindutest` i lys og mørk: vinduet tegnes, skjermbilde som bevis | CI `bygg` |
+| 7 | Lab | Ren Windows-maskin + ekte AI-installasjoner: treff mot fasit, null falske røde på ren maskin, skann under 15 min | CI `Testlab` |
+| 8 | Ytelse | Fullt søk og lastetest, sammenlignet med forrige versjon (CPU-mål, ikke disktid) | CI `ytelse` |
+| 9 | Store | MSIX bygges, WACK består, bare `runFullTrust`, installert pakke kjører `--lastetest` | CI `store` |
+| 10 | Merge | Squash-merge, vent til main er grønn, så taglenke | Claude → Jørund |
+| 11 | Ekte PC | Jørund kjører adminskann på egen PC før store versjoner: tid, svart/blankt vindu, nye funn | Jørund |
+
+Det sandkassen ikke kan teste, skrives i CHANGELOG som «ikke testet»: Windows 11 26H2, ekte GPU/NPU, Recall, adminskann fra Store-pakken.

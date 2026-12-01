@@ -283,7 +283,7 @@ public sealed partial class Skanner
             // https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/
             if (AngrepMcp.IsMatch($"{s.Navn} {hele} {s.Url}")) { f.Risiko = Risiko.Rod; f.Advarsel($"Angrepsverktøy med AI: MCP-server «{s.Navn}» (HexStrike, Villager, PentestGPT eller lignende)."); }
             if (prosjekt) grunner.Add("ligger i en prosjektmappe");
-            if (ulaast != null) grunner.Add($"henter nyeste versjon av {Kutt(ulaast, 60)} hver gang den starter (versjonen er ikke låst)");
+            if (ulaast != null) grunner.Add($"har ikke låst versjonen av {Kutt(ulaast, 60)} (kan bli en annen versjon ved neste nedlasting)");
             if (grunner.Count > 0) f.Advarsel($"MCP-server «{s.Navn}» {grunner[0]}.");
             var hva = s.Url != null ? $"fjern: {vert ?? s.Url}" : Kutt($"{Path.GetFileName(s.Kommando ?? "")} {FørsteArgument(s.Argument)}".Trim(), 90);
             var tilgang = McpTilgang(s);
@@ -311,6 +311,12 @@ public sealed partial class Skanner
     {
         var program = Path.GetFileNameWithoutExtension(Kommandolinje.Filnavn(kommando ?? "")).ToLowerInvariant();
         var deler = (args ?? "").Split(' ').Where(x => x.Length > 0).ToList();
+        // Vanlig på Windows: «cmd /c npx -y pakke». Programmet er da det første ordet etter /c.
+        if (program == "cmd" && deler.Count > 1 && deler[0].Equals("/c", StringComparison.OrdinalIgnoreCase))
+        {
+            program = Path.GetFileNameWithoutExtension(deler[1]).ToLowerInvariant();
+            deler.RemoveRange(0, 2);
+        }
         bool node = program is "npx" or "bunx" or "pnpx";
         bool py = program is "uvx";
         if (program == "pipx" && deler.FirstOrDefault() == "run") { py = true; deler.RemoveAt(0); }
@@ -323,15 +329,20 @@ public sealed partial class Skanner
             // npx -p/--package pakke og uvx --from pakke: pakken står etter valget
             if (d is "-p" or "--package" or "--from" && i + 1 < deler.Count) { pakke = deler[i + 1]; break; }
             if (d.StartsWith("--package=") || d.StartsWith("--from=")) { pakke = d.Substring(d.IndexOf('=') + 1); break; }
+            // Valg som tar en verdi (--registry URL, --python 3.12, --with pakke …): verdien er ikke pakken
+            if (d is "--registry" or "--python" or "--with" or "--with-requirements" or "--index-url" or "--extra-index-url" or "--directory" or "--cache" or "--node-options" or "--prefix" or "-c" or "--call") { i++; continue; }
             if (d.StartsWith("-")) continue;
             pakke = d;
             break;
         }
         if (pakke == null || pakke.StartsWith(".") || pakke.StartsWith("/") || pakke.Contains('\\') || Regex.IsMatch(pakke, "^[A-Za-z]:")) return null;
+        // Låst = nøyaktig versjon (1.2.3), ikke område (^1.2, ~1, 1, *) eller merkelapp (latest, beta, next).
+        // Python fra git: låst bare med en full commit (40 tegn hex).
         var versjon = node
             ? Regex.Match(pakke, @"^(@[^/@]+/)?[^@]+@(.+)$").Groups[2].Value
+            : pakke.StartsWith("git+", StringComparison.OrdinalIgnoreCase) ? Regex.Match(pakke, @"@([0-9a-f]{40})$").Groups[1].Value
             : Regex.Match(pakke, @"(?:==|@)(.+)$").Groups[1].Value;
-        return versjon.Length == 0 || versjon is "latest" or "next" ? pakke : null;
+        return Regex.IsMatch(versjon, node ? @"^\d+\.\d+\.\d+([-+].+)?$" : @"^\d+(\.\d+)*([-+.]\w+)*$|^[0-9a-f]{40}$") ? null : pakke;
     }
 
     internal static string FørsteArgument(string? args)

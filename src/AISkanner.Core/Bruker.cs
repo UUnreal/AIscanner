@@ -99,6 +99,9 @@ public static class Bruker
                 foreach (var n in e?.GetValueNames() ?? Array.Empty<string>())
                 {
                     if (Skanner.ErNokkelNavn(n) || n.Equals("TEMP", StringComparison.OrdinalIgnoreCase) || n.Equals("TMP", StringComparison.OrdinalIgnoreCase)) continue;
+                    // Variabler som styrer hvordan .NET og WebView2 starter, tas aldri fra brukeren inn i et admin-søk:
+                    // ellers kunne brukeren fått sitt eget program startet med IT-kontoens rettigheter
+                    if (new[] { "WEBVIEW2_", "COR_", "COMPLUS_", "DOTNET_" }.Any(p => n.StartsWith(p, StringComparison.OrdinalIgnoreCase))) continue;
                     if (e!.GetValue(n, null, RegistryValueOptions.DoNotExpandEnvironmentNames) is not string s) continue;
                     s = Utvid(s, miljo);
                     if (n.Equals("Path", StringComparison.OrdinalIgnoreCase)) brukerPath = s;

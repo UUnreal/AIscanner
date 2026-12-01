@@ -26,7 +26,9 @@ public sealed partial class Skanner
             adresse = gi.EnumerateArray().Select(x => Str(x, "url")).FirstOrDefault(x => x != null);
         if (adresse == null && !r.TryGetProperty("capabilities", out _) && Str(r, "protocolVersion") == null) return null;
         var ferdigheter = s.EnumerateArray().Select(x => Str(x, "name") ?? Str(x, "id")).OfType<string>().Select(x => Kutt(x, 60)).ToList();
-        return new Agentkort(Kutt(navn, 80), ferdigheter, adresse is { } a ? Kutt(a, 120) : null);
+        // Bare skjema, vert og port: brukernavn, passord eller nøkler i adressen (user:pass@, ?api_key=) vises aldri
+        var vist = adresse != null && Uri.TryCreate(adresse, UriKind.Absolute, out var u) && u.Host.Length > 0 ? $"{u.Scheme}://{u.Host}{(u.IsDefaultPort ? "" : ":" + u.Port)}" : null;
+        return new Agentkort(Kutt(navn, 80), ferdigheter, vist != null ? Kutt(vist, 120) : null);
     }
 
     private static string Kortdetalj(Agentkort k) =>
@@ -78,7 +80,8 @@ public sealed partial class Skanner
             using var doc = JsonDocument.Parse(tekst);
             return LesAgentkort(doc.RootElement);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or IOException)
+        // Alle feil: et lokalt program med rart svar (f.eks. ukjent tegnsett) skal ikke stoppe resten av portene
+        catch (Exception)
         {
             Tilgangslogg.Logg("Port", $"127.0.0.1:{port}{sti}", Utfall.IkkeFunnet, "svarte ikke med et agentkort");
             return null;

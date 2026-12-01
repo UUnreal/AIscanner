@@ -543,21 +543,27 @@ public sealed partial class Skanner
               && Brannmurregel("v2.30|Action=Block|Active=TRUE|Dir=In|App=C:\\a.exe|") == null && Brannmurregel("v2.30|Action=Allow|Active=TRUE|Dir=Out|App=C:\\a.exe|") == null
               && Brannmurregel("v2.30|Action=Allow|Active=FALSE|Dir=In|App=C:\\a.exe|") == null && Brannmurregel("v2.30|Action=Allow|Active=TRUE|Dir=In|LPort=80|") == null,
             "brannmurregel som slipper inn til et program ble ikke skilt fra blokkering, utgående, avslått eller regel uten program");
+        Sjekk(Brannmurregel(@"v2.30|Action=Allow|Active=TRUE|Dir=In|Profile=Private|Profile=Public|App=C:\a.exe|")?.Offentlig == true
+              && Brannmurregel(@"v2.30|Action=Allow|Active=TRUE|Dir=In|RA4=127.0.0.1|App=C:\a.exe|") == null
+              && Brannmurregel(@"v2.30|Action=Allow|Active=TRUE|Dir=In|RA4=LocalSubnet|App=C:\a.exe|") != null
+              && AiPort(new(), 11434) && !AiPort(new(), 8501) && AiPort(new() { [8501] = "x" }, 8501),
+            "brannmurregel med flere profiler eller bare lokal adresse, eller AI-port uten målt server, ble tolket feil");
         Sjekk(ErTunnel("ngrok") && ErTunnel("cloudflared.exe") && !ErTunnel("node"), "tunnelprogram ble ikke kjent igjen på navnet");
         // A2A-agentkort: eldre (url) og nytt (supportedInterfaces) format; package.json og tomt kort er ikke et agentkort
         Agentkort? Kort(string json) { using var d = JsonDocument.Parse(json); return LesAgentkort(d.RootElement); }
         var k1 = Kort("{\"name\":\"Reiseagent\",\"url\":\"http://0.0.0.0:9999/\",\"capabilities\":{\"streaming\":true},\"skills\":[{\"id\":\"a\",\"name\":\"Bestill fly\"},{\"id\":\"b\"}]}");
         var k2 = Kort("{\"name\":\"Ny\",\"supportedInterfaces\":[{\"url\":\"http://localhost:8000\",\"protocolBinding\":\"JSONRPC\"}],\"skills\":[]}");
-        Sjekk(k1 != null && k1.Navn == "Reiseagent" && k1.Ferdigheter.SequenceEqual(new[] { "Bestill fly", "b" }) && k1.Adresse == "http://0.0.0.0:9999/" && k2?.Adresse == "http://localhost:8000",
+        Sjekk(k1 != null && k1.Navn == "Reiseagent" && k1.Ferdigheter.SequenceEqual(new[] { "Bestill fly", "b" }) && k1.Adresse == "http://0.0.0.0:9999" && k2?.Adresse == "http://localhost:8000"
+              && Kort("{\"name\":\"h\",\"url\":\"https://bruker:hemmelig@a.example/x?api_key=k\",\"skills\":[]}")?.Adresse == "https://a.example",
             "A2A-agentkort ble ikke lest (navn, ferdigheter, adresse)");
         Sjekk(Kort("{\"name\":\"x\",\"version\":\"1.0.0\",\"dependencies\":{}}") == null && Kort("{\"name\":\"x\",\"skills\":[]}") == null && Kort("[1]") == null,
             "package.json, kort uten adresse eller liste ble tatt for A2A-agentkort");
         // MCP-pakker uten låst versjon
         Sjekk(UlaastPakke("npx", "-y @modelcontextprotocol/server-filesystem C:\\x") == "@modelcontextprotocol/server-filesystem" && UlaastPakke("npx.cmd", "-y kontroll-mcp@latest") == "kontroll-mcp@latest"
-              && UlaastPakke("uvx", "mcp-server-fetch") == "mcp-server-fetch" && UlaastPakke("uv", "tool run mcp-git") == "mcp-git" && UlaastPakke(@"C:\Program Files\nodejs\npx.cmd", "--package=k-mcp k") == "k-mcp",
+              && UlaastPakke("uvx", "mcp-server-fetch") == "mcp-server-fetch" && UlaastPakke("uv", "tool run mcp-git") == "mcp-git" && UlaastPakke(@"C:\Program Files\nodejs\npx.cmd", "--package=k-mcp k") == "k-mcp" && UlaastPakke("cmd", "/c npx -y k-mcp") == "k-mcp" && UlaastPakke("npx", "-y k-mcp@^1.2") == "k-mcp@^1.2",
             "MCP-pakke uten låst versjon ble ikke oppdaget");
         Sjekk(UlaastPakke("npx", "-y @modelcontextprotocol/server-filesystem@2025.8.21") == null && UlaastPakke("npx", "-y kontroll-mcp@1.2.3") == null && UlaastPakke("uvx", "mcp-server-fetch==2025.4.7") == null
-              && UlaastPakke("uvx", "--from mcp-git@0.6.2 mcp-server-git") == null && UlaastPakke("node", "server.js") == null && UlaastPakke("npx", "./lokal") == null && UlaastPakke("npx", null) == null,
+              && UlaastPakke("uvx", "--from mcp-git@0.6.2 mcp-server-git") == null && UlaastPakke("uvx", "--python 3.12 mcp-x==1.0") == null && UlaastPakke("cmd", "/c npx -y k-mcp@2.0.1") == null && UlaastPakke("node", "server.js") == null && UlaastPakke("npx", "./lokal") == null && UlaastPakke("npx", null) == null,
             "MCP-pakke med låst versjon, lokal fil eller vanlig node ble tatt for ulåst");
         Directory.CreateDirectory(Path.Combine(rot, "asar"));
         var asarAi = Path.Combine(rot, "asar", "ai.asar");

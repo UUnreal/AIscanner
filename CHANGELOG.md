@@ -23,6 +23,46 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.62.1] - 2026-12-01
+
+Stabilitet, sikkerhet og Microsoft Store før innsending. Ingen nye funksjoner. Funnene kom fra uavhengige gjennomganger med flere AI-modeller (krasj, sikkerhet, Store-krav, falske funn, tilgjengelighet og ytelse), og hvert funn ble sjekket mot koden før det ble rettet.
+
+### Endret
+
+- **Store-utgaven** søker alltid som vanlig bruker. Admin-søket og «Mål datamengde» vises ikke der, fordi en Store-pakke ikke kan starte seg selv som administrator. Teknisk visning virker som før. Lenker til nedlasting utenfor Store er fjernet fra feilmeldingene.
+- **Tunnel og portproxy** blir bare røde når en AI-server er målt på porten, eller porten er Ollamas 11434. Et portnummer alene (8501, 1337, 7860 og lignende brukes også av Streamlit, Strapi og Consul) gir ikke lenger rødt.
+- **Brannmurregler:** regler med flere profiler (Privat og Offentlig) leses riktig, og regler som bare slipper inn fra denne PC-en (127.0.0.1) vises ikke.
+- **MCP uten låst versjon:** bare en nøyaktig versjon (1.2.3) teller som låst, ikke `^1.2`, `~1` eller `beta`. `cmd /c npx …` kjennes igjen. Valg med verdi (`--python 3.12`, `--registry URL`) blir ikke lenger lest som pakkenavn. Teksten sier «har ikke låst versjonen» i stedet for «henter nyeste versjon hver gang».
+- **«Mulig eierløs»** står bare når programfila faktisk ikke finnes, ikke når søket mangler tilgang til mappa.
+- **Høyeste rettigheter i planlagte oppgaver** beskrives som «høyeste rettigheter kontoen har», siden det bare er administrator når kontoen er det.
+- **A2A-agentkort** viser bare skjema, vert og port i adressen, aldri brukernavn, passord eller nøkler.
+- **Tilgjengelighet:** rader og fliser kan nås med Tab og åpnes med Enter. Fremdriften har navn for skjermlesere. Bedre kontrast på dempet tekst, gul prikk, avslåtte filtre og blå knapp i mørk modus.
+
+### Fjernet
+
+- **Sjekken av «--privileged» i Docker.** Den måtte lese hele beskrivelsen av beholderen, som også inneholder miljøvariablene (ofte nøkler). Montert Docker-motor og montert disk sjekkes som før.
+
+### Sikkerhet
+
+- Et admin-søk på vegne av en annen bruker tar ikke lenger med brukerens variabler som styrer hvordan .NET og WebView2 starter (`WEBVIEW2_*`, `COR_*`, `COMPLUS_*`, `DOTNET_*`).
+- Nettverksstier (`\\vert\del`, `//vert/del`) åpnes aldri når søket sjekker om et program er fjernet eller lager SHA-256.
+- Som administrator brukes ingen regelfil som ligger i en brukers profil, og rester etter tidligere vinduer ryddes ikke.
+- Docker-motoren får bare identifisere søket, ikke opptre som det.
+- Oppsettfila til tunnelen leses linje for linje uten at linjene lagres.
+
+### Rettet
+
+- Søket kunne henge hvis Docker tok imot forbindelsen, men aldri svarte. Nå er det en tidsgrense på 5 sekunder.
+- Et lokalt program med et rart svar kunne stoppe hele sjekken av lokale AI-servere.
+- Feil når WebView2 starter, gir en forklaring i stedet for et tomt vindu.
+- Lagring av rapport til en mappe som er blokkert, gir en forklaring i stedet for krasjvinduet. Lagring og språkbytte venter til lyttingen på nettverket er ferdig.
+- En tunnel som starter sent i lyttingen, vises nå som et ukjent program som bruker AI-serveren.
+- En brannmurregel med ugyldige tegn i stien stoppet ikke lenger lesingen av de andre reglene.
+
+### Ikke testet på Windows
+
+Bygget, `--kontroll`, vindutest, lab og Store-pakke kjøres i CI (virtuell Windows). Dette er ikke testet på en ekte PC: at admin-start faktisk feiler i Store-pakken (koden skjuler valget for sikkerhets skyld), Docker-tidsgrensen med en Docker som henger, og WebView2-feil ved oppstart.
+
 ## [2.62.0] - 2026-12-01
 
 ### Lagt til
@@ -39,7 +79,7 @@ Kategoriene er:
 
 - **Hvem AI-tjenester og planlagte AI-oppgaver kjører som:** for en Windows-tjeneste som er et AI-funn, vises kontoen fra registeret (ObjectName). Kjører den som Windows' systemkonto, står det at den har full tilgang til hele PC-en. For en planlagt AI-oppgave (fullt søk, som administrator) vises kontoen og om den kjører med høyeste rettigheter. Bare feltene for konto og rettigheter leses fra oppgavefila, aldri argumentene. Kontonavn slås opp i Windows' egen profilliste, aldri på nettet. For AI-programmer som kjører, ble konto og administrator allerede vist.
 - **Mulig eierløs AI-oppstart:** en tjeneste, oppgave eller oppstartsoppføring for AI der programfila ikke finnes lenger (programmet er fjernet, men oppstarten står igjen), eller som kjører som en konto uten brukerprofil på PC-en (kan være en slettet konto). Vises som merknad med «Mulig eierløs», aldri som bevis. Stier med miljøvariabler som kan peke på en annen bruker, sjekkes ikke, så det ikke blir falske funn.
-- **AI i Docker som kan nå hele PC-en:** en AI-beholder som kjører med Docker-motoren montert inn (docker.sock), med roten av disken montert inn, eller privilegert, blir rød. Kilde og mål for monteringene leses fra svaret søket allerede henter; «privilegert» krever ett ekstra lesende kall til Docker, bare for AI-beholdere som kjører.
+- **AI i Docker som kan nå hele PC-en:** en AI-beholder som kjører med Docker-motoren montert inn (docker.sock) eller med roten av disken montert inn, blir rød. Kilde og mål for monteringene leses fra svaret søket allerede henter; «privilegert» krever ett ekstra lesende kall til Docker, bare for AI-beholdere som kjører.
 
 ## [2.60.10] - 2026-12-01
 

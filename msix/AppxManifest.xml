@@ -5,7 +5,8 @@
   Identity Name, Publisher og PublisherDisplayName skal være nøyaktig det Partner Center viser under
   «Product identity» for det reserverte navnet findhiddenai (Store ID 9N1LCHBBT33G). DisplayName = det reserverte navnet.
   Ingen allowElevation: den trengs bare for automatisk admin-start, og Microsoft godkjenner den bare for partnere og
-  bedrifter. Admin-søket ber om godkjenning (UAC) når brukeren trykker på det, som i AISkanner.exe.
+  bedrifter. Uten den kan pakken ikke starte seg selv som administrator, så Store-utgaven søker alltid som bruker
+  (admin-knappen og «Mål datamengde» vises ikke når programmet kjører fra pakken).
   MinVersion 10.0.18362 (Windows 10 1903): første Windows med .NET Framework 4.8 innebygd, som AISkanner.exe trenger.
 -->
 <Package

@@ -451,8 +451,9 @@ public sealed partial class Skanner
         var serverPid = new HashSet<int>(lyttere.Where(l => Nettverk.AiServerPorter.Contains(l.Port)).Select(l => l.Pid));
         foreach (var g in nb.Lokale.Where(t => t.Pid > 4 && !Plattform.ErEgen(t.Pid) && !serverPid.Contains(t.Pid)).GroupBy(t => t.Pid))
         {
-            // Tunnelprogrammer (ngrok, cloudflared) som sender trafikk til AI-serveren, vises av NasUtenfra
-            if (!nb.Prosesser.TryGetValue(g.Key, out var p) || FunnForProsess(p.Navn, p.Sti) != null || ErTunnel(p.Navn)) continue;
+            // Tunnelprogrammer (ngrok, cloudflared) som NasUtenfra alt har vist. Startet tunnelen senere i lyttingen, vises den her.
+            if (!nb.Prosesser.TryGetValue(g.Key, out var p) || FunnForProsess(p.Navn, p.Sti) != null
+                || ErTunnel(p.Navn) && _funnPid.Values.Any(pider => pider.Contains(g.Key))) continue;
             var portene = string.Join(", ", g.Select(t => t.FjernPort).Distinct());
             var f = Spor($"Ukjent program bruker lokal AI-server: {p.Navn}",
                 $"Et program som ikke er kjent som AI-app, er koblet til den lokale AI-serveren (port {portene}). Vi vet ikke hva det bruker modellen til.", null);
