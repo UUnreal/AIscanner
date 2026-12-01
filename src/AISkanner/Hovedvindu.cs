@@ -90,7 +90,8 @@ public sealed class Hovedvindu : Form
             // WebView2 må ha en mappe mens vinduet er åpent. Den er ny for hver kjøring og slettes når programmet lukkes,
             // så programmet lagrer ingenting mellom søk.
             // Rester etter tidligere kjøringer slettes i bakgrunnen; det kan være mange filer og skal ikke holde igjen vinduet
-            _ = Task.Run(() => RyddVindusdata(alle: true));
+            // Som administrator ryddes ikke rester: mappa kan brukeren endre, og en sletting som administrator der er risikabel
+            if (!Nettverk.ErAdmin()) _ = Task.Run(() => RyddVindusdata(alle: true));
             var data = Path.Combine(Rot, $"Vindu-{System.Diagnostics.Process.GetCurrentProcess().Id}");
             Program.Laster(data);
             var miljo = await CoreWebView2Environment.CreateAsync(null, data);
@@ -106,6 +107,15 @@ public sealed class Hovedvindu : Form
             Close();
             return;
         }
+        catch (Exception x) when (!IsDisposed)
+        {
+            // Annen feil i WebView2 (låst fil, tilgang nektet, ødelagt installasjon): forklar og lukk, aldri et tomt vindu
+            Vis();
+            MessageBox.Show(this, "AI-skanneren kunne ikke åpne vinduet (WebView2): " + x.Message, "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Close();
+            return;
+        }
+        if (IsDisposed) return;
 
         var w = _web.CoreWebView2;
         // Siden følger samme tema som vinduet, også om WebView2 ville valgt noe annet
@@ -123,13 +133,21 @@ public sealed class Hovedvindu : Form
         bool forste = true;
         w.NavigationStarting += (_, e) => { if (!forste) e.Cancel = true; forste = false; };
         w.NewWindowRequested += (_, e) => e.Handled = true;
-        w.WebMessageReceived += async (_, e) => await MottaAsync(e.WebMessageAsJson);
+        // En feil i én melding fra siden skal gi en forklaring, ikke krasjvinduet
+        w.WebMessageReceived += async (_, e) =>
+        {
+            try { await MottaAsync(e.WebMessageAsJson); }
+            catch (Exception x) when (x is IOException or UnauthorizedAccessException or InvalidOperationException or System.Security.SecurityException)
+            {
+                MessageBox.Show(this, (_engelsk ? "This could not be done: " : "Dette kunne ikke gjøres: ") + x.Message, "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        };
         // Siden får vite om vi kjører som administrator, så startknappene viser riktig valg
         w.NavigationCompleted += (_, _) =>
         {
             // Fra Windows startet prosessen (også lasting av .NET) til vinduet er klart
             Program.OppstartMs ??= Program.FraStart();
-            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, beta = VisBeta, oppstartMs = Program.OppstartMs });
+            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, beta = VisBeta, pakke = ErPakke(), oppstartMs = Program.OppstartMs });
             if (_args.Contains("--sok")) Send(new { type = "start" });
         };
 
@@ -303,6 +321,9 @@ public sealed class Hovedvindu : Form
             // Historikk er alltid med. Bare IT kan slå den av med --uten-historikk.
             await SokAsync(!_args.Contains("--uten-historikk"));
         }
+        // Mens lyttingen fullføres i bakgrunnen endres funnene: lagring og språkbytte venter til den er ferdig
+        else if (type == "lagre" && _skanner?.LytterNa == true)
+            MessageBox.Show(this, _engelsk ? "The scan is still listening to the network. Save when it is done." : "Søket lytter fortsatt på nettverket. Lagre når det er ferdig.", "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Information);
         else if (type == "lagre") Lagre();
         else if (type == "logg" && _skanner != null && !_soker) SendLogg();
         else if (type == "admin" && !_soker)
@@ -327,6 +348,7 @@ public sealed class Hovedvindu : Form
         {
             // Bytter språk uten nytt søk: samme funn sendes på nytt, oversatt
             _engelsk = sp.GetString() == "en";
+            if (_skanner?.LytterNa == true) return;
             if (_vist && !_soker) SendResultat(behold: true);
             if (_vist && !_soker && m.TryGetProperty("logg", out var lg) && lg.ValueKind == JsonValueKind.True) SendLogg();
         }
@@ -513,12 +535,13 @@ public sealed class Hovedvindu : Form
     private void StartSomAdmin(bool historikk)
     {
         if (Nettverk.ErAdmin() || _soker) return;
+        EventWaitHandle? klar = null;
         try
         {
             // Det nye vinduet legger seg på samme plass og sier fra når det vises. Først da lukkes dette, så brukeren aldri
             // ser to vinduer eller et tomt øyeblikk.
             var klarNavn = $"AISkanner-klar-{System.Diagnostics.Process.GetCurrentProcess().Id}";
-            var klar = new EventWaitHandle(false, EventResetMode.ManualReset, klarNavn);
+            klar = new EventWaitHandle(false, EventResetMode.ManualReset, klarNavn);
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             var vindu = $" --vindu {b.X},{b.Y},{b.Width},{b.Height},{(WindowState == FormWindowState.Maximized ? "max" : "normal")} --klar {klarNavn}";
             try { AllowSetForegroundWindow(-1); } catch { }
@@ -528,16 +551,17 @@ public sealed class Hovedvindu : Form
                 Verb = "runas",
             });
             // Venter i bakgrunnen, så vinduet ikke henger. Kommer det nye vinduet aldri (feil ved oppstart), blir dette stående.
-            ThreadPool.RegisterWaitForSingleObject(klar, (_, tidenGikk) => { if (!tidenGikk) try { BeginInvoke(new Action(Close)); } catch { } klar.Dispose(); }, null, TimeSpan.FromSeconds(60), true);
+            ThreadPool.RegisterWaitForSingleObject(klar, (_, tidenGikk) => { if (!tidenGikk) try { BeginInvoke(new Action(Close)); } catch { } klar!.Dispose(); }, null, TimeSpan.FromSeconds(60), true);
         }
         catch (System.ComponentModel.Win32Exception x)
         {
+            klar?.Dispose();
             // 1223: brukeren sa nei i Windows sin godkjenning. Ellers stoppet Windows selv starten, f.eks. i Store-utgaven (MSIX),
             // der Windows ikke lar programmet starte seg selv som administrator.
             Send(new { type = "feil", tekst = x.NativeErrorCode == 1223
                 ? (_engelsk ? "Admin was not approved. Scan as user, or try again." : "Admin ble ikke godkjent. Søk som bruker, eller prøv igjen.")
                 : ErPakke()
-                    ? (_engelsk ? "Windows does not let the Microsoft Store version start as admin. Scan as user, or use AISkanner.exe from findhiddenai.com for the admin scan." : "Windows lar ikke Store-utgaven starte som admin. Søk som bruker, eller bruk AISkanner.exe fra findhiddenai.com til admin-søket.")
+                    ? (_engelsk ? "Windows does not let the Microsoft Store version start as admin. Scan as user." : "Windows lar ikke Store-utgaven starte som admin. Søk som bruker.")
                     : (_engelsk ? "Windows stopped the admin start: " : "Windows stoppet admin-starten: ") + x.Message });
         }
     }

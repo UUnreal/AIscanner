@@ -88,9 +88,14 @@ public sealed partial class Skanner
     /// <summary>Sann når en full sti til et program er oppgitt, men fila ikke finnes: programmet er fjernet, oppstarten står igjen.</summary>
     internal static bool ProgramBorte(string? sti)
     {
-        if (string.IsNullOrWhiteSpace(sti) || !Path.IsPathRooted(sti) || sti!.StartsWith(@"\\", StringComparison.Ordinal)) return false;
-        try { return !File.Exists(sti) && Directory.Exists(Path.GetPathRoot(sti)); }
-        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException) { return false; }
+        if (string.IsNullOrWhiteSpace(sti) || !Path.IsPathRooted(sti)) return false;
+        // Bare lokale disker: en nettverkssti (også //vert/del eller /\vert) ville fått Windows til å koble til en annen maskin
+        try { sti = Path.GetFullPath(sti!); if (sti.StartsWith(@"\\", StringComparison.Ordinal) || new DriveInfo(Path.GetPathRoot(sti)).DriveType != DriveType.Fixed) return false; }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException or System.Security.SecurityException) { return false; }
+        // Bare «finnes ikke» teller. Nektet tilgang (annen brukers mappe) betyr ikke at programmet er borte.
+        try { File.GetAttributes(sti); return false; }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return Directory.Exists(Path.GetPathRoot(sti)); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>Merknader om konto og eierløs oppstart for en tjeneste, oppgave eller Run-oppføring som er et AI-funn.</summary>
@@ -101,7 +106,7 @@ public sealed partial class Skanner
             var (navn, system, utenProfil) = KontoFor(konto);
             f.Detalj($"{hva} kjører som {navn}{(hoyeste ? " med høyeste rettigheter" : "")}");
             if (system) f.Merknad($"{hva} kjører som Windows' systemkonto, med full tilgang til hele PC-en.");
-            else if (hoyeste) f.Merknad($"{hva} kjører med høyeste rettigheter (administrator).");
+            else if (hoyeste) f.Merknad($"{hva} ber om høyeste rettigheter kontoen har (administrator hvis kontoen er det).");
             if (utenProfil) f.Merknad($"Mulig eierløs: {hva.ToLowerInvariant()} kjører som en konto uten brukerprofil på PC-en ({navn}). Kan være en slettet konto.");
         }
         if (ProgramBorte(program)) f.Merknad($"Mulig eierløs: programfila finnes ikke lenger ({program}), men {hva.ToLowerInvariant()} står igjen.");
@@ -110,7 +115,8 @@ public sealed partial class Skanner
     /// <summary>SHA-256 av programfila, en gang per sti. Filer over 512 MB hashes ikke.</summary>
     internal string? Sha256(string? sti)
     {
-        if (string.IsNullOrEmpty(sti)) return null;
+        // Nettverksstier hashes aldri: å lese dem ville koblet til en annen maskin
+        if (string.IsNullOrEmpty(sti) || sti!.Replace('/', '\\').StartsWith(@"\\", StringComparison.Ordinal)) return null;
         return _sha.GetOrAdd(sti!, s =>
         {
             try

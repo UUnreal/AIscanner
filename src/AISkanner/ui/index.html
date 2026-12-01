@@ -11,9 +11,9 @@
      Blått bare på det som kan trykkes. Risikofarge bare på prikker, linja og ord som må varsle.
      Ukjent er en rød ring, så den skilles fra Høy uten å lese farge. All tekst minst 4,5:1 (WCAG AA). */
   :root {
-    --bg: #f3f3f5; --kort: #ffffff; --flate: #f5f5f8; --tekst: #1b1b1f; --dempet: #5e5e68; --svak: #74747e; --linje: rgba(20,20,40,.08); --fyll: rgba(120,120,135,.10);
+    --bg: #f3f3f5; --kort: #ffffff; --flate: #f5f5f8; --tekst: #1b1b1f; --dempet: #5e5e68; --svak: #66666f; --linje: rgba(20,20,40,.08); --fyll: rgba(120,120,135,.10);
     --bla: #0a5fc0; --bla-knapp: #0a5fc0; --bla-myk: rgba(10,95,192,.09);
-    --rod: #d14b41; --gul: #c98a17; --gronn: #2f9a5a;
+    --rod: #d14b41; --gul: #b07812; --gronn: #2f9a5a;
     --rod-myk: #fbefee; --gul-myk: #fbf4e6; --gronn-myk: #ecf6ef;
     --rod-tekst: #b3261e; --gul-tekst: #875400; --gronn-tekst: #1b7339;
     --skygge: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
@@ -24,7 +24,7 @@
   }
   html.mork {
       --bg: #161618; --kort: #202024; --flate: #28282d; --tekst: #ececf0; --dempet: #a3a3ad; --svak: #8e8e98; --linje: rgba(255,255,255,.07); --fyll: rgba(160,160,175,.12);
-      --bla: #5aa2f0; --bla-knapp: #2f78d0; --bla-myk: rgba(90,162,240,.14);
+      --bla: #5aa2f0; --bla-knapp: #2870bd; --bla-myk: rgba(90,162,240,.14);
       --rod: #e0675d; --gul: #d6a24a; --gronn: #5fb37c;
       --rod-myk: rgba(224,103,93,.16); --gul-myk: rgba(214,162,74,.16); --gronn-myk: rgba(95,179,124,.16);
       --rod-tekst: #f0958b; --gul-tekst: #e3b660; --gronn-tekst: #83c99a;
@@ -123,7 +123,7 @@
   .fordeling button { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 0; padding: 2px 8px; margin: -2px -8px; border-radius: 999px; cursor: pointer; }
   .fordeling button:hover { background: var(--flate2, rgba(127,127,127,.12)); }
   .fordeling button.valgt { background: var(--flate2, rgba(127,127,127,.18)); box-shadow: inset 0 0 0 1px var(--kant, rgba(127,127,127,.35)); }
-  .fordeling button.av { opacity: .45; }
+  .fordeling button.av { opacity: .6; }
   .sjekkStripe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 2px; font: var(--t12); }
   .sjekkStripe:empty, .sjekkStripe[hidden] { display: none; }
   .sjTittel { color: var(--dempet); font-weight: 600; margin-right: 2px; }
@@ -644,7 +644,7 @@
 </style>
 </head>
 <body>
-<div class="ingenSkript" role="alert"><h1>Vinduet kunne ikke starte</h1><p>Lukk programmet og last ned siste versjon fra findhiddenai.com. Skjer det igjen, meld feilen på github.com/UUnreal/AIscanner/issues.</p><h1 lang="en">The window could not start</h1><p lang="en">Close the program and download the latest version from findhiddenai.com. If it happens again, report it at github.com/UUnreal/AIscanner/issues.</p></div>
+<div class="ingenSkript" role="alert"><h1>Vinduet kunne ikke starte</h1><p>Lukk programmet og installer siste versjon. Skjer det igjen, meld feilen på github.com/UUnreal/AIscanner/issues.</p><h1 lang="en">The window could not start</h1><p lang="en">Close the program and install the latest version. If it happens again, report it at github.com/UUnreal/AIscanner/issues.</p></div>
 
 
 <div class="app">
@@ -701,8 +701,8 @@
     <div class="sokHode">
       <div class="orbBoks sokOrb"><div class="orbGlod" aria-hidden="true"></div>
         <div class="orb sokRing"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0066e0"/><stop offset="1" stop-color="#5ac8fa"/></linearGradient></defs><circle class="ringSpor" cx="50" cy="50" r="46"/><circle class="ringFyll" id="ringBue" cx="50" cy="50" r="46"/></svg>
-          <span class="orbTekst" id="ringProsent" role="progressbar" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">0</span><span class="orbHint" id="ringHint"></span></div></div>
-      <h2 class="sokTittel" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p><p class="sokSted" id="sokSted"></p>
+          <span class="orbTekst" id="ringProsent" role="progressbar" aria-label="Fremdrift / Progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">0</span><span class="orbHint" id="ringHint"></span></div></div>
+      <h2 class="sokTittel" role="status" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p><p class="sokSted" id="sokSted"></p>
     </div>
     <div class="glass"><div class="kortTopp"><h3 data-en="Checklist">Sjekkliste</h3><span class="liveMerke" data-en="Live">Live</span></div><div id="fremdrift"></div></div>
   </div>
@@ -902,7 +902,7 @@ function tegnBunn() {
     ? `<span class="lytter">${esc(lytterIgjen > 0 ? L(`Lytter på nettverket: ${lytterIgjen} s igjen`, `Listening to the network: ${lytterIgjen} s left`) : L("Lytter på nettverket…", "Listening to the network…"))}</span>`
     : info.dataMalt
     ? esc(L(`Sendt under søket: ${info.sendtTekst || "0 B"} på ${Math.round(info.maleSekunder)} s`, `Sent during the scan: ${info.sendtTekst || "0 B"} in ${Math.round(info.maleSekunder)} s`))
-    : `<button id="maal" title="${esc(L("Krever admin", "Requires admin"))}">${L("Mål datamengde", "Measure data volume")}</button>`) + `</span>`;
+    : pakke ? "" : `<button id="maal" title="${esc(L("Krever admin", "Requires admin"))}">${L("Mål datamengde", "Measure data volume")}</button>`) + `</span>`;
   const m = $("maal"); if (m) m.onclick = () => send({ type: "admin", revisjon });
   const rv = $("revVis"); if (rv) rv.onclick = () => send({ type: "vis", sti: info.revisjon });
 }
@@ -1119,7 +1119,7 @@ function tegnNett() {
     + (nettFane === "forb" ? `<ul class="nettListe">${kolonner}</ul>` : "") + `<div class="dl" id="nettDl">${innhold}</div>`
     + `<div class="avLinje ikke boks">${esc((nett.etw ? L("TCP og UDP.", "TCP and UDP.") : L("TCP; for UDP bare lokale porter (adresse krever administrator).", "TCP; for UDP local ports only (address requires administrator).")) + " " + L("Bare lesing: ingen tilkoblinger, ikke noe innhold, ingenting lagres.", "Read only: no connections, no content, nothing is saved."))}</div>`;
   d.querySelectorAll("[data-nf]").forEach(b => b.onclick = () => { nettFane = b.dataset.nf; nettValgt = null; nettDg = null; tegnNett(); });
-  d.querySelectorAll("[data-dg]").forEach(li => li.onclick = () => { nettDg = +li.dataset.dg; nettDgSide = 0; tegnNett(); });
+  d.querySelectorAll("[data-dg]").forEach(li => tast(li).onclick = () => { nettDg = +li.dataset.dg; nettDgSide = 0; tegnNett(); });
   if ($("dgTilbake")) $("dgTilbake").onclick = () => { nettDg = null; tegnNett(); };
   // Sider i stedet for rulling: så mange rader som får plass
   const dgUl = $("dgUl");
@@ -1148,7 +1148,7 @@ function tegnNett() {
     for (const li of lis) if (li.getBoundingClientRect().bottom > bunn + 1) { li.remove(); skjult++; }
     if (skjult) { const li = ul.lastElementChild; if (li) { li.remove(); skjult++; } ul.insertAdjacentHTML("beforeend", `<li class="mer">+ ${skjult} ${L("til", "more")}</li>`); }
   }
-  d.querySelectorAll(".nettRad[data-n]").forEach(li => li.onclick = () => {
+  d.querySelectorAll(".nettRad[data-n]").forEach(li => tast(li).onclick = () => {
     nettValgt = nettValgt === li.dataset.n ? null : li.dataset.n;
     const r = nettValgt && nett.rader.find(x => x.nokkel === nettValgt);
     if (r) { delete nettProsess[r.pid]; send({ type: "prosess", pid: r.pid }); }
@@ -1288,7 +1288,8 @@ function tegnData() {
   d.innerHTML = hode + `<div class="faner">${faner.filter(f => f[0] !== "kart").map(f => `<button data-fane="${f[0]}" class="${fane === f[0] ? "valgt" : ""}">${f[1]}${f[2] != null ? `<span class="ant">${tall(f[2])}</span>` : ""}</button>`).join("")}</div>` + kropp;
   d.querySelectorAll("[data-fane]").forEach(b => b.onclick = () => { fane = b.dataset.fane; dataSide = 0; filter = null; tegnData(); });
   d.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f || null; dataSide = 0; tegnData(); });
-  d.querySelectorAll(".uflis[data-u]").forEach(b => b.onclick = () => apneListe(b.dataset.u));
+  d.querySelectorAll(".uflis[data-u]").forEach(b => tast(b).onclick = () => apneListe(b.dataset.u));
+  if ((fane === "alt" || fane === "ikke") && $("dl")) $("dl").querySelectorAll("[data-k]").forEach(tast);
   if ((fane === "alt" || fane === "ikke") && $("dl")) $("dl").onclick = e => { const li = e.target.closest("[data-k]"); if (li) visPaKart(li.dataset.k); };
   if ($("sjekkAv")) $("sjekkAv").onclick = () => { sjekkFilter = null; dataSide = 0; tegnData(); };
   if (rader) fordelSider(rader, linje);
@@ -1392,7 +1393,7 @@ function tegnKart() {
     }
   }
   flate.innerHTML = html;
-  flate.querySelectorAll(".skFlis").forEach(e => e.onclick = ev => {
+  flate.querySelectorAll(".skFlis").forEach(e => tast(e).onclick = ev => {
     ev.stopPropagation();
     const del = JSON.parse(e.dataset.sti);
     let m = n; for (const x of del) m = (m.c || []).find(c => c.n === x) || m;
@@ -1432,7 +1433,7 @@ function tegnKartInfo() {
     </div></div>`;
   $("skLukk").onclick = () => { kartInfo = null; tegnKartInfo(); };
   v.onclick = e => { if (e.target === v) { kartInfo = null; tegnKartInfo(); } };
-  v.querySelectorAll("li[data-id]").forEach(li => li.onclick = () => { const f = alle.find(x => x.id === +li.dataset.id); if (f) { kartInfo = null; apneArk(f); } });
+  v.querySelectorAll("li[data-id]").forEach(li => tast(li).onclick = () => { const f = alle.find(x => x.id === +li.dataset.id); if (f) { kartInfo = null; apneArk(f); } });
 }
 const RISIKO_REKKE = { rod: 0, ukjent: 0, gul: 1, gronn: 2 };
 const sjekkLinje = s => `<li class="sjekkRad" data-sjekk="${esc(s.navn)}" title="${esc(L("Vis alt denne sjekken leste", "Show everything this check read"))}"><span title="${esc(s.navn)}">${esc(s.navn)}</span><span>${s.tid != null ? s.tid.toLocaleString(språk === "en" ? "en-GB" : "nb-NO", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " s" : ""}</span>`
@@ -1634,6 +1635,7 @@ function motta(m) {
     if (m.mork) settTema(true);
     if (m.oppstartMs != null) oppstartMs = m.oppstartMs;
     beta = !!m.beta; $("beta").hidden = !beta;
+    pakke = !!m.pakke;
     tegnModus();
     klar();
   }
@@ -1651,7 +1653,10 @@ function klar() {
 }
 setTimeout(klar, vert ? 1500 : 0);
 
-let erAdmin = false, sisteValg = "sok", revisjon = false, oppstartMs = null, lytterIgjen = 0, fullt = false;
+// Rader og fliser som kan trykkes, kan også nås med Tab og åpnes med Enter eller mellomrom
+function tast(el) { if (!el.hasAttribute("tabindex")) { el.tabIndex = 0; el.setAttribute("role", "button"); } return el; }
+document.addEventListener("keydown", e => { const t = e.target; if ((e.key === "Enter" || e.key === " ") && t.getAttribute && t.getAttribute("role") === "button" && t.tagName !== "BUTTON" && !t.classList.contains("funnKort")) { e.preventDefault(); t.click(); } });
+let erAdmin = false, pakke = false, sisteValg = "sok", revisjon = false, oppstartMs = null, lytterIgjen = 0, fullt = false;
 function tegnModus() {
   const adm = visning === "admin";
   document.body.classList.toggle("admin", adm);
@@ -1660,10 +1665,10 @@ function tegnModus() {
   $("orbHint").textContent = (fullt ? L("Fullt søk · minutter", "Full scan · minutes") : L("Hurtigsøk · sekunder", "Quick scan · seconds")) + (adm ? L(" · admin", " · admin") : "");
   $("sokTekst").textContent = L("Søk", "Scan");
   $("hint").textContent = adm
-    ? (erAdmin ? L("Søket kjører som administrator, med mer data.", "The scan runs as administrator, with more data.") : L("Som administrator: Windows ber om godkjenning først. Gir mer data.", "As administrator: Windows asks for approval first. Gives more data."))
+    ? (erAdmin ? L("Søket kjører som administrator, med mer data.", "The scan runs as administrator, with more data.") : pakke ? L("Store-utgaven søker som vanlig bruker. Teknisk visning viser alle detaljer.", "The Store version scans as a normal user. Technical view shows all details.") : L("Som administrator: Windows ber om godkjenning først. Gir mer data.", "As administrator: Windows asks for approval first. Gives more data."))
     : L("Ett trykk. Programmet leser bare, og ingenting forlater PC-en.", "One tap. The program only reads, and nothing leaves the PC.");
   $("revStatus").textContent = revisjon ? L("Revisjonslogg på", "Audit trail on") : "";
-  $("sok").title = adm ? L("Søk som administrator: mer data", "Scan as administrator: more data") : L("Søk som vanlig bruker", "Scan as a normal user");
+  $("sok").title = adm && (erAdmin || !pakke) ? L("Søk som administrator: mer data", "Scan as administrator: more data") : L("Søk som vanlig bruker", "Scan as a normal user");
   document.querySelectorAll("#revisjon button").forEach(b => b.classList.toggle("valgt", (b.dataset.r === "ja") === revisjon));
   document.querySelectorAll("#omfang button").forEach(b => { const paa = (b.dataset.o === "fullt") === fullt; b.classList.toggle("paa", paa); b.setAttribute("aria-pressed", paa); });
   $("revTekst").textContent = revisjon
@@ -1781,7 +1786,8 @@ function settRing(ferdig, alle) {
 function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; delete $("fremdrift").dataset.n; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settRing(0, 0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
 // Midten søker. Med Admin valgt søker den som administrator (Windows ber om godkjenning hvis programmet ikke alt er admin).
 function sokNa() {
-  if (visning !== "admin") { sisteValg = "sok"; start(); return; }
+  // Store-utgaven (MSIX) kan ikke starte seg selv som administrator: søker som bruker med teknisk visning
+  if (visning !== "admin" || (pakke && !erAdmin)) { sisteValg = "sok"; start(); return; }
   sisteValg = "admin"; if (erAdmin) start(); else { $("feil").textContent = ""; send({ type: "admin", revisjon, fullt }); }
 }
 $("sok").onclick = sokNa;

@@ -57,9 +57,9 @@ public sealed partial class Skanner
             if (info.Length > 1024 * 1024) { Tilgangslogg.Logg("Fil", sti, Utfall.HoppetOver, "større enn 1 MB"); return new List<int>(); }
             using var fs = Admintilgang.AapneLes(sti);
             using var r = new StreamReader(fs);
-            var linjer = new List<string>();
-            for (string? l; (l = r.ReadLine()) != null && linjer.Count < 5000; ) linjer.Add(l);
-            var porter = TunnelPorter(linjer);
+            // Linje for linje uten å samle dem: nøkkellinjen (authtoken) blir aldri lagret
+            IEnumerable<string> Linjer() { int n = 0; for (string? l; n++ < 5000 && (l = r.ReadLine()) != null; ) yield return l; }
+            var porter = TunnelPorter(Linjer());
             Tilgangslogg.Logg("Fil", sti, Utfall.Lest, "tunneloppsett: bare portnummer i linjer med lokal adresse; nøkler tolkes og vises aldri");
             return porter;
         }
@@ -96,7 +96,7 @@ public sealed partial class Skanner
                 : t.Oppsett.Select(Utvid).ToList();
             var fraOppsett = filer.Select(f => (Fil: f, Porter: LesTunnelOppsett(f))).Where(x => x.Porter.Count > 0).ToList();
             var live = nb.Lokale.Where(c => pider.Contains(c.Pid)).Select(c => c.FjernPort).Distinct().ToList();
-            var treff = fraOppsett.SelectMany(x => x.Porter).Where(p => ai.ContainsKey(p) || NettProtokoll.AiPorter.TryGetValue(p, out var ap) && ap.Spesifikk).Concat(live).Distinct().ToList();
+            var treff = fraOppsett.SelectMany(x => x.Porter).Where(p => AiPort(ai, p)).Concat(live).Distinct().ToList();
             if (treff.Count > 0)
             {
                 string Hva(int p) => ai.TryGetValue(p, out var n) ? n : NettProtokoll.AiPorter.TryGetValue(p, out var ap) ? ap.Hva : $"port {p}";
@@ -124,6 +124,10 @@ public sealed partial class Skanner
         if (Plattform.ErWindows) { Portproxy(ai); Brannmurregler(); }
     }
 
+    // Målt AI-server på porten, eller Ollamas port 11434 (brukes ikke av annet). Andre «AI-porter» (8501, 1337, 7860 …)
+    // brukes også av vanlige utviklerverktøy (Streamlit, Strapi, Consul), så et portnummer alene gjør aldri et funn rødt.
+    private static bool AiPort(Dictionary<int, string> ai, int port) => ai.ContainsKey(port) || port == 11434;
+
     /// <summary>netsh interface portproxy: en port som tar imot fra nettverket og sender videre til en lokal AI-server.</summary>
     private void Portproxy(Dictionary<int, string> ai)
     {
@@ -131,7 +135,7 @@ public sealed partial class Skanner
         {
             using var k = Tilgangslogg.Nokkel(Registry.LocalMachine, $@"SYSTEM\CurrentControlSet\Services\PortProxy\{type}\tcp");
             foreach (var lytt in k?.GetValueNames() ?? Array.Empty<string>())
-                if (k!.GetValue(lytt) is string mal && Videresending(lytt, mal) is { } v && (ai.ContainsKey(v.Til) || NettProtokoll.AiPorter.TryGetValue(v.Til, out var ap) && ap.Spesifikk))
+                if (k!.GetValue(lytt) is string mal && Videresending(lytt, mal) is { } v && AiPort(ai, v.Til))
                 {
                     var hva = ai.TryGetValue(v.Til, out var n) ? n : NettProtokoll.AiPorter[v.Til].Hva;
                     var f = Spor($"AI-server videresendt mot nettverket: {hva}",
@@ -161,8 +165,11 @@ public sealed partial class Skanner
         foreach (var verdi in k?.GetValueNames() ?? Array.Empty<string>())
         {
             if (k!.GetValue(verdi) is not string tekst || Brannmurregel(tekst) is not { } r) continue;
-            var app = Environment.ExpandEnvironmentVariables(r.App);
-            if (FunnForProsess(Path.GetFileNameWithoutExtension(app), app) is not { } f) continue;
+            var app = Environment.ExpandEnvironmentVariables(r.App.Trim('"'));
+            Funn? f;
+            try { f = FunnForProsess(Path.GetFileNameWithoutExtension(app), app); }
+            catch (ArgumentException) { continue; } // tegn som ikke er lov i en sti: regelen peker ikke på et program
+            if (f == null) continue;
             f.Merknad($"Brannmuren i Windows slipper andre maskiner inn til programmet{(r.Offentlig ? ", også på offentlige nett" : "")}.");
             f.Detalj($"Brannmurregel «{Kutt(r.Navn, 80)}»: tillater innkommende til {app}{(r.Port != null ? $" på port {r.Port}" : "")}");
         }
@@ -175,12 +182,16 @@ public sealed partial class Skanner
         foreach (var del in tekst.Split('|'))
         {
             int i = del.IndexOf('=');
-            if (i > 0 && !felt.ContainsKey(del.Substring(0, i))) felt[del.Substring(0, i)] = del.Substring(i + 1);
+            // Profile og LPort kan stå flere ganger (Profile=Private|Profile=Public): alle verdiene tas med
+            if (i > 0) felt[del.Substring(0, i)] = felt.TryGetValue(del.Substring(0, i), out var forr) ? forr + "," + del.Substring(i + 1) : del.Substring(i + 1);
         }
         if (!felt.TryGetValue("Action", out var a) || !a.Equals("Allow", StringComparison.OrdinalIgnoreCase)) return null;
         if (!felt.TryGetValue("Dir", out var d) || !d.Equals("In", StringComparison.OrdinalIgnoreCase)) return null;
         if (!felt.TryGetValue("Active", out var ak) || !ak.Equals("TRUE", StringComparison.OrdinalIgnoreCase)) return null;
         if (!felt.TryGetValue("App", out var app) || app.Length == 0) return null;
+        // Fjernadresse bare denne PC-en (RA4=127.0.0.1, RA6=::1): slipper ingen andre maskiner inn
+        static bool BareLokal(string ra) => ra.Split(',').All(x => x.StartsWith("127.", StringComparison.Ordinal) || x == "::1");
+        if (felt.TryGetValue("RA4", out var ra4) && BareLokal(ra4) && (!felt.TryGetValue("RA6", out var ra6) || BareLokal(ra6))) return null;
         bool offentlig = !felt.TryGetValue("Profile", out var pr) || pr.IndexOf("Public", StringComparison.OrdinalIgnoreCase) >= 0;
         return (app, felt.TryGetValue("Name", out var n) ? n : "uten navn", felt.TryGetValue("LPort", out var lp) ? lp : null, offentlig);
     }

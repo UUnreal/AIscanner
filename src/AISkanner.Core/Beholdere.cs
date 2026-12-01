@@ -70,7 +70,7 @@ public sealed partial class Skanner
 
     private static string? DockerGet(string sti)
     {
-        using var r = new NamedPipeClientStream(".", "docker_engine", PipeDirection.InOut);
+        using var r = new NamedPipeClientStream(".", "docker_engine", PipeDirection.InOut, PipeOptions.Asynchronous, System.Security.Principal.TokenImpersonationLevel.Identification);
         try { r.Connect(500); }
         catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException)
         {
@@ -78,13 +78,26 @@ public sealed partial class Skanner
                 e is UnauthorizedAccessException ? "Docker kjører, men kontoen har ikke tilgang til Docker-motoren" : "Docker kjører ikke; startes aldri av søket");
             return null;
         }
-        var q = Encoding.ASCII.GetBytes($"GET {sti} HTTP/1.0\r\nHost: docker\r\n\r\n");
-        r.Write(q, 0, q.Length);
-        using var ms = new MemoryStream();
-        var buf = new byte[65536];
-        int n;
-        while ((n = r.Read(buf, 0, buf.Length)) > 0 && ms.Length < 8 * 1024 * 1024) ms.Write(buf, 0, n);
-        var tekst = Encoding.UTF8.GetString(ms.ToArray());
+        // Fast tidsgrense: en Docker-motor som tar imot, men aldri svarer, skal ikke henge søket
+        var les = Task.Run(() =>
+        {
+            var q = Encoding.ASCII.GetBytes($"GET {sti} HTTP/1.0\r\nHost: docker\r\n\r\n");
+            r.Write(q, 0, q.Length);
+            using var ms = new MemoryStream();
+            var buf = new byte[65536];
+            int n;
+            while ((n = r.Read(buf, 0, buf.Length)) > 0 && ms.Length < 8 * 1024 * 1024) ms.Write(buf, 0, n);
+            return ms.ToArray();
+        });
+        bool ferdig;
+        try { ferdig = les.Wait(5000); } catch (AggregateException) { ferdig = false; }
+        if (!ferdig || les.IsFaulted)
+        {
+            r.Dispose();
+            Tilgangslogg.Logg("Nettverk", $@"\\.\pipe\docker_engine {sti}", ferdig ? Utfall.Feil : Utfall.Tidsgrense, ferdig ? "Docker-motoren brøt svaret" : "Docker-motoren svarte ikke innen 5 s");
+            return null;
+        }
+        var tekst = Encoding.UTF8.GetString(les.Result);
         var i = tekst.IndexOf("\r\n\r\n", StringComparison.Ordinal);
         if (i < 0 || !tekst.StartsWith("HTTP/1.", StringComparison.Ordinal) || tekst.IndexOf(" 200 ", StringComparison.Ordinal) < 0) return null;
         Tilgangslogg.Logg("Nettverk", $@"\\.\pipe\docker_engine {sti}", Utfall.Lest, "Docker-API, bare lesing");
@@ -134,13 +147,7 @@ public sealed partial class Skanner
                 if (porter.Any(p => p.StartsWith("0.0.0.0:") || p.StartsWith(":::"))) f.Advarsel("Beholderen er åpen mot nettverket (0.0.0.0), ikke bare denne PC-en.");
                 foreach (var (id, (img, tilgang)) in monterer.Where(x => tagger.Contains(x.Value.Id) || x.Value.Id.Split(':')[0] == navn))
                 {
-                    // Privilegert står bare i detaljene til beholderen: ett lesende kall til, bare for AI-beholdere
-                    if (DockerGet($"/containers/{id}/json") is { } ij)
-                    {
-                        using var idoc = JsonDocument.Parse(ij);
-                        if (idoc.RootElement.TryGetProperty("HostConfig", out var hc) && hc.TryGetProperty("Privileged", out var pr) && pr.ValueKind == JsonValueKind.True)
-                            if (!tilgang.Contains("kjører privilegert (--privileged)")) tilgang.Add("kjører privilegert (--privileged)");
-                    }
+                    // «--privileged» leses ikke: det står bare i beholderens detaljer, som også har miljøvariablene (ofte nøkler)
                     if (tilgang.Count == 0) continue;
                     f.Advarsel($"Beholderen kan nå hele PC-en: {string.Join(", ", tilgang)}.");
                     f.Detalj($"Beholder {id.Substring(0, 12)} ({img}): {string.Join(", ", tilgang)}");
