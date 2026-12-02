@@ -20,6 +20,9 @@ internal static class Program
     /// <summary>Tid fra programmet startet til skjermen var klar. Vises i bunnlinjen, så oppstarten kan måles.</summary>
     internal static readonly System.Diagnostics.Stopwatch Klokke = System.Diagnostics.Stopwatch.StartNew();
     internal static long? OppstartMs;
+    /// <summary>Tid fra start for hvert steg i oppstarten. Skrives ut av --vindutest, så byggeløypa måler hvor tiden går.</summary>
+    internal static readonly List<string> Faser = new();
+    internal static void Fase(string navn) { lock (Faser) Faser.Add($"{navn} {FraStart()} ms"); }
     internal static long FraStart()
     {
         try { using var p = System.Diagnostics.Process.GetCurrentProcess(); return Math.Max(Klokke.ElapsedMilliseconds, (long)(DateTime.Now - p.StartTime).TotalMilliseconds); }
@@ -134,7 +137,9 @@ internal static class Program
         try { AppDomain.CurrentDomain.SetData("REGEX_DEFAULT_MATCH_TIMEOUT", TimeSpan.FromSeconds(2)); } catch { }
 
         // Søket gjelder brukeren som er logget inn, også når IT godkjente admin med sin egen konto
+        Fase("Main");
         Bruker.Velg();
+        Fase("bruker valgt");
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);

@@ -93,9 +93,13 @@ public sealed class Hovedvindu : Form
             // Som administrator ryddes ikke rester: mappa kan brukeren endre, og en sletting som administrator der er risikabel
             if (!Nettverk.ErAdmin()) _ = Task.Run(() => RyddVindusdata(alle: true));
             var data = Path.Combine(Rot, $"Vindu-{System.Diagnostics.Process.GetCurrentProcess().Id}");
+            Program.Fase("vindu lastet");
             Program.Laster(data);
+            Program.Fase("WebView2Loader skrevet");
             var miljo = await CoreWebView2Environment.CreateAsync(null, data);
+            Program.Fase("WebView2-miljø");
             await _web.EnsureCoreWebView2Async(miljo);
+            Program.Fase("WebView2 klar");
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -147,6 +151,7 @@ public sealed class Hovedvindu : Form
         {
             // Fra Windows startet prosessen (også lasting av .NET) til vinduet er klart
             Program.OppstartMs ??= Program.FraStart();
+            Program.Fase("side lastet");
             Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, beta = VisBeta, pakke = ErPakke(), oppstartMs = Program.OppstartMs });
             if (_args.Contains("--sok")) Send(new { type = "start" });
         };
@@ -219,6 +224,8 @@ public sealed class Hovedvindu : Form
         try { DwmSetWindowAttribute(Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, ref v, sizeof(int)); } catch { }
     }
 
+    private System.Diagnostics.Stopwatch? _lukket;
+
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _lyttStopp?.Cancel();
@@ -230,6 +237,7 @@ public sealed class Hovedvindu : Form
         _web.Dispose();
         // Nettleserdelen bruker et øyeblikk på å avslutte. Prøv i opptil 3 sekunder.
         for (int i = 0; i < 15 && !RyddVindusdata(alle: false); i++) Thread.Sleep(200);
+        if (_lukket != null) Console.WriteLine($"VINDUTEST LUKKING: {_lukket.ElapsedMilliseconds} ms til vindusdata var ryddet");
     }
 
     /// <summary>Sletter vindusdata. alle: også rester etter tidligere kjøringer som ble avbrutt. Returnerer true når alt er borte.</summary>
@@ -285,8 +293,12 @@ public sealed class Hovedvindu : Form
             js = await _web.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('#fremdrift li:not(.ut)').length > 0 && !!document.querySelector('.sokTittel')?.offsetHeight");
             using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest-sok.png")))
                 await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
+            lock (Program.Faser) Console.WriteLine("VINDUTEST OPPSTART: " + string.Join(" · ", Program.Faser));
             Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: søkeskjermen er ikke synlig ({js})");
-            Environment.Exit(js == "true" ? 0 : 1);
+            // Lukker som brukeren gjør (X), så byggeløypa også måler hvor lang tid lukkingen tar
+            Environment.ExitCode = js == "true" ? 0 : 1;
+            _lukket = System.Diagnostics.Stopwatch.StartNew();
+            Close();
         }
         catch (Exception x) { Console.WriteLine($"VINDUTEST FEILET: {x.Message}"); Environment.Exit(1); }
     }
@@ -302,6 +314,7 @@ public sealed class Hovedvindu : Form
         if (type == "klar")
         {
             // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
+            Program.Fase("startskjerm tegnet");
             Vis();
             if (_args.Contains("--vindutest")) await Vindutest();
             return;

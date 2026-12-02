@@ -117,6 +117,7 @@ jobs:
           New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Force | Out-Null
           Set-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name AppsUseLightTheme -Value 0 -Type DWord
           $p = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vindutest.txt -RedirectStandardError vindutest-feil.txt
+          "::notice title=Vindutest::Hele kjøringen (start, test, lukking): $([int]($p.ExitTime - $p.StartTime).TotalMilliseconds) ms"
           Get-Content vindutest.txt, vindutest-feil.txt -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { if ($_.Trim()) { "::notice title=Vindutest::$_" } }
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path vindutest.txt -Pattern 'VINDUTEST OK' -Quiet)) { "::error title=Vindutest::Vinduet ble tomt eller hang (kode $($p.ExitCode))"; exit 1 }
 
