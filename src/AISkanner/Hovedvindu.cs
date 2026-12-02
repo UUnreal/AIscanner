@@ -77,7 +77,8 @@ public sealed class Hovedvindu : Form
         // Byggeløypa: kommer ikke «klar» fra siden innen 60 sekunder, er vinduet tomt eller hengt
         if (args.Contains("--vindutest"))
         {
-            var frist = new System.Windows.Forms.Timer { Interval = 60000 };
+            _frist = new System.Windows.Forms.Timer { Interval = 60000 };
+            var frist = _frist;
             frist.Tick += (_, _) => { Console.WriteLine("VINDUTEST FEILET: siden sa aldri klar (skript blokkert eller feil)"); Environment.Exit(1); };
             frist.Start();
         }
@@ -229,12 +230,16 @@ public sealed class Hovedvindu : Form
     }
 
     private System.Diagnostics.Stopwatch? _lukket;
+    private System.Windows.Forms.Timer? _frist;
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         // Vinduet forsvinner med en gang. Oppryddingen under (nettleserdelen avslutter, vindusdata slettes) skjer etterpå,
         // usynlig, i stedet for at et frosset vindu står på skjermen i opptil 3 sekunder.
         try { Hide(); } catch { }
+        if (_lukket != null) Console.WriteLine($"VINDUTEST LUKKING: vinduet {(IsWindowVisible(Handle) ? "SYNLIG" : "skjult")} etter {_lukket.ElapsedMilliseconds} ms");
         _lyttStopp?.Cancel();
         StoppAlleFolg();
         StoppNettverk();
@@ -305,6 +310,22 @@ public sealed class Hovedvindu : Form
             using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest-sok.png")))
                 await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
             lock (Program.Faser) Console.WriteLine("VINDUTEST OPPSTART: " + string.Join(" · ", Program.Faser));
+            // --sok-test: et ekte hurtigsøk mens vinduet måler hvor lenge det går mellom hver gang det rekker å svare
+            // (tidsur hvert 50. ms). Lange hull = vinduet henger, f.eks. når det flyttes under søket.
+            if (_args.Contains("--sok-test"))
+            {
+                var hull = new List<long>();
+                var ur = System.Diagnostics.Stopwatch.StartNew();
+                long sist = 0;
+                using var maler = new System.Windows.Forms.Timer { Interval = 50 };
+                maler.Tick += (_, _) => { var n = ur.ElapsedMilliseconds; hull.Add(n - sist); sist = n; };
+                maler.Start();
+                await SokAsync(true);
+                maler.Stop();
+                hull.Sort();
+                Console.WriteLine(hull.Count == 0 ? "VINDUTEST UI UNDER SØK: ingen målinger" :
+                    $"VINDUTEST UI UNDER SØK: lengste hull {hull[hull.Count - 1]} ms · 99 % under {hull[(int)(hull.Count * 0.99)]} ms · 95 % under {hull[(int)(hull.Count * 0.95)]} ms · {hull.Count} målinger · søket tok {ur.ElapsedMilliseconds} ms");
+            }
             Console.WriteLine(js == "true" ? "VINDUTEST OK" : $"VINDUTEST FEILET: søkeskjermen er ikke synlig ({js})");
             // Lukker som brukeren gjør (X), så byggeløypa også måler hvor lang tid lukkingen tar
             Environment.ExitCode = js == "true" ? 0 : 1;
@@ -326,6 +347,7 @@ public sealed class Hovedvindu : Form
         {
             // Byggeløypa: skriptene kjørte og startskjermen er tegnet, altså er vinduet ikke tomt
             Program.Fase("startskjerm tegnet");
+            _frist?.Stop();
             Vis();
             if (_args.Contains("--vindutest")) await Vindutest();
             return;

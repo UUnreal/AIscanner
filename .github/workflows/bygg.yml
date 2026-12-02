@@ -111,7 +111,7 @@ jobs:
       # sier «klar». Feiler skriptene, blir vinduet tomt (2.60.2/2.60.3), og bygget stopper her.
       - name: Vindutest (vinduet tegnes, ikke tomt)
         shell: pwsh
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           # Windows i mørk modus (som mange PC-er): vinduet skal likevel ha samme bakgrunn som siden fra første bilde
           New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Force | Out-Null
@@ -119,8 +119,8 @@ jobs:
           $p = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vindutest.txt -RedirectStandardError vindutest-feil.txt
           "::notice title=Vindutest::Hele kjøringen (start, test, lukking): $([int]($p.ExitTime - $p.StartTime).TotalMilliseconds) ms"
           # Varm start (som andre gang på en PC): måles også, så før/etter-tall for oppstart og lukking står i loggen
-          $q = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vt-varm.txt
-          Get-Content vt-varm.txt | Where-Object { $_ -match 'OPPSTART|LUKKING' } | ForEach-Object { "::notice title=Vindutest varm::$_" }
+          $q = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest','--sok-test' -Wait -PassThru -RedirectStandardOutput vt-varm.txt
+          Get-Content vt-varm.txt | Where-Object { $_ -match 'OPPSTART|LUKKING|UNDER SØK|FEILET' } | ForEach-Object { "::notice title=Vindutest varm::$_" }
           if ($q.ExitCode -ne 0) { "::error title=Vindutest::Varm start feilet (kode $($q.ExitCode))"; exit 1 }
           Get-Content vindutest.txt, vindutest-feil.txt -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { if ($_.Trim()) { "::notice title=Vindutest::$_" } }
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path vindutest.txt -Pattern 'VINDUTEST OK' -Quiet)) { "::error title=Vindutest::Vinduet ble tomt eller hang (kode $($p.ExitCode))"; exit 1 }
