@@ -1,6 +1,6 @@
 # AI-skanner: informasjon til IT og sikkerhet
 
-Gjelder versjon 2.41.0. Endringer per versjon står i [CHANGELOG.md](CHANGELOG.md). Trusselmodell og kjente svakheter
+Gjelder versjon 2.62.1. Endringer per versjon står i [CHANGELOG.md](CHANGELOG.md). Trusselmodell og kjente svakheter
 står i [SECURITY.md](SECURITY.md).
 
 ## Kort fortalt
@@ -218,7 +218,7 @@ fil»), fordi endringstider kan forfalskes.
 | Tunneler | Oppsettfilene til ngrok (`%LOCALAPPDATA%\ngrok\ngrok.yml`, `.ngrok2`), cloudflared (`.cloudflared\config.yml`, også systemprofilen) og frpc (ved programfila når den kjører), prosesslista og tjenestene `ngrok`/`Cloudflared` | Bare portnummeret i linjer med lokal adresse (`addr`, `url`, `service`, `localPort`). Linjer med nøkler tolkes og vises aldri. Tailscales tilstandsfil åpnes aldri. |
 | Videresending og brannmur | `HKLM\SYSTEM\CurrentControlSet\Services\PortProxy` og `...\SharedAccess\Parameters\FirewallPolicy\FirewallRules` | Portproxy mot lokal AI-server, og regler som tillater innkommende til et AI-program (Action, Dir, Active, App, Name, LPort, Profile). |
 | A2A-agentkort | `.well-known\agent-card.json` og `agent.json` i prosjekter; `GET /.well-known/agent-card.json` på lokale porter som svarte på HTTP | Navn, ferdigheter og adresse. |
-| Docker | `\\.\pipe\docker_engine`, bare når Docker kjører: `GET /images/json`, `/containers/json` og `/containers/{id}/json` (bare for AI-beholdere som kjører) | Bildenavn, størrelse, om beholderen kjører, åpne porter, monteringer (kilde) og om den er privilegert. `~/.docker/config.json` åpnes aldri. |
+| Docker | `\\.\pipe\docker_engine`, bare når Docker kjører: `GET /images/json` og `/containers/json` | Bildenavn, størrelse, om beholderen kjører, åpne porter og monteringer (kilde). Detaljene til en beholder (`/containers/{id}/json`) hentes aldri, fordi de har miljøvariablene. `~/.docker/config.json` åpnes aldri. |
 | WSL | `Lxss` i registeret; `\\wsl.localhost\<distro>\home\*`, `\root` og `\usr\share\ollama` bare når Linux kjører | Navn på distribusjoner; filer i `.ollama\models`, `.cache\huggingface\hub`, `.cache\lm-studio\models` og `.cache\modelscope\hub` (maks 5000). Filer over 20 MB sjekkes som modeller på Windows (filhode, metadata, fingeravtrykk). |
 | Windows' egen AI | `AppxManifest.xml` i `Program Files\WindowsApps` (leses fra før for MCP) | Om appen ber om `systemAIModels` (Phi Silica og AI-funksjoner i Windows), og appens navn og utgiver. Apper med Microsofts pakke-ID `8wekyb3d8bbwe` samles i ett grønt funn; andre utgivere er gule |
 | Utvidelsers kode | `*.js` i utvidelsens mappe (maks 200 filer, 2 MB per fil, 4 MB per utvidelse) | Bare adresser til AI-tjenester fra `regler.json`. Teksten beholdes aldri. |
@@ -322,7 +322,7 @@ kommandolinjen og innstillingen for sikker DNS), krypteringsnøkler, lommebokdat
 e-post, dokumentinnhold, innholdet i AI-agentenes økter og minnet til andre prosesser.
 
 Håndhevet i koden: `Skanner.LovligeFiler` er de eneste filnavnene som åpnes for å lese innholdet: `manifest.json`,
-`messages.json`, `extensions.json`, `Preferences`, `History` og `places.sqlite`, og for nettverket `Network Persistent State`
+`messages.json`, `extensions.json`, `Preferences`, `History`, `places.sqlite`, `QuotaManager` og `caches.sqlite`, og for nettverket `Network Persistent State`
 og `dns_over_https` i `Local State` (bare om sikker DNS er på). I tillegg leses begrensede deler av
 modellfiler som beskrevet over.
 
@@ -330,7 +330,8 @@ modellfiler som beskrevet over.
 
 | Til | Hva | Når |
 |---|---|---|
-| `127.0.0.1` | Maks tre `GET` per lyttende port | Under søket |
+| `127.0.0.1` | `GET` til lyttende porter: `/api/tags`, `/v1/models`, `/sdapi/v1/sd-models`; for AI-servere `/api/ps` eller `/api/v0/models` (lastet modell); `/.well-known/agent-card.json` på porter som svarte på HTTP, men ikke som modellserver | Under søket og mens Vakt følger med |
+| `\\.\pipe\docker_engine` | `GET /images/json` og `/containers/json`, bare når Docker kjører | Under søket |
 
 Ingenting annet går ut: ingen DNS-oppslag, ingen IP-oppslag og ingen andre nettverkskall. IP-adressene til kjente
 AI-tjenester hentes bare fra Windows' DNS-buffer. Forbindelser nettleseren har slått opp selv med sikker DNS (DoH)
