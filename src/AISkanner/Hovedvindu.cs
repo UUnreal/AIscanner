@@ -182,7 +182,11 @@ public sealed class Hovedvindu : Form
     {
         base.OnHandleCreated(e);
         int paa = 1;
-        try { _skjult = DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref paa, sizeof(int)) == 0; } catch { }
+        // Vinduet vises med en gang i sidens bakgrunnsfarge, så brukeren ser at programmet starter (nettleserdelen kan
+        // bruke flere sekunder første gang etter oppstart av PC-en). Skjules bare når programmet startes på nytt som
+        // administrator: da står det gamle vinduet til det nye er tegnet, så brukeren aldri ser to vinduer.
+        if (_args.Contains("--klar"))
+            try { _skjult = DwmSetWindowAttribute(Handle, DWMWA_CLOAK, ref paa, sizeof(int)) == 0; } catch { }
         // Mørk tittellinje når Windows er i mørk modus (Windows 10 20H1 og nyere)
         if (_mork) MorkTittel();
         // Sikkerhetsnett: vises uansett etter 3 s, så vinduet aldri blir borte
@@ -228,15 +232,22 @@ public sealed class Hovedvindu : Form
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
+        // Vinduet forsvinner med en gang. Oppryddingen under (nettleserdelen avslutter, vindusdata slettes) skjer etterpå,
+        // usynlig, i stedet for at et frosset vindu står på skjermen i opptil 3 sekunder.
+        try { Hide(); } catch { }
         _lyttStopp?.Cancel();
         StoppAlleFolg();
         StoppNettverk();
         _vakt?.Dispose(); _vakt = null;
         if (_vaktStart is { IsCompleted: false } vs) vs.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
         base.OnFormClosed(e);
+        // Venter på at nettleserdelen faktisk har avsluttet (høyst 2 s), og rydder så én gang. WebView2Loader.dll er lastet
+        // i denne prosessen og kan ikke slettes før den avslutter; den mappa ryddes ved neste start. (Før: prøvde i 3 s hver gang.)
+        int nettleser = 0;
+        try { nettleser = (int)(_web.CoreWebView2?.BrowserProcessId ?? 0); } catch { }
         _web.Dispose();
-        // Nettleserdelen bruker et øyeblikk på å avslutte. Prøv i opptil 3 sekunder.
-        for (int i = 0; i < 15 && !RyddVindusdata(alle: false); i++) Thread.Sleep(200);
+        if (nettleser > 0) try { using var p = System.Diagnostics.Process.GetProcessById(nettleser); p.WaitForExit(2000); } catch { }
+        RyddVindusdata(alle: false);
         if (_lukket != null) Console.WriteLine($"VINDUTEST LUKKING: {_lukket.ElapsedMilliseconds} ms til vindusdata var ryddet");
     }
 

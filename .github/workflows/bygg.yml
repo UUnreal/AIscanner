@@ -118,14 +118,10 @@ jobs:
           Set-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name AppsUseLightTheme -Value 0 -Type DWord
           $p = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vindutest.txt -RedirectStandardError vindutest-feil.txt
           "::notice title=Vindutest::Hele kjøringen (start, test, lukking): $([int]($p.ExitTime - $p.StartTime).TotalMilliseconds) ms"
-          # MÅLING (midlertidig): varm start, og start uten bakgrunnstjenester i nettleserdelen
-          foreach ($v in @('varm', 'uten-bakgrunn')) {
-            if ($v -eq 'uten-bakgrunn') { $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--no-first-run --disable-background-networking --disable-component-update --disable-sync --disable-features=msSmartScreenProtection,OptimizationHints,AutofillServerCommunication,Translate,MediaRouter' }
-            $q = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput "vt-$v.txt"
-            Get-Content "vt-$v.txt" | Where-Object { $_ -match 'OPPSTART|LUKKING' } | ForEach-Object { "::notice title=Vindutest $v::$_" }
-            "::notice title=Vindutest $v::Hele kjøringen $([int]($q.ExitTime - $q.StartTime).TotalMilliseconds) ms"
-          }
-          Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
+          # Varm start (som andre gang på en PC): måles også, så før/etter-tall for oppstart og lukking står i loggen
+          $q = Start-Process lastetest/AISkanner.exe -ArgumentList '--vindutest' -Wait -PassThru -RedirectStandardOutput vt-varm.txt
+          Get-Content vt-varm.txt | Where-Object { $_ -match 'OPPSTART|LUKKING' } | ForEach-Object { "::notice title=Vindutest varm::$_" }
+          if ($q.ExitCode -ne 0) { "::error title=Vindutest::Varm start feilet (kode $($q.ExitCode))"; exit 1 }
           Get-Content vindutest.txt, vindutest-feil.txt -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { if ($_.Trim()) { "::notice title=Vindutest::$_" } }
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path vindutest.txt -Pattern 'VINDUTEST OK' -Quiet)) { "::error title=Vindutest::Vinduet ble tomt eller hang (kode $($p.ExitCode))"; exit 1 }
 
