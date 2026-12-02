@@ -23,6 +23,25 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.62.2] - 2026-12-02
+
+Raskere å åpne og lukke. Ingen sjekker eller sikkerhet er tatt bort.
+
+### Endret
+
+- **Vinduet vises med en gang** du åpner programmet, i samme farge som siden, mens nettleserdelen starter. Før kom ingenting på skjermen før alt var klart (målt 6,3 s ved første start på virtuell Windows, 1,2 s ved neste).
+- **Vinduet forsvinner med en gang** du lukker det. Før sto det frosset i 3,3 s (målt) mens programmet prøvde å slette en fil som ikke kan slettes før programmet har avsluttet. Nå venter programmet på at nettleserdelen er avsluttet (høyst 2 s, usynlig) og rydder én gang. Resten ryddes ved neste start, som før.
+- **Vindutesten i byggeløypa** måler tiden for hvert steg i oppstarten og lukkingen, både første og andre gang.
+
+### Ikke endret
+
+- Søketiden: hurtigsøket i byggeløypa er likt fra 2.60.10 til 2.62.1 (42–44 s på virtuell Windows), så tilleggene i 2.61 og 2.62 gjorde ikke søket tregere der. Forskjellen på PC-en (27,3 s i 2.60.8, 33,7 s i 2.62.1) kan ikke forklares fra koden alene.
+- At ikonet kom sent på fila: Windows' antivirus sjekker en ny, usignert exe før Utforsker viser ikonet. Det løses av Store-pakken (signert av Microsoft), ikke av koden.
+
+### Ikke testet på Windows
+
+Tidene over er målt i byggeløypa (virtuell Windows). Ikke testet på en ekte PC eller fra Store-pakken.
+
 ## [2.62.1] - 2026-12-01
 
 Stabilitet, sikkerhet og Microsoft Store før innsending. Ingen nye funksjoner. Funnene kom fra uavhengige gjennomganger med flere AI-modeller (krasj, sikkerhet, Store-krav, falske funn, tilgjengelighet og ytelse), og hvert funn ble sjekket mot koden før det ble rettet.
