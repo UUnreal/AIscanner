@@ -84,6 +84,16 @@ html.mork .demo img { box-shadow: 0 24px 64px rgba(0,0,0,.6); }
 .om { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: start; }
 .om .bokstav { width: 56px; height: 56px; border-radius: 16px; background: var(--bla-myk); color: var(--bla); display: grid; place-items: center; font: 600 24px/1 var(--vis); }
 .om p { color: var(--dempet); max-width: 640px; } .om p + p { margin-top: 8px; }
+.ingress { color: var(--dempet); max-width: 680px; margin: -8px 0 20px; } .ingress a { color: var(--bla); font-weight: 600; }
+.nr { width: 32px; height: 32px; border-radius: 10px; background: var(--bla-myk); color: var(--bla); display: grid; place-items: center; font: 600 15px/1 var(--vis); margin-bottom: 12px; }
+.kort ul { color: var(--dempet); font-size: 15px; line-height: 23px; padding-left: 20px; margin-top: 4px; } .kort li + li { margin-top: 6px; }
+.kort code { font: 13px/20px ui-monospace, Consolas, monospace; background: var(--fyll); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+h3.niva::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--bla); }
+h3.niva.s::before { background: none; box-shadow: inset 0 0 0 2px var(--dempet); }
+
+.to { grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); }
+h2.tek { margin-top: 40px; font-size: 22px; line-height: 30px; }
+section[id] { scroll-margin-top: 88px; }
 .gratis { text-align: center; padding: 48px 24px; margin-top: 64px; }
 .gratis p { color: var(--dempet); max-width: 560px; margin: 8px auto 24px; }
 footer { padding: 48px 0; font-size: 13px; line-height: 21px; color: var(--dempet); text-align: center; }
@@ -104,7 +114,7 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <header class="toppbar"><div class="inn">
   <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="beta">Public beta</span></a>
   <div class="toppHoyre">
-    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#hva-den-leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
+    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#slik"><span class="no">Slik virker det</span><span class="en">How it works</span></a><a href="#teknisk"><span class="no">Teknisk</span><span class="en">Technical</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
     <div class="segmentert" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" aria-label="Lys / Light" title="Lys / Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" aria-label="Mørk / Dark" title="Mørk / Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="sprak" role="group" aria-label="Språk / Language"><button data-l="no" lang="no"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</button><button data-l="en" lang="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button></div>
   </div>
@@ -154,6 +164,22 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 
 
 
+<section id="slik">
+<h2 class="no">Slik virker det</h2>
+<h2 class="en">How it works</h2>
+<div class="rutenett fire">
+  <div class="kort no"><div class="nr" aria-hidden="true">1</div><h3>Last ned og åpne</h3><p>Én fil, ingen installasjon. Den kjører som deg, uten å be om administrator.</p></div>
+  <div class="kort en"><div class="nr" aria-hidden="true">1</div><h3>Download and open</h3><p>One file, no install. It runs as you, without asking for administrator.</p></div>
+  <div class="kort no"><div class="nr" aria-hidden="true">2</div><h3>Trykk Søk</h3><p>Programmet ser gjennom filer, programmer som kjører, nettlesere, innstillinger i Windows og hvem AI-programmene snakker med. Det leser bare og endrer ingenting.</p></div>
+  <div class="kort en"><div class="nr" aria-hidden="true">2</div><h3>Press Scan</h3><p>The program looks through files, running programs, browsers, Windows settings and who AI programs talk to. It only reads and changes nothing.</p></div>
+  <div class="kort no"><div class="nr" aria-hidden="true">3</div><h3>Se hva den fant</h3><p>Hvert funn er rødt, gult eller grønt etter risiko, med hva det er, hvor det ligger og hvorfor det er merket slik.</p></div>
+  <div class="kort en"><div class="nr" aria-hidden="true">3</div><h3>See what it found</h3><p>Each finding is red, yellow or green by risk, with what it is, where it is and why it is marked that way.</p></div>
+  <div class="kort no"><div class="nr" aria-hidden="true">4</div><h3>Du bestemmer</h3><p>Lagre rapporten hvis du vil. Lukker du vinduet, er alt borte. Programmet sletter eller stopper aldri noe selv.</p></div>
+  <div class="kort en"><div class="nr" aria-hidden="true">4</div><h3>You decide</h3><p>Save the report if you want. Close the window and everything is gone. The program never deletes or stops anything itself.</p></div>
+</div>
+</section>
+
+<section id="hva">
 <h2 class="no">Hva den søker etter</h2>
 <h2 class="en">What it looks for</h2>
 <div class="rutenett">
@@ -163,8 +189,12 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort en"><h3>Browser</h3><p>AI websites that have been used, AI extensions and in-browser models like Gemini Nano. AI domains only, never full addresses.</p></div>
   <div class="kort no"><h3>Skjult på PC</h3><p>AI-agenter og kodeverktøy, AI fra leverandører, AI-pakker i prosjekter (bare pakkenavn), AI-nøkler (aldri verdien), registeret og programmer som sender data til AI-tjenester.</p></div>
   <div class="kort en"><h3>Hidden on the PC</h3><p>AI agents and coding tools, vendor-installed AI, AI packages in projects (package names only), AI keys (never the value), the registry and programs that send data to AI services.</p></div>
-  <div class="kort no"><h3>Angrepsspor</h3><p>MCP-servere, «godkjenn alt» i agenter, farlige modellfiler, deepfake og stemmekloning, kjente dårlige pakker, pakker med navn som ligner AI-pakker, og mønstre fra kjente angrep på AI-agenter.</p></div>
-  <div class="kort en"><h3>Attack traces</h3><p>MCP servers, «approve all» in agents, dangerous model files, deepfakes and voice cloning, known bad packages, packages named like AI packages, and patterns from known attacks on AI agents.</p></div>
+  <div class="kort no"><h3>Angrepsspor</h3><p>MCP-servere, «godkjenn alt» i agenter, farlige modellfiler, deepfake og stemmekloning, kjente dårlige pakker, pakker med navn som ligner AI-pakker, og mønstre fra kjente angrep på AI-agenter. MCP-servere som ikke har låst versjonen, og agenter som tilbyr seg til andre AI-agenter (A2A).</p></div>
+  <div class="kort en"><h3>Attack traces</h3><p>MCP servers, «approve all» in agents, dangerous model files, deepfakes and voice cloning, known bad packages, packages named like AI packages, and patterns from known attacks on AI agents. MCP servers that have not pinned their version, and agents that offer themselves to other AI agents (A2A).</p></div>
+  <div class="kort no"><h3>Hvem som styrer AI-en</h3><p>Hvilken konto en AI-agent eller AI-tjeneste kjører som, og om den har administrator- eller systemtilgang til hele PC-en. AI-oppstart som står igjen etter at programmet er fjernet, eller som kjører som en konto uten profil på PC-en, merkes «Mulig eierløs».</p></div>
+  <div class="kort en"><h3>Who controls the AI</h3><p>Which account an AI agent or AI service runs as, and whether it has administrator or system access to the whole PC. AI startup entries left behind after the program was removed, or running as an account with no profile on the PC, are flagged as possibly orphaned.</p></div>
+  <div class="kort no"><h3>Åpnet mot nettet</h3><p>Lokal AI som andre kan nå: tunneler som ngrok og Cloudflare Tunnel, videresending og brannmurregler som slipper andre maskiner inn, og AI i Docker som kan nå hele PC-en eller er åpen mot nettverket.</p></div>
+  <div class="kort en"><h3>Open to the network</h3><p>Local AI that others can reach: tunnels like ngrok and Cloudflare Tunnel, port forwarding and firewall rules that let other machines in, and AI in Docker that can reach the whole PC or is open to the network.</p></div>
   <div class="kort no"><h3>Vakt</h3><p>Følger AI-agentene live mens vinduet er åpent, og varsler når de gjør noe kjent fra angrep. Viser hvilken modell en lokal AI-server har lastet, og kommandoen med alt privat skjult. Regler fra ATR, SigmaHQ og MITRE ATLAS.</p></div>
   <div class="kort en"><h3>Watch</h3><p>Follows AI agents live while the window is open and flags actions known from attacks. Shows which model a local AI server has loaded, and the command with everything private hidden. Rules from ATR, SigmaHQ and MITRE ATLAS.</p></div>
   <div class="kort no"><h3>Hvor data går</h3><p>Hvilke land og tjenester AI-programmene er koblet til akkurat nå, og hvem som står bak modellen. Kinesisk og russisk AI merkes.</p></div>
@@ -172,6 +202,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort no"><h3>Ærlig om bevis</h3><p>Hvert funn er Bekreftet, Sannsynlig eller Mulig spor. Bare et navn eller en sti er Mulig spor: det telles ikke og blir aldri rødt. Du ser også hva som ble sjekket, og hva som ikke kunne sjekkes.</p></div>
   <div class="kort en"><h3>Honest about evidence</h3><p>Every finding is Confirmed, Likely or Possible trace. A name or path alone is a Possible trace: it is not counted and never red. You also see what was checked and what could not be.</p></div>
 </div>
+
+</section>
 
 <h2 class="no">Personvern</h2>
 <h2 class="en">Privacy</h2>
@@ -186,7 +218,86 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort en"><h3>No AI inside</h3><p>Fixed, open rules with sources. Same PC, same answer. No account, no cloud.</p></div>
 </div>
 
-<h2 class="no" id="om">Om meg</h2>
+<section id="teknisk">
+<h2 class="no">For IT og sikkerhet</h2>
+<h2 class="en">For IT and security</h2>
+<p class="ingress no">Alt her er sjekket mot koden i versjon 2.62.1. Hver fil, registernøkkel og port som leses, står i <a href="#hva-den-leser">den fulle lista</a>, og koden er åpen.</p>
+<p class="ingress en">Everything here is checked against the code in version 2.62.1. Every file, registry key and port that is read is listed in <a href="#hva-den-leser">the full list</a> (Norwegian), and the code is open.</p>
+
+<h2 class="tek no">Bevisnivå</h2>
+<h2 class="tek en">Evidence levels</h2>
+<div class="rutenett">
+  <div class="kort no"><h3 class="niva">Bekreftet</h3><p>AI kjent igjen på innholdet eller målt oppførsel: modellhode og tensorer, kjent hash, oppsett for en AI-agent, svar fra en lokal AI-tjeneste eller målt trafikk til AI.</p></div>
+  <div class="kort en"><h3 class="niva">Confirmed</h3><p>AI recognised by content or measured behaviour: model header and tensors, known hash, AI agent configuration, a reply from a local AI service, or measured traffic to AI.</p></div>
+  <div class="kort no"><h3 class="niva">Sannsynlig</h3><p>To uavhengige spor av ulik type, eller en verifisert produktregel som traff mer enn bare en mappe.</p></div>
+  <div class="kort en"><h3 class="niva">Likely</h3><p>Two independent traces of different types, or a verified product rule that matched more than just a folder.</p></div>
+  <div class="kort no"><h3 class="niva s">Mulig spor</h3><p>Bare navn, sti, filendelse, DNS-oppslag, kjøremotor eller driver. Står i en egen liste, telles aldri og blir aldri rødt.</p></div>
+  <div class="kort en"><h3 class="niva s">Possible trace</h3><p>Only a name, path, file extension, DNS lookup, runtime or driver. Listed separately, never counted and never red.</p></div>
+</div>
+
+<h2 class="tek no">Hva den leser, og hvordan</h2>
+<h2 class="tek en">What it reads, and how</h2>
+<div class="rutenett to">
+  <div class="kort no"><h3>På PC-en</h3><ul>
+    <li>Prosesslista, filstien og tilgangsbilletten (konto og om den er administrator). Fra kommandolinjen vises bare skript, pakke, modellfil og utvalgte flagg; resten kastes.</li>
+    <li>Filhodet og metadata i modellfiler (format, navn og arkitektur), for å kjenne dem igjen også uten navn.</li>
+    <li>Navngitte filer i nettleserprofiler: utvidelser, historikk (bare AI-domener) og modeller i nettleseren.</li>
+    <li>Registeret: installerte programmer, tjenester og kontoen de kjører som, oppstart, <code>PortProxy</code> og brannmurregler.</li>
+    <li>Oppsett for AI-agenter og MCP. Fra tunneloppsett bare portnummeret.</li>
+  </ul></div>
+  <div class="kort en"><h3>On the PC</h3><ul>
+    <li>The process list, file path and access token (account and whether it is administrator). From the command line only script, package, model file and selected flags are shown; the rest is discarded.</li>
+    <li>The header and metadata of model files (format, name and architecture), to recognise them even without a name.</li>
+    <li>Named files in browser profiles: extensions, history (AI domains only) and in-browser models.</li>
+    <li>The registry: installed programs, services and the account they run as, startup entries, <code>PortProxy</code> and firewall rules.</li>
+    <li>AI agent and MCP configuration. From tunnel configuration only the port number.</li>
+  </ul></div>
+  <div class="kort no"><h3>Nettverk</h3><ul>
+    <li>TCP-tabellen og Windows' DNS-buffer, for å se hvem AI-programmene er koblet til.</li>
+    <li>Lesende <code>GET</code> til lyttende porter på <code>127.0.0.1</code>: <code>/api/tags</code>, <code>/v1/models</code> og <code>/sdapi/v1/sd-models</code>, for AI-servere også modellen som er lastet, og <code>/.well-known/agent-card.json</code> på porter som svarte på HTTP.</li>
+    <li>Docker-motoren lokalt (<code>\\.\pipe\docker_engine</code>), bare når Docker kjører: bilder, beholdere, porter og monteringer.</li>
+    <li>Ingenting går ut på nettet: ingen DNS-oppslag og ingen IP-oppslag. Land og eier kommer fra en innebygd tabell.</li>
+  </ul></div>
+  <div class="kort en"><h3>Network</h3><ul>
+    <li>The TCP table and the Windows DNS cache, to see who AI programs are connected to.</li>
+    <li>Read-only <code>GET</code> to listening ports on <code>127.0.0.1</code>: <code>/api/tags</code>, <code>/v1/models</code> and <code>/sdapi/v1/sd-models</code>, for AI servers also the loaded model, and <code>/.well-known/agent-card.json</code> on ports that answered HTTP.</li>
+    <li>The local Docker engine (<code>\\.\pipe\docker_engine</code>), only when Docker is running: images, containers, ports and mounts.</li>
+    <li>Nothing goes out to the internet: no DNS lookups and no IP lookups. Country and owner come from a built-in table.</li>
+  </ul></div>
+  <div class="kort no"><h3>Aldri</h3><p>Passord, informasjonskapsler, skjemadata, krypteringsnøkler, verdien av API-nøkler, e-post, dokumentinnhold, samtaler og økter med AI, lyd og minnet til andre prosesser. Linjer med nøkler i tunneloppsett tolkes ikke. Docker-innloggingen og miljøvariablene til beholdere åpnes aldri, og heller ikke Tailscales nøkkelfil.</p></div>
+  <div class="kort en"><h3>Never</h3><p>Passwords, cookies, form data, encryption keys, API key values, email, document contents, AI chats and sessions, audio, and the memory of other processes. Lines with keys in tunnel configuration are not parsed. The Docker login and container environment variables are never opened, nor is the Tailscale key file.</p></div>
+  <div class="kort no"><h3>Hvordan den kjører</h3><p>Én fil (.NET Framework 4.8), starter som vanlig bruker (<code>asInvoker</code>). Søk som administrator er valgfritt og ser mer: kontoen til planlagte oppgaver, brannmurloggen og låste filer. Ingen AI-modell inni: faste regler (filformat, YARA og åpne regelfiler). Skriver bare vindusdata som slettes når programmet lukkes, og rapporten du selv lagrer.</p></div>
+  <div class="kort en"><h3>How it runs</h3><p>One file (.NET Framework 4.8), starts as a normal user (<code>asInvoker</code>). Scanning as administrator is optional and sees more: the account of scheduled tasks, the firewall log and locked files. No AI model inside: fixed rules (file formats, YARA and open rule files). Writes only window data that is deleted when the program closes, and the report you choose to save.</p></div>
+</div>
+
+<h2 class="tek no">Blindsoner</h2>
+<h2 class="tek en">Blind spots</h2>
+<div class="kort">
+  <ul class="no">
+    <li>Møtebots og AI-agenter i skyen (bots i Teams-møter, Copilot-agenter, notatbots) kjører hos leverandøren og kan ikke ses fra PC-en.</li>
+    <li>Opptak av lyden PC-en spiller av logges ikke av Windows.</li>
+    <li>Ordrer skjult i nettsider eller dokumenter som en AI-agent leste (prompt injection), når agenten ikke fører logg.</li>
+    <li>MCP-servere på nettet som endrer seg etter at de ble godkjent, og AI-nettlesere som handler på egen hånd.</li>
+    <li>AI inne i WSL når Linux ikke kjører. Søket starter aldri Linux.</li>
+    <li>Hva en tunnel deler når oppsettet ligger i skyen, og om Tailscale Funnel deler en AI-server.</li>
+    <li>Lesing av nøkkelfiler som Windows ikke fører revisjon av.</li>
+  </ul>
+  <ul class="en">
+    <li>Meeting bots and AI agents in the cloud (bots in Teams meetings, Copilot agents, note-taking bots) run at the vendor and cannot be seen from the PC.</li>
+    <li>Recording of the sound the PC plays is not logged by Windows.</li>
+    <li>Instructions hidden in web pages or documents an AI agent read (prompt injection), when the agent keeps no log.</li>
+    <li>Remote MCP servers that change after they were approved, and AI browsers acting on their own.</li>
+    <li>AI inside WSL when Linux is not running. The scan never starts Linux.</li>
+    <li>What a tunnel shares when its configuration lives in the cloud, and whether Tailscale Funnel shares an AI server.</li>
+    <li>Reads of key files that Windows does not audit.</li>
+  </ul>
+</div>
+<p class="fakta no">Blindsonene som gjelder PC-en du søker på, står også i rapporten. Et tomt resultat betyr ikke at PC-en er fri for AI.</p>
+<p class="fakta en">The blind spots that apply to the PC you scan are also listed in the report. An empty result does not mean the PC is free of AI.</p>
+</section>
+
+<section id="om">
+<h2 class="no">Om meg</h2>
 <h2 class="en">About me</h2>
 <div class="kort om">
   <div class="bokstav" aria-hidden="true">J</div>
@@ -197,6 +308,7 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     <p class="en">Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
   </div>
 </div>
+</section>
 
 <div class="kort gratis">
   <h2 class="no" style="margin:0">Gratis for alle</h2>
@@ -233,7 +345,9 @@ var kilde = 'https://raw.githubusercontent.com/UUnreal/AIscanner/main/', sider =
 };
 function vis() {
   var d = sider[location.hash.slice(1)], el = document.getElementById('dok');
-  document.body.classList.toggle('vis-dok', !!d); scrollTo(0, 0);
+  document.body.classList.toggle('vis-dok', !!d);
+  var m = !d && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (m) m.scrollIntoView(); else scrollTo(0, 0);
   if (!d) return;
   el.innerHTML = '<p>…</p>';
   fetch(kilde + d[0]).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
