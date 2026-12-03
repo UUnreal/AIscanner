@@ -150,16 +150,18 @@ public sealed class Funn
 
     /// <summary>
     /// Hva funnet er, fra kategori og navn (aldri gjettet): et funn er ikke en agent. Modell, motor og lokal server er
-    /// komponenter, MCP, A2A og tunneler er infrastruktur, og bare en agent kan bruke verktøy selv. Null for IT-regler.
+    /// komponenter, MCP, A2A, tunneler, ferdigheter og instruksjonsfiler er infrastruktur, og bare en agent kan bruke verktøy selv. Null for IT-regler.
     /// </summary>
     public string? Rolle =>
         Kategori == "Regler" ? null
         : Navn.StartsWith("MCP-server", StringComparison.Ordinal) || Navn.StartsWith("A2A-agent", StringComparison.Ordinal)
-          || Navn.StartsWith("AI åpnet mot internett", StringComparison.Ordinal) || Navn.StartsWith("Ferdigheter installert", StringComparison.Ordinal) ? "Infrastruktur for agenter"
+          || Navn.StartsWith("AI åpnet mot internett", StringComparison.Ordinal) || Navn.StartsWith("Ferdigheter installert", StringComparison.Ordinal)
+          || Navn.StartsWith("Instruksjonsfil for AI-agenter", StringComparison.Ordinal) ? "Infrastruktur for agenter"
         : Kategori.StartsWith("Skygge-AI (agent)", StringComparison.Ordinal) ? (Regel != null ? "Agent som kan bruke verktøy" : "Mulig agent: kjent igjen på koden")
         : Ukjentspor ? "Ukjent: for få spor til å si hva det er"
-        : Modeller > 0 || Innebygde > 0 || Kategori.StartsWith("Lokal", StringComparison.Ordinal) || Kategori.StartsWith("Innebygd", StringComparison.Ordinal)
-          || Kategori.StartsWith("Skygge-AI (utvikling)", StringComparison.Ordinal) ? "Komponent: modell, motor eller lokal server"
+        : Modeller > 0 || Kategori.StartsWith("Lokal", StringComparison.Ordinal) ? "Komponent: modell, motor eller lokal server"
+        : Innebygde > 0 || Kategori.StartsWith("Innebygd", StringComparison.Ordinal) ? "App med innebygd AI"
+        : Kategori.StartsWith("Skygge-AI (utvikling)", StringComparison.Ordinal) ? "Kode som bruker AI"
         : "App eller tjeneste med AI";
 
     /// <summary>

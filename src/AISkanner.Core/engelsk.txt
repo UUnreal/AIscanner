@@ -1671,6 +1671,8 @@ Infrastruktur for agenter|Infrastructure for agents
 Agent som kan bruke verktøy|Agent that can use tools
 Ukjent: for få spor til å si hva det er|Unknown: too few traces to say what it is
 Komponent: modell, motor eller lokal server|Component: model, runtime or local server
+App med innebygd AI|App with built-in AI
+Kode som bruker AI|Code that uses AI
 App eller tjeneste med AI|App or service with AI
 Mulig agent: kjent igjen på koden|Possible agent: recognised from the code
 Kjører ikke nå, men er satt opp og kan starte igjen.|Not running now, but set up and able to start again.
