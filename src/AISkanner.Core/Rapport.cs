@@ -99,7 +99,7 @@ public static class Rapport
             L($"  {f.Kort}");
             if (f.Versjon != null) L($"  Versjon: {f.Versjon} · lest fra {f.VersjonKilde}");
             if (f.Rolle != null) L($"  Hva det er: {f.Rolle}");
-            L($"  Status: {string.Join(", ", Oversikt.Tilstander(f))} · bevis {Oversikt.Bevis(f).ToLowerInvariant()}, {f.Eniva} ({f.Bevistype.ToLowerInvariant()}) · kjører {f.Drift}{(f.OpphavKilde != null ? $" · opphav fra {f.OpphavKilde}" : "")} · {f.Godkjenning.ToLowerInvariant()}");
+            L($"  Status: {string.Join(", ", Oversikt.Tilstander(f))} · bevis {Oversikt.Bevis(f).ToLowerInvariant()}{(f.Eniva != null ? ", " + f.Eniva : "")} ({f.Bevistype.ToLowerInvariant()}) · kjører {f.Drift}{(f.OpphavKilde != null ? $" · opphav fra {f.OpphavKilde}" : "")} · {f.Godkjenning.ToLowerInvariant()}");
             if (f.Begrensning != null) L($"  Begrensning: {f.Begrensning}");
             if (f.Igjen != null) L($"  Igjen: {f.Igjen}");
             if (f.Sist != null)
@@ -139,7 +139,7 @@ public static class Rapport
     {
         "HVA SKANNEREN IKKE KAN BEVISE",
         "Bevisskala: E0 = Mulig spor. E1 = AI er funnet på PC-en (Bekreftet eller Sannsynlig). E2 = kjører nå, og trafikk til AI ble målt under søket.",
-        "E3 (en agent handlet selv i flere steg) og E4 (handlingen er knyttet til en konto, ressurs eller følge) krever hendelser over tid. Skanneren tar ett øyeblikksbilde, lagrer ingenting og leser aldri prompts, så den viser aldri E3 eller E4.",
+        "E3 (en agent handlet selv i flere steg) og E4 (handlingen er knyttet til en konto, ressurs eller følge) krever hendelser over tid. Skanneren tar ett øyeblikksbilde, sammenligner ikke med tidligere søk og leser aldri prompts, så den viser aldri E3 eller E4.",
         "Et funn er ikke en agent: en modell, en motor, en MCP-server eller trafikk til AI viser ikke at en agent har handlet.",
         "Stoppet er ikke borte: tokens, OAuth-samtykker, tjenestekontoer og arbeidere i skyen kan starte en agent igjen. Skanneren leser aldri tokens og ser ikke skyen.",
         "Let videre her: hendelser over tid for prosesser, filer og nettverk i Microsoft Defender for Endpoint, og innlogginger, OAuth-samtykker og tjenestekontoer i Microsoft Entra-loggene eller Microsoft Sentinel.",

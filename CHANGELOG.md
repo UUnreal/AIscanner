@@ -25,11 +25,11 @@ Kategoriene er:
 
 ## [2.63.0] - 2026-12-03
 
-Ærligere om hva et funn beviser. Ingen nye sjekker, ingen sjekker tatt bort, ingenting lagres.
+Ærligere om hva et funn beviser. Ingen nye søk på PC-en, ingen sjekker tatt bort.
 
 ### Lagt til
 
-- **Hva det er** per funn: agent som kan bruke verktøy, infrastruktur for agenter (MCP, A2A, tunnel), komponent
+- **Hva det er** per funn: agent som kan bruke verktøy, mulig agent (kjent igjen på koden), infrastruktur for agenter (MCP, A2A, tunnel, ferdigheter), komponent
   (modell, motor eller lokal server), app eller tjeneste med AI, eller ukjent. Bare fra kategori og navn, aldri gjettet.
   Vises i detaljvisningen og rapporten.
 - **Bevisskala E0–E4** ved siden av Bekreftet/Sannsynlig/Mulig spor: Mulig spor er E0, funnet AI er E1, og E2 krever at

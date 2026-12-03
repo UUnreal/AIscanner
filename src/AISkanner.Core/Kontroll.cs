@@ -712,7 +712,12 @@ public sealed partial class Skanner
         // Funn er ikke agent, og E-skalaen: Spor E0, funnet E1, kjører nå + målt trafikk E2, aldri E3/E4
         Sjekk(pp.Rolle == "Komponent: modell, motor eller lokal server" && pp.Eniva == "E1" && pp.Igjen == null, "lokal AI-server ble ikke komponent med E1");
         Sjekk(svak.Eniva == "E0" && stier.Igjen == null, "Mulig spor ble ikke E0, eller fikk «kan starte igjen»");
-        var agent = new Funn { Navn = "Claude Code", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; agent.Sterkt(); agent.Merk(Tilstand.KjorerNa);
+        var skript = new Funn { Navn = "Python-skript med AI: x.py", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; skript.Sterkt();
+        var ferdighet = new Funn { Navn = "Ferdigheter installert for AI-agenter (npx skills add)", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; ferdighet.Sterkt();
+        var itr = new Funn { Navn = "AI-regler fra IT", Kategori = "Regler", Hvorfor = "x" };
+        Sjekk(skript.Rolle == "Mulig agent: kjent igjen på koden" && ferdighet.Rolle == "Infrastruktur for agenter" && itr.Rolle == null && itr.Eniva == null,
+            "skript uten produktregel ble kalt agent, ferdigheter ble ikke infrastruktur, eller IT-regel fikk rolle/E-nivå");
+        var agent = new Funn { Navn = "Claude Code", Kategori = "Skygge-AI (agent)", Hvorfor = "x", Regel = regel }; agent.Sterkt(); agent.Merk(Tilstand.KjorerNa);
         Sjekk(agent.Rolle == "Agent som kan bruke verktøy" && agent.Eniva == "E1" && agent.Begrensning?.Contains("E3–E4") == true, "agent som kjører uten målt trafikk ble ikke E1 med grense mot E3–E4");
         agent.Trafikk.Add(new Mal { Adresse = "api.anthropic.com" });
         Sjekk(agent.Eniva == "E2", "agent som kjører med målt trafikk ble ikke E2");
