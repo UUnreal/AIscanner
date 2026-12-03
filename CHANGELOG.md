@@ -23,6 +23,29 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.63.0] - 2026-12-03
+
+Ærligere om hva et funn beviser. Ingen nye sjekker, ingen sjekker tatt bort, ingenting lagres.
+
+### Lagt til
+
+- **Hva det er** per funn: agent som kan bruke verktøy, infrastruktur for agenter (MCP, A2A, tunnel), komponent
+  (modell, motor eller lokal server), app eller tjeneste med AI, eller ukjent. Bare fra kategori og navn, aldri gjettet.
+  Vises i detaljvisningen og rapporten.
+- **Bevisskala E0–E4** ved siden av Bekreftet/Sannsynlig/Mulig spor: Mulig spor er E0, funnet AI er E1, og E2 krever at
+  den kjører nå og at trafikk til AI ble målt under søket. Skanneren viser aldri E3 eller E4: det krever hendelser over tid.
+- **Stoppet er ikke borte**: funn som ikke kjører, men er satt opp (oppstart, planlagt oppgave, tjeneste, oppsett), får
+  «Kjører ikke nå, men er satt opp og kan starte igjen».
+- Rapporten har en ny del **Hva skanneren ikke kan bevise**, med hvor man leter videre (Microsoft Defender for Endpoint,
+  Microsoft Entra-logger, Microsoft Sentinel).
+- JSON-rapporten har feltene `rolle`, `eniva` og `igjen`.
+
+### Endret
+
+- Agenter og infrastruktur for agenter får en begrensning som sier at funnet alene ikke viser at en agent har handlet.
+
+Ikke testet: Windows 11 26H2, ekte GPU/NPU, Recall, adminskann fra Store-pakken.
+
 ## [2.62.2] - 2026-12-02
 
 Raskere å åpne og lukke. Ingen sjekker eller sikkerhet er tatt bort.

@@ -21,7 +21,7 @@ const P = (k) => `<img src=x onerror="window.__x=(window.__x||[]).concat('${k}')
   await pg.goto('file://' + fil);
   const funn = [0, 1, 2, 3].map(i => ({ id: i, risiko: ['rod', 'gul', 'gronn', 'ukjent'][i], gruppe: ['lokal', 'nettleser', 'skjult', 'lokal'][i],
     forst: P('forst'), sist: P('sist'), naa: true, navn: P('navn'), kortnavn: P('kortnavn'), versjon: P('versjon'), oppslag: [P('oppslag')],
-    versjonKilde: P('versjonKilde'), status: P('status'), tilstander: [P('tilstand')], treffsikkerhet: P('treff'), spor: [P('spor')], godkjenning: P('godkj'),
+    versjonKilde: P('versjonKilde'), status: P('status'), tilstander: [P('tilstand')], treffsikkerhet: P('treff'), spor: [P('spor')], godkjenning: P('godkj'), bevisniva: P('bevisniva'), bevistype: P('bevistype'), eniva: P('eniva'), rolle: P('rolle'), igjen: P('igjen'), begrensning: P('begrensning'),
     punkt: P('punkt'), lokasjon: P('lokasjon'), type: P('type'), grunn: P('grunn'), rammeverk: { kort: P('rkort'), alle: [{ kode: P('rkode'), navn: P('rnavn'), kilde: P('rkilde'), url: 'javascript:alert(1)' }] },
     kommerFra: P('kommerFra'), selskap: P('selskap'), kommerFraFarlig: true, senderTil: [{ land: P('land'), kode: P('kode'), farlig: true, sett: true }],
     ingenLand: P('ingenLand'), lokalt: false, kort: P('kort'), folgbar: true, merk: [P('merk')], steder: [P('sted'), 'C:\\x\\' + P('sti')],
