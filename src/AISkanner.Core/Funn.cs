@@ -148,6 +148,31 @@ public sealed class Funn
         _ => "Bare navn, sti eller ett spor",
     };
 
+    /// <summary>
+    /// Hva funnet er, fra kategori og navn (aldri gjettet): et funn er ikke en agent. Modell, motor og lokal server er
+    /// komponenter, MCP, A2A og tunneler er infrastruktur, og bare en agent kan bruke verktøy selv. Null for IT-regler.
+    /// </summary>
+    public string? Rolle =>
+        Kategori == "Regler" ? null
+        : Navn.StartsWith("MCP-server", StringComparison.Ordinal) || Navn.StartsWith("A2A-agent", StringComparison.Ordinal)
+          || Navn.StartsWith("AI åpnet mot internett", StringComparison.Ordinal) || Navn.StartsWith("Ferdigheter installert", StringComparison.Ordinal) ? "Infrastruktur for agenter"
+        : Kategori.StartsWith("Skygge-AI (agent)", StringComparison.Ordinal) ? (Regel != null ? "Agent som kan bruke verktøy" : "Mulig agent: kjent igjen på koden")
+        : Ukjentspor ? "Ukjent: for få spor til å si hva det er"
+        : Modeller > 0 || Innebygde > 0 || Kategori.StartsWith("Lokal", StringComparison.Ordinal) || Kategori.StartsWith("Innebygd", StringComparison.Ordinal)
+          || Kategori.StartsWith("Skygge-AI (utvikling)", StringComparison.Ordinal) ? "Komponent: modell, motor eller lokal server"
+        : "App eller tjeneste med AI";
+
+    /// <summary>
+    /// Bevisskalaen E0–E4 fra etterforskning av agenter. Mulig spor er E0, AI som er funnet er E1, og E2 krever at den
+    /// kjører nå og at trafikk til AI ble målt under søket. E3 (agenten handlet selv i flere steg) og E4 (handlingen er
+    /// knyttet til en konto eller ressurs) krever hendelser over tid: ett øyeblikksbilde viser dem aldri.
+    /// </summary>
+    public string? Eniva => Kategori == "Regler" ? null : Bevisniva == Bevisniva.Spor ? "E0" : Tilstander.HasFlag(Tilstand.KjorerNa) && Trafikk.Count > 0 ? "E2" : "E1";
+
+    /// <summary>Stoppet er ikke borte: kjører ikke nå, men er satt opp (oppstart, planlagt oppgave, tjeneste, oppsett) og kan starte igjen.</summary>
+    public string? Igjen => Bevisniva != Bevisniva.Spor && Tilstander.HasFlag(Tilstand.SattOpp) && !Tilstander.HasFlag(Tilstand.KjorerNa)
+        ? "Kjører ikke nå, men er satt opp og kan starte igjen." : null;
+
     /// <summary>Hvor AI-en kjører: lokal, sky, hybrid eller ukjent. Bare fra det som er sett.</summary>
     public string Drift
     {
@@ -163,6 +188,8 @@ public sealed class Funn
     public string? Begrensning =>
         Bevisniva == Bevisniva.Spor ? "Ikke bekreftet at dette er AI: bare navn, sti eller ett spor."
         : Status == Tilstand.SlattOpp ? "Bare slått opp i DNS, ikke sett brukt."
+        : Rolle is "Agent som kan bruke verktøy" or "Mulig agent: kjent igjen på koden" ? "Kan bruke verktøy, men ett øyeblikksbilde viser ikke om den har handlet selv (E3–E4)."
+        : Rolle == "Infrastruktur for agenter" ? "Gir agenter verktøy eller en vei inn, men er ikke selv bevis på at en agent har handlet."
         : Drift == "ukjent" ? "Ikke sett om den kjører lokalt eller sender data ut."
         : null;
 

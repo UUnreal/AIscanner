@@ -1663,6 +1663,25 @@ Bare slått opp i DNS, ikke sett brukt.|Only looked up in DNS, not seen in use.
 Ikke sett om den kjører lokalt eller sender data ut.|Not seen whether it runs locally or sends data out.
 Mulig spor, ikke bekreftet AI: bare navn, sti eller ett spor. Telles ikke.|Possible trace, not confirmed AI: only a name, path or one trace. Not counted.
 Opphav ukjent|Origin unknown
+
+# ---------- Funn er ikke agent, bevisskala E0–E4 (2.63) ----------
+Hva det er:|What it is:
+Igjen:|Remaining:
+Infrastruktur for agenter|Infrastructure for agents
+Agent som kan bruke verktøy|Agent that can use tools
+Ukjent: for få spor til å si hva det er|Unknown: too few traces to say what it is
+Komponent: modell, motor eller lokal server|Component: model, runtime or local server
+App eller tjeneste med AI|App or service with AI
+Mulig agent: kjent igjen på koden|Possible agent: recognised from the code
+Kjører ikke nå, men er satt opp og kan starte igjen.|Not running now, but set up and able to start again.
+Kan bruke verktøy, men ett øyeblikksbilde viser ikke om den har handlet selv (E3–E4).|Can use tools, but one snapshot does not show whether it has acted on its own (E3–E4).
+Gir agenter verktøy eller en vei inn, men er ikke selv bevis på at en agent har handlet.|Gives agents tools or a way in, but is not in itself proof that an agent has acted.
+HVA SKANNEREN IKKE KAN BEVISE|WHAT THE SCANNER CANNOT PROVE
+Bevisskala: E0 = Mulig spor. E1 = AI er funnet på PC-en (Bekreftet eller Sannsynlig). E2 = kjører nå, og trafikk til AI ble målt under søket.|Evidence scale: E0 = Possible trace. E1 = AI found on the PC (Confirmed or Likely). E2 = running now, and traffic to AI was measured during the scan.
+E3 (en agent handlet selv i flere steg) og E4 (handlingen er knyttet til en konto, ressurs eller følge) krever hendelser over tid. Skanneren tar ett øyeblikksbilde, sammenligner ikke med tidligere søk og leser aldri prompts, så den viser aldri E3 eller E4.|E3 (an agent acted on its own in several steps) and E4 (the action is tied to an account, resource or consequence) require events over time. The scanner takes one snapshot, does not compare with earlier scans and never reads prompts, so it never shows E3 or E4.
+Et funn er ikke en agent: en modell, en motor, en MCP-server eller trafikk til AI viser ikke at en agent har handlet.|A finding is not an agent: a model, a runtime, an MCP server or traffic to AI does not show that an agent has acted.
+Stoppet er ikke borte: tokens, OAuth-samtykker, tjenestekontoer og arbeidere i skyen kan starte en agent igjen. Skanneren leser aldri tokens og ser ikke skyen.|Stopped is not gone: tokens, OAuth consents, service accounts and cloud workers can start an agent again. The scanner never reads tokens and does not see the cloud.
+Let videre her: hendelser over tid for prosesser, filer og nettverk i Microsoft Defender for Endpoint, og innlogginger, OAuth-samtykker og tjenestekontoer i Microsoft Entra-loggene eller Microsoft Sentinel.|Look further here: events over time for processes, files and network in Microsoft Defender for Endpoint, and sign-ins, OAuth consents and service accounts in the Microsoft Entra logs or Microsoft Sentinel.
 Lastet ned fra|Downloaded from
 Ukjent opphav, og:|Unknown origin, and:
 filinfo (CompanyName, ikke signert)|file info (CompanyName, not signed)

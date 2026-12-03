@@ -709,6 +709,25 @@ public sealed partial class Skanner
         Sjekk(dirRegel.Bevisniva == Bevisniva.Spor, "kjent produkt med bare en mappe ble mer enn Spor");
         var pp = new Funn { Navn = "Lokal AI-server (x)", Kategori = "Lokal AI", Hvorfor = "x" }; pp.LeggTilHvor("Kjører nå"); pp.LeggTilHvor("Lytter på port 8080");
         Sjekk(pp.Bevisniva == Bevisniva.Sannsynlig && pp.Gruppe != "spor", "prosess + port ble ikke Sannsynlig");
+        // Funn er ikke agent, og E-skalaen: Spor E0, funnet E1, kjører nå + målt trafikk E2, aldri E3/E4
+        Sjekk(pp.Rolle == "Komponent: modell, motor eller lokal server" && pp.Eniva == "E1" && pp.Igjen == null, "lokal AI-server ble ikke komponent med E1");
+        Sjekk(svak.Eniva == "E0" && stier.Igjen == null, "Mulig spor ble ikke E0, eller fikk «kan starte igjen»");
+        var skript = new Funn { Navn = "Python-skript med AI: x.py", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; skript.Sterkt();
+        var ferdighet = new Funn { Navn = "Ferdigheter installert for AI-agenter (npx skills add)", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; ferdighet.Sterkt();
+        var itr = new Funn { Navn = "AI-regler fra IT", Kategori = "Regler", Hvorfor = "x" };
+        Sjekk(skript.Rolle == "Mulig agent: kjent igjen på koden" && ferdighet.Rolle == "Infrastruktur for agenter" && itr.Rolle == null && itr.Eniva == null,
+            "skript uten produktregel ble kalt agent, ferdigheter ble ikke infrastruktur, eller IT-regel fikk rolle/E-nivå");
+        var agent = new Funn { Navn = "Claude Code", Kategori = "Skygge-AI (agent)", Hvorfor = "x", Regel = regel }; agent.Sterkt(); agent.Merk(Tilstand.KjorerNa);
+        Sjekk(agent.Rolle == "Agent som kan bruke verktøy" && agent.Eniva == "E1" && agent.Begrensning?.Contains("E3–E4") == true, "agent som kjører uten målt trafikk ble ikke E1 med grense mot E3–E4");
+        agent.Trafikk.Add(new Mal { Adresse = "api.anthropic.com" });
+        Sjekk(agent.Eniva == "E2", "agent som kjører med målt trafikk ble ikke E2");
+        var mcp = new Funn { Navn = "MCP-servere: Cursor", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; mcp.Sterkt(); mcp.Merk(Tilstand.SattOpp);
+        Sjekk(mcp.Rolle == "Infrastruktur for agenter" && mcp.Igjen != null && mcp.Begrensning?.StartsWith("Gir agenter") == true, "MCP-oppsett ble ikke infrastruktur som kan starte igjen");
+        mcp.Merk(Tilstand.KjorerNa);
+        Sjekk(mcp.Igjen == null, "infrastruktur som kjører nå fikk «kjører ikke nå»");
+        var rapport = Rapport.Tekst(new[] { agent, mcp });
+        Sjekk(rapport.Contains("HVA SKANNEREN IKKE KAN BEVISE") && rapport.Contains("Hva det er: Agent som kan bruke verktøy") && rapport.Contains("bevis bekreftet, E2"),
+            "rapporten mangler rolle, E-nivå eller «Hva skanneren ikke kan bevise»");
         var ukjentModell = new Funn { Navn = "Ukjent AI-modell: x.gguf", Kategori = "Lokal AI (modell)", Hvorfor = "x", Risiko = Risiko.Gul }; ukjentModell.Sterkt(); ukjentModell.LeggTilHvor("Disk");
         Risikoregler.Bruk(new[] { ukjentModell }, new Regelsett());
         Sjekk(ukjentModell.Risiko == Risiko.Rod && ukjentModell.Opprinnelse == "Opphav ukjent" && ukjentModell.OpphavKilde == null,

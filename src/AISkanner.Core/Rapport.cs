@@ -98,8 +98,10 @@ public static class Rapport
             L($"[{Merke(f)}] {f.Navn}");
             L($"  {f.Kort}");
             if (f.Versjon != null) L($"  Versjon: {f.Versjon} · lest fra {f.VersjonKilde}");
-            L($"  Status: {string.Join(", ", Oversikt.Tilstander(f))} · bevis {Oversikt.Bevis(f).ToLowerInvariant()} ({f.Bevistype.ToLowerInvariant()}) · kjører {f.Drift}{(f.OpphavKilde != null ? $" · opphav fra {f.OpphavKilde}" : "")} · {f.Godkjenning.ToLowerInvariant()}");
+            if (f.Rolle != null) L($"  Hva det er: {f.Rolle}");
+            L($"  Status: {string.Join(", ", Oversikt.Tilstander(f))} · bevis {Oversikt.Bevis(f).ToLowerInvariant()}{(f.Eniva != null ? ", " + f.Eniva : "")} ({f.Bevistype.ToLowerInvariant()}) · kjører {f.Drift}{(f.OpphavKilde != null ? $" · opphav fra {f.OpphavKilde}" : "")} · {f.Godkjenning.ToLowerInvariant()}");
             if (f.Begrensning != null) L($"  Begrensning: {f.Begrensning}");
+            if (f.Igjen != null) L($"  Igjen: {f.Igjen}");
             if (f.Sist != null)
                 L(f.Forst != null && f.Forst.Value.Date != f.Sist.Value.Date ? $"  Tid: først {Skanner.Tid(f.Forst)}, sist {Skanner.Tid(f.Sist)}" : $"  Tid: {Skanner.Tid(f.Sist)}");
             foreach (var a in f.Advarsler.Skip(1)) L($"  Advarsel: {a}");
@@ -125,10 +127,23 @@ public static class Rapport
         }
         }
         L();
+        foreach (var linje in IkkeBevis) L(linje);
+        L();
         L(Begrensning);
         L("Land for IP-adresser: IP to Country Lite fra DB-IP.com (CC BY 4.0). For store skytjenester viser landet hvor serveren står.");
         return sb.ToString();
     }
+
+    /// <summary>Hva ett øyeblikksbilde ikke kan bevise, og hvor man må lete videre. Samme tekst i hver rapport.</summary>
+    public static readonly string[] IkkeBevis =
+    {
+        "HVA SKANNEREN IKKE KAN BEVISE",
+        "Bevisskala: E0 = Mulig spor. E1 = AI er funnet på PC-en (Bekreftet eller Sannsynlig). E2 = kjører nå, og trafikk til AI ble målt under søket.",
+        "E3 (en agent handlet selv i flere steg) og E4 (handlingen er knyttet til en konto, ressurs eller følge) krever hendelser over tid. Skanneren tar ett øyeblikksbilde, sammenligner ikke med tidligere søk og leser aldri prompts, så den viser aldri E3 eller E4.",
+        "Et funn er ikke en agent: en modell, en motor, en MCP-server eller trafikk til AI viser ikke at en agent har handlet.",
+        "Stoppet er ikke borte: tokens, OAuth-samtykker, tjenestekontoer og arbeidere i skyen kan starte en agent igjen. Skanneren leser aldri tokens og ser ikke skyen.",
+        "Let videre her: hendelser over tid for prosesser, filer og nettverk i Microsoft Defender for Endpoint, og innlogginger, OAuth-samtykker og tjenestekontoer i Microsoft Entra-loggene eller Microsoft Sentinel.",
+    };
 
     public static readonly (string Id, string Tittel)[] Grupper =
     {
@@ -177,7 +192,7 @@ public static class Rapport
             risiko = f.Risiko.ToString().ToLowerInvariant(),
             risikogruppe = Oversikt.Risikogruppe(f), art = Oversikt.Art(f),
             navn = f.Navn, gruppe = f.Gruppe, kort = f.Kort, kategori = f.Kategori, enkelt = f.Enkelt, hvorfor = f.Hvorfor, punkt = Oversikt.Punkt(f), lokasjon = Oversikt.Lokasjon(f), type = f.Type, kommerFra = f.Opprinnelse, kommerFraLand = f.OpprinnelseLand, versjon = f.Versjon, versjonKilde = f.VersjonKilde,
-            status = Oversikt.Status(f), tilstander = Oversikt.Tilstander(f), bevisniva = Oversikt.Bevis(f), bevistype = f.Bevistype, drift = f.Drift, begrensning = f.Begrensning, opphavKilde = f.OpphavKilde, spor = f.Spor, godkjenning = f.Godkjenning,
+            status = Oversikt.Status(f), tilstander = Oversikt.Tilstander(f), bevisniva = Oversikt.Bevis(f), eniva = f.Eniva, rolle = f.Rolle, igjen = f.Igjen, bevistype = f.Bevistype, drift = f.Drift, begrensning = f.Begrensning, opphavKilde = f.OpphavKilde, spor = f.Spor, godkjenning = f.Godkjenning,
             senderTil = Risikoregler.SenderTil(f), risikoGrunn = f.RisikoGrunn,
             // Nettleserfunn er med, som i tekstrapporten: AI-domene, nettleser og profil, antall besøk, første og siste gang.
             // Aldri hele adresser eller sidetitler: de leses aldri inn i minnet som funn.
