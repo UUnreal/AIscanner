@@ -23,6 +23,14 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.63.1] - 2026-12-03
+
+### Rettet
+
+- «Hva det er» kalte apper med innebygd AI (Teams, Office, Clipchamp) og prosjekter med AI-kode for «Komponent: modell,
+  motor eller lokal server». Nå står det «App med innebygd AI» og «Kode som bruker AI».
+- Instruksjonsfil for AI-agenter (AGENTS.md i Nedlastinger) står som infrastruktur for agenter, ikke «Ukjent».
+
 ## [2.63.0] - 2026-12-03
 
 Ærligere om hva et funn beviser. Ingen nye søk på PC-en, ingen sjekker tatt bort.

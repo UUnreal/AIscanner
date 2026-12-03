@@ -714,6 +714,11 @@ public sealed partial class Skanner
         Sjekk(svak.Eniva == "E0" && stier.Igjen == null, "Mulig spor ble ikke E0, eller fikk «kan starte igjen»");
         var skript = new Funn { Navn = "Python-skript med AI: x.py", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; skript.Sterkt();
         var ferdighet = new Funn { Navn = "Ferdigheter installert for AI-agenter (npx skills add)", Kategori = "Skygge-AI (agent)", Hvorfor = "x" }; ferdighet.Sterkt();
+        var teams = new Funn { Navn = "Microsoft Teams", Kategori = "Innebygd AI fra leverandør", Hvorfor = "x" };
+        var nodep = new Funn { Navn = "Node-prosjekt med AI: x", Kategori = "Skygge-AI (utvikling)", Hvorfor = "x" };
+        var agentsMd = new Funn { Navn = "Instruksjonsfil for AI-agenter i Nedlastinger", Kategori = Skanner.SporKategori, Hvorfor = "x" };
+        Sjekk(teams.Rolle == "App med innebygd AI" && nodep.Rolle == "Kode som bruker AI" && agentsMd.Rolle == "Infrastruktur for agenter",
+            "app med innebygd AI, kode med AI eller instruksjonsfil for agenter fikk feil «Hva det er»");
         var itr = new Funn { Navn = "AI-regler fra IT", Kategori = "Regler", Hvorfor = "x" };
         Sjekk(skript.Rolle == "Mulig agent: kjent igjen på koden" && ferdighet.Rolle == "Infrastruktur for agenter" && itr.Rolle == null && itr.Eniva == null,
             "skript uten produktregel ble kalt agent, ferdigheter ble ikke infrastruktur, eller IT-regel fikk rolle/E-nivå");
