@@ -151,13 +151,7 @@ internal static class Program
 
     // Egen metode: hvis en DLL mangler, feiler den her (når vinduet lages), etter at feilmeldingen er klar.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static void Kjor(string[] args)
-    {
-        // Kjører programmet allerede (vinduet kan ligge i systemkurven), hentes det fram i stedet for et nytt
-        if (!Kurv.Forste(args)) return;
-        try { Application.Run(new Hovedvindu(args)); }
-        finally { Kurv.Slipp(); }
-    }
+    private static void Kjor(string[] args) => Application.Run(new Hovedvindu(args));
 
     // «AISkanner.exe --kontroll»: lager kjente spor i en midlertidig mappe, sjekker at hver alarm slår ut,
     // sletter mappa og viser resultatet (Ctrl+C kopierer). Ingenting lagres.

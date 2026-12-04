@@ -23,6 +23,13 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.64.2] - 2026-12-04
+
+### Fjernet
+- Systemkurven og «én instans» fra 2.64.0 og 2.64.1 er tatt ut etter test på ekte PC: flere kurvikoner ble
+  liggende uten å avslutte. X lukker programmet helt igjen, slik som i 2.63.2. Skanneren, funnene og
+  utseendet er uendret.
+
 ## [2.64.1] - 2026-12-04
 
 ### Endret
