@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace AISkanner.App;
 
 /// <summary>
-/// Systemkurven og «én instans», slik Windows-apper fra Microsoft Store oppfører seg (målt på Microsoft PC Manager):
+/// Systemkurven (bare Store-utgaven) og «én instans» (begge), slik Windows-apper fra Microsoft Store oppfører seg (målt på Microsoft PC Manager):
 /// X skjuler vinduet og ikonet blir liggende nede til høyre. Klikk på ikonet åpner vinduet igjen; høyreklikk gir
 /// Åpne og Avslutt. Startes programmet på nytt mens det kjører, hentes vinduet fram i stedet for et nytt.
 /// Ingen nettverk, ingen varsler, ingen autostart og ingenting lagret: resultatet ligger bare i minnet til Avslutt.

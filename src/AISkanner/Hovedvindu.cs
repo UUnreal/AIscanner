@@ -75,8 +75,9 @@ public sealed class Hovedvindu : Form
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) => await StartAsync();
-        // Systemkurven (som Store-apper): X legger vinduet der. Ikke i byggeløypas vindutest, som lukker vinduet selv.
-        if (!args.Contains("--vindutest"))
+        // Systemkurven bare i Store-utgaven (som Store-apper): X legger vinduet der. Exe-fila lukker helt på X, så den kan
+        // slettes med en gang (last ned, kjør, slett). --kurv: byggeløypa tester kurven med exe-fila.
+        if ((ErPakke() || args.Contains("--kurv")) && !args.Contains("--vindutest"))
         {
             _kurv = Kurv.Ikon(Icon, Text.Length > 63 ? Text.Substring(0, 63) : Text, () => _engelsk, VisFraKurv, Avslutt);
             // Ny start av programmet: hent fram vinduet (lyttes på når vinduet finnes, så ingen beskjed går tapt)
