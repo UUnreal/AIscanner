@@ -201,12 +201,17 @@ jobs:
           if (@(Get-Process AISkanner).Count -ne 1) { Feil "flere enn én AISkanner.exe kjører" }
           Write-Host '::notice title=Kurvtest::Ny start: samme vindu hentet fram, én instans'
           # 4) Avslutt i menyen: programmet avslutter og ikonet forsvinner
-          $ikon = Ikon; $r = $ikon.Current.BoundingRectangle
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+          $ikon = Ikon
+          if (-not $ikon) { Feil 'fant ikke ikonet i systemkurven (andre gang)' }
+          $r = $ikon.Current.BoundingRectangle
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
           $meny = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' } | Select-Object -First 1
+          if (-not $meny) { Feil 'høyreklikk ga ingen meny (andre gang)' }
           $slutt = @($meny.FindAll($S::Descendants, $Alle)) | Where-Object { $_.Current.Name -in 'Avslutt', 'Exit' } | Select-Object -First 1
           if (-not $slutt) { Feil 'menyen mangler Avslutt' }
-          $slutt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          # Programmet avslutter mens menyvalget trykkes; svaret fra UI Automation kan da utebli
+          try { $slutt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { }
           if (-not $p.WaitForExit(10000)) { Feil 'Avslutt avsluttet ikke programmet' }
           Start-Sleep 2
           if (Ikon) { Feil 'ikonet ble liggende etter Avslutt' }

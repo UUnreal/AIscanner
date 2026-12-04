@@ -41,6 +41,10 @@ funnene og utseendet er uendret.
 ### Ikke testet
 - Windows 11 26H2 og Store-pakken på ekte PC (testet i sandkassen på Windows Server 2025).
 
+### Kjent grense
+- Bare exe-utgaven: etter søk som administrator kan en ny vanlig start gi et vindu til. Windows lar ikke en
+  vanlig prosess nå administrator-vinduet. Store-utgaven har ikke admin-søk.
+
 ## [2.63.2] - 2026-12-04
 
 Samme program som 2.63.1, utgitt på nytt som låst release. Ingen endringer i skanneren.

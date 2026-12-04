@@ -79,7 +79,12 @@ public sealed class Hovedvindu : Form
         if (!args.Contains("--vindutest"))
         {
             _kurv = Kurv.Ikon(Icon, Text.Length > 63 ? Text.Substring(0, 63) : Text, () => _engelsk, VisFraKurv, Avslutt);
-            if (Kurv.Vis is { } vis) _visVent = ThreadPool.RegisterWaitForSingleObject(vis, (_, _) => { try { BeginInvoke(new Action(VisFraKurv)); } catch (InvalidOperationException) { } }, null, -1, false);
+            // Ny start av programmet: hent fram vinduet (lyttes på når vinduet finnes, så ingen beskjed går tapt)
+            HandleCreated += (_, _) =>
+            {
+                if (Kurv.Vis is { } vis && _visVent == null)
+                    _visVent = ThreadPool.RegisterWaitForSingleObject(vis, (_, _) => { try { BeginInvoke(new Action(VisFraKurv)); } catch (InvalidOperationException) { } }, null, -1, false);
+            };
         }
         // Byggeløypa: kommer ikke «klar» fra siden innen 60 sekunder, er vinduet tomt eller hengt
         if (args.Contains("--vindutest"))
@@ -305,7 +310,8 @@ public sealed class Hovedvindu : Form
         var start = _vaktStart = Task.Run(() => Vakt.Start(s, Kommandolinje.Tillatt(_regler, out _), Array.Empty<string>()));
         _ = start.ContinueWith(t =>
         {
-            if (!ReferenceEquals(_vaktStart, t)) { t.Result.Dispose(); return; }
+            // Stoppet før den kom i gang: StoppVakt avslutter den (også når vinduet er lukket og denne aldri kjører)
+            if (!ReferenceEquals(_vaktStart, t)) return;
             _vakt = t.Result;
             if (_skanner != null) _skanner.Vakt = _vakt;
         }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.FromCurrentSynchronizationContext());
@@ -327,6 +333,8 @@ public sealed class Hovedvindu : Form
         try { Hide(); } catch { }
         _visVent?.Unregister(null); _visVent = null;
         if (_kurv != null) { _kurv.Visible = false; _kurv.Dispose(); _kurv = null; }
+        // Navnet slippes før oppryddingen (opptil 2 s), så en ny start rett etter Avslutt åpner et nytt vindu
+        Kurv.Slipp();
         _lyttStopp?.Cancel();
         StoppAlleFolg();
         StoppNettverk();
