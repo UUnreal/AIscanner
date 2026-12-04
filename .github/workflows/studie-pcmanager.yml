@@ -12,124 +12,82 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - name: Mål
-        shell: pwsh
+      - name: Mål runde 2 (velkomst, X, systemkurv, innstillinger)
+        shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
-          $o = "$env:RUNNER_TEMP\studie"; New-Item -ItemType Directory $o -Force | Out-Null
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $o = "$env:RUNNER_TEMP\studie2"; New-Item -ItemType Directory $o -Force | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
           Add-Type @'
           using System; using System.Runtime.InteropServices;
-          public static class Tok {
-            [DllImport("advapi32.dll", SetLastError=true)] static extern bool OpenProcessToken(IntPtr h, uint a, out IntPtr t);
-            [DllImport("advapi32.dll", SetLastError=true)] static extern bool GetTokenInformation(IntPtr t, int c, out int v, int l, out int r);
-            [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint a, bool i, int p);
-            public static string Elev(int pid) {
-              IntPtr h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return "ukjent";
-              IntPtr t; if (!OpenProcessToken(h, 8, out t)) return "ukjent";
-              int v, r; if (!GetTokenInformation(t, 20, out v, 4, out r)) return "ukjent";
-              int ty; GetTokenInformation(t, 18, out ty, 4, out r);
-              return (v != 0 ? "elevated" : "ikke elevated") + " (type " + ty + ")";
-            }
+          public static class Mus {
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+            public static void Klikk(int x, int y, bool hoyre) { SetCursorPos(x, y); System.Threading.Thread.Sleep(200);
+              if (hoyre) { mouse_event(8,0,0,0,UIntPtr.Zero); mouse_event(16,0,0,0,UIntPtr.Zero); } else { mouse_event(2,0,0,0,UIntPtr.Zero); mouse_event(4,0,0,0,UIntPtr.Zero); } }
           }
           '@
-          function Bilde($navn) {
-            try { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-              $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$o\$navn.png"); "bilde $navn OK $($b.Width)x$($b.Height)" }
-            catch { "bilde $navn feilet: $_" }
-          }
-          function Snap($n) {
-            Get-Service | Sort-Object Name | ForEach-Object { "$($_.Name) | $($_.DisplayName) | $($_.StartType) | $($_.Status)" } | Out-File "$o\$n-tjenester.txt"
-            Get-ScheduledTask | ForEach-Object { "$($_.TaskPath)$($_.TaskName) | $($_.State)" } | Out-File "$o\$n-oppgaver.txt"
-            & { foreach ($k in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') { (Get-Item $k -EA 0).Property | ForEach-Object { "$k | $_" } } } | Out-File "$o\$n-run.txt"
-            Get-NetFirewallRule | ForEach-Object { "$($_.DisplayName) | $($_.Direction) | $($_.Action)" } | Sort-Object | Out-File "$o\$n-brannmur.txt"
-            Get-ChildItem $env:ProgramData -Name | Out-File "$o\$n-programdata.txt"
-            Get-ChildItem "$env:LOCALAPPDATA\Packages" -Name -EA 0 | Out-File "$o\$n-pakkedata.txt"
-            Get-ChildItem 'HKLM:\SOFTWARE' -Name | Out-File "$o\$n-hklm-software.txt"
-          }
-          function Prosesser($n, $loc) {
-            $ps = Get-CimInstance Win32_Process | Where-Object { ($loc -and $_.ExecutablePath -like "$loc*") -or $_.Name -match 'PCManager|MSPCM|PcMgr' }
-            $ps | ForEach-Object { $ow = Invoke-CimMethod -InputObject $_ -MethodName GetOwner; "$($_.ProcessId) | forelder $($_.ParentProcessId) | $($_.Name) | $($ow.Domain)\$($ow.User) | $([Tok]::Elev($_.ProcessId)) | $([int]($_.WorkingSetSize/1MB)) MB | sesjon $($_.SessionId) | $($_.CommandLine)" } | Out-File "$o\$n-prosesser.txt"
-            Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.Id) | $($_.ProcessName) | vindu: $($_.MainWindowTitle)" } | Out-File "$o\$n-vinduer.txt"
-            $ids = @($ps.ProcessId)
-            Get-NetTCPConnection -EA 0 | Where-Object { $ids -contains $_.OwningProcess } | ForEach-Object { "$($_.OwningProcess) | $($_.LocalAddress):$($_.LocalPort) -> $($_.RemoteAddress):$($_.RemotePort) | $($_.State)" } | Out-File "$o\$n-nett.txt"
-            Get-NetUDPEndpoint -EA 0 | Where-Object { $ids -contains $_.OwningProcess } | ForEach-Object { "UDP $($_.OwningProcess) | $($_.LocalAddress):$($_.LocalPort)" } | Out-File "$o\$n-nett.txt" -Append
-            return $ps
-          }
-          [Environment]::OSVersion.VersionString | Out-File "$o\os.txt"; (Get-CimInstance Win32_OperatingSystem).Caption | Out-File "$o\os.txt" -Append
-          Bilde '0-tom-skjerm'
-          Snap 'for'
-          # 1) Hent pakken: winget fra Store, ellers rg-adguard (offentlige Microsoft-CDN-lenker)
-          winget --version 2>&1 | Out-File "$o\winget.txt"
-          winget install --id 9PM860492SZD --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-File "$o\winget.txt" -Append
-          $pkg = Get-AppxPackage -AllUsers | Where-Object { $_.Name -match 'PCManager' } | Select-Object -First 1
-          $dl = "$env:RUNNER_TEMP\dl"; New-Item -ItemType Directory $dl -Force | Out-Null
-          try {
-            $r = Invoke-WebRequest -Uri 'https://store.rg-adguard.net/api/GetFiles' -Method Post -Body @{ type='ProductId'; url='9PM860492SZD'; ring='RP'; lang='en-US' } -UseBasicParsing -UserAgent 'Mozilla/5.0'
-            $l = [regex]::Matches($r.Content, '<a href="([^"]+)"[^>]*>([^<]+)</a>') | ForEach-Object { [pscustomobject]@{ Url=$_.Groups[1].Value; Navn=$_.Groups[2].Value } }
-            $l.Navn | Out-File "$o\rg-adguard-filer.txt"
-            foreach ($f in $l | Where-Object { $_.Navn -match '\.(msixbundle|appxbundle|msix|appx)$' -and $_.Navn -match '_(x64|neutral)_' -and $_.Navn -notmatch 'BlockMap' }) {
-              Invoke-WebRequest -Uri $f.Url -OutFile "$dl\$($f.Navn)" -UseBasicParsing
-            }
-          } catch { "rg-adguard feilet: $_" | Out-File "$o\rg-adguard-filer.txt" -Append }
-          Get-ChildItem $dl | ForEach-Object { "$($_.Name) | $([int]($_.Length/1KB)) KB | $((Get-AuthenticodeSignature $_.FullName).SignerCertificate.Subject)" } | Out-File "$o\nedlastet.txt"
-          $main = Get-ChildItem $dl | Where-Object Name -match 'PCManager' | Select-Object -First 1
-          if ($main) {
-            # Manifest rett fra pakken (også om installering feiler)
-            $x = "$env:RUNNER_TEMP\x"; Copy-Item $main.FullName "$x.zip"; Expand-Archive "$x.zip" $x -Force
-            Get-ChildItem $x -Recurse -Name | Out-File "$o\pakke-innhold.txt"
-            $inner = Get-ChildItem $x -Filter '*x64*.msix' | Select-Object -First 1
-            if (-not $inner) { $inner = Get-ChildItem $x -Filter '*x64*.appx' | Select-Object -First 1 }
-            if ($inner) { Copy-Item $inner.FullName "$x-i.zip"; Expand-Archive "$x-i.zip" "$x-i" -Force; Copy-Item "$x-i\AppxManifest.xml" "$o\AppxManifest-fra-pakke.xml"; Get-ChildItem "$x-i" -Recurse -File | ForEach-Object { "$($_.FullName.Substring("$x-i".Length)) | $($_.Length)" } | Out-File "$o\pakke-filer.txt" }
-            elseif (Test-Path "$x\AppxManifest.xml") { Copy-Item "$x\AppxManifest.xml" "$o\AppxManifest-fra-pakke.xml" }
-            if (-not $pkg) {
-              $deps = @(Get-ChildItem $dl | Where-Object { $_.Name -notmatch 'PCManager' } | ForEach-Object FullName)
-              & { foreach ($d in $deps) { try { Add-AppxPackage -Path $d -EA Stop; "dep OK $d" } catch { "dep feil $d : $_" } } } | Out-File "$o\installering.txt"
-              & { try { Add-AppxPackage -Path $main.FullName -EA Stop; "hoved OK" } catch { "hoved feil: $_" } } | Out-File "$o\installering.txt" -Append
-              $pkg = Get-AppxPackage -AllUsers | Where-Object { $_.Name -match 'PCManager' } | Select-Object -First 1
-            }
-          }
-          if (-not $pkg) { "::error::PC Manager ble ikke installert" } else {
-            $pkg | Format-List * | Out-File "$o\pakke.txt" -Width 300
-            Copy-Item "$($pkg.InstallLocation)\AppxManifest.xml" "$o\AppxManifest-installert.xml"
-            Get-ChildItem $pkg.InstallLocation -Recurse -File -EA 0 | ForEach-Object { "$($_.FullName.Substring($pkg.InstallLocation.Length)) | $($_.Length) | $($_.VersionInfo.FileDescription)" } | Out-File "$o\installert-filer.txt"
-            Start-Sleep 5
-            Snap 'etter-installering'
-            Prosesser 'a-etter-installering' $pkg.InstallLocation | Out-Null
-            Bilde '1-etter-installering'
-            # 2) Start som en bruker gjør (Start-menyen)
-            $apps = (Get-AppxPackageManifest $pkg).Package.Applications.Application
-            $apps | ForEach-Object { "app: $($_.Id) | $($_.Executable) | $($_.EntryPoint)" } | Out-File "$o\apper.txt"
-            Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!$(@($apps)[0].Id)"
-            Start-Sleep 30
-            Prosesser 'b-startet' $pkg.InstallLocation | Out-Null
-            Bilde '2-startet'
-            Snap 'etter-start'
-            # 3) Lukk hovedvinduet med X (WM_CLOSE) og se hva som blir igjen
-            Get-Process | Where-Object { $_.MainWindowTitle -and $_.Path -like "$($pkg.InstallLocation)*" } | ForEach-Object { "lukker $($_.ProcessName): $($_.CloseMainWindow())" } | Out-File "$o\lukking.txt"
-            Start-Sleep 15
-            $rest = Prosesser 'c-etter-lukking' $pkg.InstallLocation
-            Bilde '3-etter-lukking'
-            # 4) Stille i bakgrunnen: CPU og minne over 60 sekunder
-            $f1 = @{}; foreach ($p in $rest) { $f1[$p.ProcessId] = (Get-Process -Id $p.ProcessId -EA 0).TotalProcessorTime.TotalMilliseconds }
-            Start-Sleep 60
-            & { foreach ($p in $rest) { $g = Get-Process -Id $p.ProcessId -EA 0; if ($g) { "$($g.ProcessName) | CPU $([int]($g.TotalProcessorTime.TotalMilliseconds - $f1[$p.ProcessId])) ms på 60 s | minne $([int]($g.WorkingSet64/1MB)) MB" } } } | Out-File "$o\bakgrunn-ressurs.txt"
-            # 5) Avinstaller og se hva som ligger igjen
-            & { try { Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers -EA Stop; "avinstallert" } catch { "avinstallering feil: $_" } } | Out-File "$o\avinstallering.txt"
-            Start-Sleep 10
-            Snap 'etter-avinstallering'
-            Prosesser 'd-etter-avinstallering' $pkg.InstallLocation | Out-Null
-          }
-          # Forskjeller
-          foreach ($t in 'tjenester','oppgaver','run','brannmur','programdata','pakkedata','hklm-software') {
-            foreach ($n in 'etter-installering','etter-start','etter-avinstallering') {
-              if (Test-Path "$o\$n-$t.txt") { Compare-Object (Get-Content "$o\for-$t.txt") (Get-Content "$o\$n-$t.txt") | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" } | Out-File "$o\diff-$n-$t.txt" }
-            }
-          }
-          Get-ChildItem $o | ForEach-Object { "::notice title=studie::$($_.Name) $($_.Length)" }
+          $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]
+          function Logg($t) { $t | Out-File "$o\logg.txt" -Append; "::notice title=studie2::$t" }
+          function Bilde($navn) { try { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$o\$navn.png") } catch { Logg "bilde $navn feilet: $_" } }
+          function Tre($el, $d, $max) { if ($d -gt $max) { return }; try { $c = $el.Current; ('  ' * $d) + "$($c.ControlType.ProgrammaticName) | $($c.Name) | $($c.AutomationId) | $($c.ClassName)" } catch { return }
+            $w = [System.Windows.Automation.TreeWalker]::ControlViewWalker; $ch = $w.GetFirstChild($el); while ($ch) { Tre $ch ($d + 1) $max; $ch = $w.GetNextSibling($ch) } }
+          function Vinduer($navn) { $ids = @(Get-Process MSPCManager* -EA 0 | ForEach-Object Id); Logg "$navn prosesser: $((Get-Process MSPCManager* -EA 0 | ForEach-Object { "$($_.ProcessName)/$($_.Id)" }) -join ', ')"
+            $r = @(); foreach ($id in $ids) { $r += @($A::RootElement.FindAll($S::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $id)))) }
+            & { foreach ($v in $r) { "=== vindu: $($v.Current.Name) [$($v.Current.ClassName)] synlig=$(-not $v.Current.IsOffscreen) $($v.Current.BoundingRectangle)"; Tre $v 0 30 } } | Out-File "$o\$navn-vinduer.txt"
+            return $r }
+          function Trykk($rot, $navn) { $e = $rot.FindFirst($S::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, $navn)))
+            if (-not $e) { Logg "fant ikke «$navn»"; return $false }
+            try { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Logg "trykket «$navn» (invoke)"; return $true } catch {}
+            try { $e.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select(); Logg "valgte «$navn»"; return $true } catch {}
+            $p = $e.Current.BoundingRectangle; [Mus]::Klikk([int]($p.X + $p.Width / 2), [int]($p.Y + $p.Height / 2), $false); Logg "klikket «$navn»"; return $true }
+          $sa = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe'
+          function Autostart($n) { Logg "$n autostart: $((Get-ChildItem $sa -Recurse -EA 0 | ForEach-Object { "$($_.PSChildName) State=$((Get-ItemProperty $_.PSPath -EA 0).State)" }) -join '; ')" }
+
+          winget install --id 9PM860492SZD --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-Object -Last 1 | ForEach-Object { Logg "winget: $_" }
+          $pkg = Get-AppxPackage Microsoft.MicrosoftPCManager
+          Autostart 'etter installering'
+          # 1) Første start: velkomst
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!App"; Start-Sleep 25
+          $v = Vinduer '1-velkomst'; Bilde '1-velkomst'
+          foreach ($w in $v) { if (Trykk $w 'Get started') { break } }
+          Start-Sleep 20; Autostart 'etter Get started'
+          $v = Vinduer '2-hovedvindu'; Bilde '2-hovedvindu'
+          # 2) Innstillinger
+          foreach ($w in $v) { if (Trykk $w 'Settings') { break } }
+          Start-Sleep 6; $v = Vinduer '3-innstillinger'; Bilde '3-innstillinger'
+          # 3) Lukk med X
+          Get-Process MSPCManager -EA 0 | ForEach-Object { Logg "CloseMainWindow: $($_.CloseMainWindow())" }
+          Start-Sleep 4; $v = Vinduer '4-etter-X'; Bilde '4-etter-X'
+          Start-Sleep 10; $v = Vinduer '5-etter-X-14s'; Bilde '5-etter-X-14s'
+          # 4) Systemkurven: vis skjulte ikoner, finn PC Manager, venstre- og høyreklikk
+          $bar = $A::RootElement.FindFirst($S::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty, 'Shell_TrayWnd')))
+          & { Tre $bar 0 12 } | Out-File "$o\oppgavelinje.txt"
+          $ikon = $bar.FindFirst($S::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Microsoft PC Manager')))
+          if (-not $ikon) { foreach ($n in 'Show Hidden Icons','Show hidden icons') { if (Trykk $bar $n) { break } }; Start-Sleep 2; Bilde '6-skjulte-ikoner'
+            $of = $A::RootElement.FindAll($S::Children, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.ClassName -match 'Overflow|NotifyIcon|Xaml' }
+            & { foreach ($x in $of) { "=== $($x.Current.ClassName)"; Tre $x 0 12 } } | Out-File "$o\overflyt.txt"
+            foreach ($x in $of) { $ikon = $x.FindAll($S::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match 'PC Manager' } | Select-Object -First 1; if ($ikon) { break } } }
+          if ($ikon) { $p = $ikon.Current.BoundingRectangle; Logg "kurvikon: «$($ikon.Current.Name)» $p"
+            [Mus]::Klikk([int]($p.X + $p.Width / 2), [int]($p.Y + $p.Height / 2), $true); Start-Sleep 3; Bilde '7-hoyreklikk'; $null = Vinduer '7-hoyreklikk'
+            $meny = $A::RootElement.FindAll($S::Children, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { "$($_.Current.ClassName) | $($_.Current.Name) | pid $($_.Current.ProcessId)" }; $meny | Out-File "$o\7-toppvinduer.txt"
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 2
+            foreach ($n in 'Show Hidden Icons','Show hidden icons') { if (Trykk $bar $n) { break } }; Start-Sleep 2
+            [Mus]::Klikk([int]($p.X + $p.Width / 2), [int]($p.Y + $p.Height / 2), $false); Start-Sleep 4; Bilde '8-venstreklikk'; $null = Vinduer '8-venstreklikk'
+          } else { Logg 'fant ikke kurvikonet' }
+          # 5) Start igjen fra Start-menyen mens den kjører
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!App"; Start-Sleep 8; $null = Vinduer '9-start-igjen'; Bilde '9-start-igjen'
+          # 6) Data den lagrer
+          & { Get-ChildItem "$env:ProgramData\Windows Master Store" -Recurse -EA 0 | ForEach-Object { "$($_.FullName) | $($_.Length)" }
+              Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe" -Recurse -EA 0 | ForEach-Object { "$($_.FullName) | $($_.Length)" } } | Out-File "$o\lagret-data.txt"
+          # 7) Avinstaller
+          Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers; Start-Sleep 8
+          Logg "etter avinstallering: tjeneste=$((Get-Service 'PCManager Service Store' -EA 0).Status) prosesser=$(@(Get-Process MSPCManager* -EA 0).Count) ProgramData-igjen=$(Test-Path "$env:ProgramData\Windows Master Store") filer-igjen=$(@(Get-ChildItem "$env:ProgramData\Windows Master Store" -Recurse -File -EA 0).Count)"
+
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
-        with: { name: studie, path: '${{ runner.temp }}/studie' }
+        with: { name: studie2, path: '${{ runner.temp }}/studie2' }
   lagre:
     needs: studie
     if: always()
@@ -139,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with: { name: studie, path: studie }
+        with: { name: studie2, path: studie2 }
       - run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898237+github-actions[bot]@users.noreply.github.com'
-          git add studie && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
+          git add studie2 && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
