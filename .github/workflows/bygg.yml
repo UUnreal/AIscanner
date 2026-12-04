@@ -153,6 +153,18 @@ jobs:
           function Feil($t) { Write-Host "::error title=Kurvtest::$t"; Get-Process AISkanner -EA SilentlyContinue | Stop-Process -Force; exit 1 }
           function Bilde($navn) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("vindutest-kurv-$navn.png") }
+          # Menyvalg i den åpne kurvmenyen (#32768). Prøver i opptil 5 s og skriver det som finnes.
+          function Valg($navn) {
+            for ($n = 0; $n -lt 10; $n++) {
+              $alle = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' }
+              $funnet = @(foreach ($m in $alle) { @($m.FindAll($S::Descendants, $Alle)) })
+              $v = $funnet | Where-Object { $_.Current.Name -in $navn } | Select-Object -First 1
+              if ($v) { Write-Host "::notice title=Kurvtest::Meny: $(($funnet | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | ')"; return $v }
+              Start-Sleep -Milliseconds 500
+            }
+            Write-Host "::notice title=Kurvtest::Menyvinduer: $($alle.Count), innhold: $(($funnet | ForEach-Object { "$($_.Current.ControlType.ProgrammaticName)=$($_.Current.Name)" }) -join ' | ')"
+            return $null
+          }
           function Ikon {
             $bar = $A::RootElement.FindFirst($S::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty, 'Shell_TrayWnd')))
             $i = @($bar.FindAll($S::Descendants, $Alle)) | Where-Object { $_.Current.Name -like 'AI-skanner*' } | Select-Object -First 1
@@ -188,12 +200,8 @@ jobs:
           $r = $ikon.Current.BoundingRectangle
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
           Bilde 'meny'
-          $meny = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' } | Select-Object -First 1
-          if (-not $meny) { Feil 'hoyreklikk ga ingen meny' }
-          $valg = @($meny.FindAll($S::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::MenuItem))))
-          Write-Host "::notice title=Kurvtest::Meny: $(($valg | ForEach-Object { $_.Current.Name }) -join ' | ')"
-          $apne = $valg | Where-Object { $_.Current.Name -in "$([char]0xC5)pne", 'Open' } | Select-Object -First 1
-          if (-not $apne) { Feil 'menyen mangler Aapne' }
+          $apne = Valg @("$([char]0xC5)pne", 'Open')
+          if (-not $apne) { Feil 'hoyreklikk ga ingen meny med Aapne' }
           $apne.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 3
           if (-not [W]::IsWindowVisible($h)) { Feil 'Aapne i menyen viste ikke vinduet' }
           Bilde 'apnet'
@@ -211,10 +219,8 @@ jobs:
           if (-not $ikon) { Feil 'fant ikke ikonet i systemkurven (andre gang)' }
           $r = $ikon.Current.BoundingRectangle
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
-          $meny = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' } | Select-Object -First 1
-          if (-not $meny) { Feil 'hoyreklikk ga ingen meny (andre gang)' }
-          $slutt = @($meny.FindAll($S::Descendants, $Alle)) | Where-Object { $_.Current.Name -in 'Avslutt', 'Exit' } | Select-Object -First 1
-          if (-not $slutt) { Feil 'menyen mangler Avslutt' }
+          $slutt = Valg @('Avslutt', 'Exit')
+          if (-not $slutt) { Feil 'hoyreklikk ga ingen meny med Avslutt' }
           # Programmet avslutter mens menyvalget trykkes; svaret fra UI Automation kan da utebli
           try { $slutt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { }
           if (-not $p.WaitForExit(10000)) { Feil 'Avslutt avsluttet ikke programmet' }

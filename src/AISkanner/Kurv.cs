@@ -64,8 +64,8 @@ internal static class Kurv
     internal static NotifyIcon Ikon(Icon? ikon, string navn, Func<bool> engelsk, Action apne, Action avslutt)
     {
         var meny = new ContextMenu();
-        var a = new MenuItem("", (_, _) => apne()) { DefaultItem = true };
-        var b = new MenuItem("", (_, _) => avslutt());
+        var a = new MenuItem(engelsk() ? "Open" : "Åpne", (_, _) => apne()) { DefaultItem = true };
+        var b = new MenuItem(engelsk() ? "Exit" : "Avslutt", (_, _) => avslutt());
         meny.MenuItems.AddRange(new[] { a, b });
         // Språket kan byttes i vinduet, så tekstene settes hver gang menyen åpnes
         meny.Popup += (_, _) => { a.Text = engelsk() ? "Open" : "Åpne"; b.Text = engelsk() ? "Exit" : "Avslutt"; };
