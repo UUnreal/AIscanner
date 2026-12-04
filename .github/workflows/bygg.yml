@@ -206,8 +206,13 @@ jobs:
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
           Bilde 'meny'
           $apne = Valg @("$([char]0xC5)pne", 'Open')
-          if (-not $apne) { Feil 'hoyreklikk ga ingen meny med Aapne' }
-          $apne.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep 3
+          if ($apne) { $apne.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+          else {
+            # Menyen leses ikke alltid av UI Automation: velg første valg (Åpne) med tastaturet, som en bruker kan
+            Write-Host "::notice title=Kurvtest::Toppvinduer: $((@($A::RootElement.FindAll($S::Children, $Alle)) | ForEach-Object { "$($_.Current.ClassName)/$($_.Current.ProcessId)" }) -join ' ')"
+            [System.Windows.Forms.SendKeys]::SendWait('{DOWN}'); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+          }
+          Start-Sleep 3
           if (-not [W]::IsWindowVisible($h)) { Feil 'Aapne i menyen viste ikke vinduet' }
           Bilde 'apnet'
           # 3) Ny start mens programmet kjører: henter fram samme vindu og avslutter selv
@@ -225,9 +230,9 @@ jobs:
           $r = $ikon.Current.BoundingRectangle
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
           $slutt = Valg @('Avslutt', 'Exit')
-          if (-not $slutt) { Feil 'hoyreklikk ga ingen meny med Avslutt' }
           # Programmet avslutter mens menyvalget trykkes; svaret fra UI Automation kan da utebli
-          try { $slutt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { }
+          if ($slutt) { try { $slutt.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { } }
+          else { [System.Windows.Forms.SendKeys]::SendWait('{UP}'); Start-Sleep -Milliseconds 300; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
           if (-not $p.WaitForExit(10000)) { Feil 'Avslutt avsluttet ikke programmet' }
           Start-Sleep 2
           if (Ikon) { Feil 'ikonet ble liggende etter Avslutt' }
