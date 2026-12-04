@@ -16,7 +16,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
-          $o = "$env:RUNNER_TEMP\studie3"; New-Item -ItemType Directory $o -Force | Out-Null
+          $o = "$env:RUNNER_TEMP\studie4"; New-Item -ItemType Directory $o -Force | Out-Null
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
           Add-Type @'
           using System; using System.Runtime.InteropServices;
@@ -28,7 +28,7 @@ jobs:
           }
           '@
           $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]
-          function Logg($t) { $t | Out-File "$o\logg.txt" -Append -Encoding utf8; Write-Host "::notice title=studie3::$t" }
+          function Logg($t) { $t | Out-File "$o\logg.txt" -Append -Encoding utf8; Write-Host "::notice title=studie4::$t" }
           function Bilde($navn) { try { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$o\$navn.png") } catch { Logg "bilde $navn feilet: $_" } }
           function Tre($el, $d, $max) { if ($d -gt $max) { return }; try { $c = $el.Current; ('  ' * $d) + "$($c.ControlType.ProgrammaticName) | $($c.Name) | $($c.AutomationId) | $($c.ClassName)" } catch { return }
@@ -58,7 +58,7 @@ jobs:
           foreach ($w in $v) { if (Trykk $w 'Settings') { break } }
           Start-Sleep 6; $v = Vinduer '3-innstillinger'; Bilde '3-innstillinger'
           # 3) Lukk med X
-          Get-Process MSPCManager -EA 0 | ForEach-Object { Logg "CloseMainWindow: $($_.CloseMainWindow())" }
+          foreach ($w in $v) { if ($w -is [System.Windows.Automation.AutomationElement]) { if (Trykk $w 'Close') { break } } }
           Start-Sleep 4; $v = Vinduer '4-etter-X'; Bilde '4-etter-X'
           Start-Sleep 10; $v = Vinduer '5-etter-X-14s'; Bilde '5-etter-X-14s'
           # 4) Systemkurven: vis skjulte ikoner, finn PC Manager, venstre- og høyreklikk
@@ -76,6 +76,14 @@ jobs:
             foreach ($n in 'Show Hidden Icons','Show hidden icons') { if (Trykk $bar $n) { break } }; Start-Sleep 2
             [Mus]::Klikk([int]($p.X + $p.Width / 2), [int]($p.Y + $p.Height / 2), $false); Start-Sleep 4; Bilde '8-venstreklikk'; $null = Vinduer '8-venstreklikk'
           } else { Logg 'fant ikke kurvikonet' }
+          $kp = Get-Process MSPCManager* -EA 0; $t1 = @{}; foreach ($q in $kp) { $t1[$q.Id] = $q.TotalProcessorTime.TotalMilliseconds }; Start-Sleep 60
+          foreach ($q in $kp) { $g = Get-Process -Id $q.Id -EA 0; if ($g) { Logg "i kurven: $($g.ProcessName) CPU $([int]($g.TotalProcessorTime.TotalMilliseconds - $t1[$q.Id])) ms/60 s, minne $([int]($g.WorkingSet64/1MB)) MB" } }
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+          $nb = $bar.FindFirst($S::Descendants, (New-Object System.Windows.Automation.PropertyCondition($A::AutomationIdProperty, 'SystemTrayIcon'))) 
+          $nv = $bar.FindAll($S::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like 'Notifications*' } | Select-Object -First 1
+          if ($nv) { $p2 = $nv.Current.BoundingRectangle; [Mus]::Klikk([int]($p2.X + $p2.Width / 2), [int]($p2.Y + $p2.Height / 2), $false); Start-Sleep 3; Bilde '8b-varslingssenter'
+            & { $A::RootElement.FindAll($S::Children, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match 'Notification' -or $_.Current.ClassName -match 'Core' } | ForEach-Object { "=== $($_.Current.Name) [$($_.Current.ClassName)]"; Tre $_ 0 25 } } | Out-File "$o\8b-varsler.txt"
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1 }
           # 5) Start igjen fra Start-menyen mens den kjører
           Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!App"; Start-Sleep 8; $null = Vinduer '9-start-igjen'; Bilde '9-start-igjen'
           # 6) Data den lagrer
@@ -87,7 +95,7 @@ jobs:
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
-        with: { name: studie3, path: '${{ runner.temp }}/studie3' }
+        with: { name: studie4, path: '${{ runner.temp }}/studie4' }
   lagre:
     needs: studie
     if: always()
@@ -97,7 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with: { name: studie3, path: studie3 }
+        with: { name: studie4, path: studie4 }
       - run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898237+github-actions[bot]@users.noreply.github.com'
-          git add studie3 && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
+          git add studie4 && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
