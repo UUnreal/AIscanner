@@ -41,7 +41,7 @@ jobs:
           function Snap($n) {
             Get-Service | Sort-Object Name | ForEach-Object { "$($_.Name) | $($_.DisplayName) | $($_.StartType) | $($_.Status)" } | Out-File "$o\$n-tjenester.txt"
             Get-ScheduledTask | ForEach-Object { "$($_.TaskPath)$($_.TaskName) | $($_.State)" } | Out-File "$o\$n-oppgaver.txt"
-            foreach ($k in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') { (Get-Item $k -EA 0).Property | ForEach-Object { "$k | $_" } } | Out-File "$o\$n-run.txt"
+            & { foreach ($k in 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run') { (Get-Item $k -EA 0).Property | ForEach-Object { "$k | $_" } } } | Out-File "$o\$n-run.txt"
             Get-NetFirewallRule | ForEach-Object { "$($_.DisplayName) | $($_.Direction) | $($_.Action)" } | Sort-Object | Out-File "$o\$n-brannmur.txt"
             Get-ChildItem $env:ProgramData -Name | Out-File "$o\$n-programdata.txt"
             Get-ChildItem "$env:LOCALAPPDATA\Packages" -Name -EA 0 | Out-File "$o\$n-pakkedata.txt"
@@ -84,8 +84,8 @@ jobs:
             elseif (Test-Path "$x\AppxManifest.xml") { Copy-Item "$x\AppxManifest.xml" "$o\AppxManifest-fra-pakke.xml" }
             if (-not $pkg) {
               $deps = @(Get-ChildItem $dl | Where-Object { $_.Name -notmatch 'PCManager' } | ForEach-Object FullName)
-              foreach ($d in $deps) { try { Add-AppxPackage -Path $d -EA Stop; "dep OK $d" } catch { "dep feil $d : $_" } } | Out-File "$o\installering.txt"
-              try { Add-AppxPackage -Path $main.FullName -EA Stop; "hoved OK" } catch { "hoved feil: $_" } | Out-File "$o\installering.txt" -Append
+              & { foreach ($d in $deps) { try { Add-AppxPackage -Path $d -EA Stop; "dep OK $d" } catch { "dep feil $d : $_" } } } | Out-File "$o\installering.txt"
+              & { try { Add-AppxPackage -Path $main.FullName -EA Stop; "hoved OK" } catch { "hoved feil: $_" } } | Out-File "$o\installering.txt" -Append
               $pkg = Get-AppxPackage -AllUsers | Where-Object { $_.Name -match 'PCManager' } | Select-Object -First 1
             }
           }
@@ -113,9 +113,9 @@ jobs:
             # 4) Stille i bakgrunnen: CPU og minne over 60 sekunder
             $f1 = @{}; foreach ($p in $rest) { $f1[$p.ProcessId] = (Get-Process -Id $p.ProcessId -EA 0).TotalProcessorTime.TotalMilliseconds }
             Start-Sleep 60
-            foreach ($p in $rest) { $g = Get-Process -Id $p.ProcessId -EA 0; if ($g) { "$($g.ProcessName) | CPU $([int]($g.TotalProcessorTime.TotalMilliseconds - $f1[$p.ProcessId])) ms på 60 s | minne $([int]($g.WorkingSet64/1MB)) MB" } } | Out-File "$o\bakgrunn-ressurs.txt"
+            & { foreach ($p in $rest) { $g = Get-Process -Id $p.ProcessId -EA 0; if ($g) { "$($g.ProcessName) | CPU $([int]($g.TotalProcessorTime.TotalMilliseconds - $f1[$p.ProcessId])) ms på 60 s | minne $([int]($g.WorkingSet64/1MB)) MB" } } } | Out-File "$o\bakgrunn-ressurs.txt"
             # 5) Avinstaller og se hva som ligger igjen
-            try { Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers -EA Stop; "avinstallert" } catch { "avinstallering feil: $_" } | Out-File "$o\avinstallering.txt"
+            & { try { Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers -EA Stop; "avinstallert" } catch { "avinstallering feil: $_" } } | Out-File "$o\avinstallering.txt"
             Start-Sleep 10
             Snap 'etter-avinstallering'
             Prosesser 'd-etter-avinstallering' $pkg.InstallLocation | Out-Null
