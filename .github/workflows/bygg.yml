@@ -157,13 +157,13 @@ jobs:
           # Menyvalg i den åpne kurvmenyen (#32768). Prøver i opptil 5 s og skriver det som finnes.
           function Valg($navn) {
             for ($n = 0; $n -lt 10; $n++) {
-              $alle = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' }
-              $funnet = @(foreach ($m in $alle) { try { @($m.FindAll($S::Descendants, $Alle)) } catch { } })
+              $menyer = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' }
+              $funnet = @(foreach ($m in $menyer) { try { @($m.FindAll($S::Descendants, $Alle)) } catch { } })
               $v = $funnet | Where-Object { try { $_.Current.Name -in $navn } catch { $false } } | Select-Object -First 1
               if ($v) { Write-Host "::notice title=Kurvtest::Meny: $(($funnet | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | ')"; return $v }
               Start-Sleep -Milliseconds 500
             }
-            Write-Host "::notice title=Kurvtest::Menyvinduer: $(@($alle).Count), innhold: $(($funnet | ForEach-Object { try { $_.Current.Name } catch { '?' } }) -join ' | ')"
+            Write-Host "::notice title=Kurvtest::Menyvinduer: $(@($menyer).Count), innhold: $(($funnet | ForEach-Object { try { $_.Current.Name } catch { '?' } }) -join ' | ')"
             return $null
           }
           function Ikon {
