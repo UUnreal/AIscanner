@@ -23,6 +23,10 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.63.2] - 2026-12-04
+
+Samme program som 2.63.1, utgitt på nytt som låst release. Ingen endringer i skanneren.
+
 ### Endret
 
 - Utgivelse startes med «Run workflow» på `main` i stedet for med en tagg. Jobben nekter andre grener, nekter å

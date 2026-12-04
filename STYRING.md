@@ -61,7 +61,7 @@ Kjøres på hver versjon, som en profesjonell utvikler ville gjort det. Hver por
 | 7 | Lab | Ren Windows-maskin + ekte AI-installasjoner: treff mot fasit, null falske røde på ren maskin, skann under 15 min | CI `Testlab` |
 | 8 | Ytelse | Fullt søk og lastetest, sammenlignet med forrige versjon (CPU-mål, ikke disktid) | CI `ytelse` |
 | 9 | Store | MSIX bygges, WACK består, bare `runFullTrust`, installert pakke kjører `--lastetest` | CI `store` |
-| 10 | Merge | Squash-merge, vent til main er grønn, så taglenke | Claude → Jørund |
+| 10 | Merge | Squash-merge, vent til main er grønn, så «Run workflow» med versjonen | Claude → Jørund |
 | 11 | Ekte PC | Jørund kjører adminskann på egen PC før store versjoner: tid, svart/blankt vindu, nye funn | Jørund |
 
 Det sandkassen ikke kan teste, skrives i CHANGELOG som «ikke testet»: Windows 11 26H2, ekte GPU/NPU, Recall, adminskann fra Store-pakken.
