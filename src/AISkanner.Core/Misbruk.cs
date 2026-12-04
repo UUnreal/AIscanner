@@ -512,7 +512,9 @@ public sealed partial class Skanner
 
     private static readonly HashSet<string> TrojanPonySha = new(StringComparer.OrdinalIgnoreCase)
     {
-        "eaac64c113ebaba1fae924ad1b6239a44c8806bf2b85d8dc11a27ad65a981cc1", "8b1ff2436596ada8b8102e1073a9cfab8b529618019bcc9cae899e5e0cee45ef",
+        // SHA-256 for den omdøpte GUP.exe. Starter med «eaac», som Semgrep sin Facebook-nøkkelregel tar feil av: dette er en offentlig hash, ikke en nøkkel.
+        "eaac64c113ebaba1fae924ad1b6239a44c8806bf2b85d8dc11a27ad65a981cc1", // nosemgrep
+        "8b1ff2436596ada8b8102e1073a9cfab8b529618019bcc9cae899e5e0cee45ef",
         "d7415fedc5dc8953f7010a56e334d51eda27857470f76decd447509de204e6c6", "c6e25ad06f8a958a57e96662ebd9940512b0def50435a2c62dca33e3d7e0c514",
         "1af1badc7e9714ad80236e5272a2474ae6be053a5edd2d6208e02fa656423072", "6b17049a3c165093849f37cdcfda1858248c742c0cad45a2f049eb14b7d4e24b",
         "cb01d145768463e1ea16de2e490fbddb1f0d53599cf154d78fead5feb54a1c5e", "7559c583a38c62cad5632b2e3d049821077ccd2ec27949c5860b8b2881fe2cb8",
