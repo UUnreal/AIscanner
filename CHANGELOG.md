@@ -23,6 +23,13 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+### Endret
+
+- Utgivelse startes med «Run workflow» på `main` i stedet for med en tagg. Jobben nekter andre grener, nekter å
+  overskrive en utgitt versjon og publiserer releasen først når exe-fila er lastet opp. Dette gjør det mulig å låse
+  releasene (immutable releases), så ingen kan bytte ut exe-fila i en utgitt versjon.
+- Dependabot holder de låste GitHub Actions oppdatert, med 7 dagers ventetid på nye versjoner.
+
 ## [2.63.1] - 2026-12-03
 
 ### Rettet

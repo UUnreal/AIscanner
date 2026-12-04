@@ -98,9 +98,11 @@ Endringer bare i `regler.json` eller `ai-modeller.yar` (nye produkter, nettstede
 2. Oppdater `<Version>` i `src/Directory.Build.props` og `assemblyIdentity version` i `src/AISkanner/app.manifest`.
 2b. Kjør `AISkanner.exe --kontroll` på en ekte Windows-PC. Alle linjer skal være OK. Ny alarm = ny linje i `Kontroll.cs`.
 3. Oppdater versjonen og [Status](README.md#status)-tabellen i [README.md](README.md).
-4. Merk utgivelsen, for eksempel `git tag v2.13.1 && git push origin v2.13.1`.
+4. Merge til `main` og vent til byggeløypa er grønn. Gå så til Actions → Bygg → «Run workflow» på `main` og skriv versjonen
+   (for eksempel `2.64.0`). Utgivelse kan bare startes fra `main`. En tagg pushet for hånd gir ingen utgivelse.
 5. Byggeløypa bygger, kjører alle testene og lager GitHub-utgivelsen selv: bare `AISkanner.exe` og `SHA256.txt`,
-   med endringene fra CHANGELOG som tekst. Den stopper hvis exe-fila mangler, en `.config` finnes eller CHANGELOG mangler versjonen.
+   med endringene fra CHANGELOG som tekst. Den stopper hvis exe-fila mangler, en `.config` finnes, CHANGELOG eller `Directory.Build.props` mangler versjonen,
+   eller versjonen er utgitt før. Releasen lages som utkast med filene og publiseres etterpå, så den er komplett når den låses.
 6. Når SignPath er godkjent, signeres utgivelsen etter manuell godkjenning, se [CODE_SIGNING.md](CODE_SIGNING.md).
 
 ## Lisens

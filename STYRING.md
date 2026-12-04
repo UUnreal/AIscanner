@@ -34,8 +34,8 @@ Dette dokumentet styrer alt arbeid med prosjektet. Her står det som gjelder nå
 1. PR med grønn CI: bygg, sikkerhet, ytelse og laben. Kjør `--kontroll` og `--selvtest` før push.
 2. Squash-merge. Etter en squash av en commit med falske testnøkler legges squash-SHA-en til i `.gitleaksignore` før det bes om tag.
 3. Vent til bygg og sikkerhet er grønne på main.
-4. «Lag vX.Y.Z nå» med lenken `releases/new?tag=vX.Y.Z&target=main&title=vX.Y.Z`. Jørund publiserer. Claude kan ikke lage tagger eller endre releaser.
-5. Hak av for «Set as the latest release». Byggejobben gjør også releasen til siste etter at fila er lastet opp.
+4. «Lag vX.Y.Z nå» med lenken `https://github.com/UUnreal/AIscanner/actions/workflows/bygg.yml`: Jørund trykker «Run workflow», lar grenen stå på `main` og skriver `X.Y.Z`. Claude kan ikke starte utgivelser, lage tagger eller endre releaser.
+5. Jobben lager taggen på commiten som ble bygd, laster opp filene til et utkast og publiserer det som siste release. En utgitt versjon kan aldri endres (immutable releases), så en feil gir nytt versjonsnummer.
 6. Bare exe-fila: AISkanner.exe og SHA256.txt. Sjekk SHA-256 og lever som `AISkanner-X.Y.Z.exe`.
 
 ## 4. Arbeidsmåte (kortet ned fra masterprompten)
