@@ -1,6 +1,6 @@
 <Project>
   <!-- Samme versjon for programmet, kjernen og kommandolinjen (vises i rapporten og revisjonsloggen) -->
   <PropertyGroup>
-    <Version>2.63.2</Version>
+    <Version>2.64.0</Version>
   </PropertyGroup>
 </Project>
