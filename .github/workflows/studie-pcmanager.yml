@@ -16,7 +16,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Continue'
-          $o = "$env:RUNNER_TEMP\studie2"; New-Item -ItemType Directory $o -Force | Out-Null
+          $o = "$env:RUNNER_TEMP\studie3"; New-Item -ItemType Directory $o -Force | Out-Null
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
           Add-Type @'
           using System; using System.Runtime.InteropServices;
@@ -28,7 +28,7 @@ jobs:
           }
           '@
           $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]
-          function Logg($t) { $t | Out-File "$o\logg.txt" -Append; "::notice title=studie2::$t" }
+          function Logg($t) { $t | Out-File "$o\logg.txt" -Append -Encoding utf8; Write-Host "::notice title=studie3::$t" }
           function Bilde($navn) { try { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("$o\$navn.png") } catch { Logg "bilde $navn feilet: $_" } }
           function Tre($el, $d, $max) { if ($d -gt $max) { return }; try { $c = $el.Current; ('  ' * $d) + "$($c.ControlType.ProgrammaticName) | $($c.Name) | $($c.AutomationId) | $($c.ClassName)" } catch { return }
@@ -87,7 +87,7 @@ jobs:
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
-        with: { name: studie2, path: '${{ runner.temp }}/studie2' }
+        with: { name: studie3, path: '${{ runner.temp }}/studie3' }
   lagre:
     needs: studie
     if: always()
@@ -97,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with: { name: studie2, path: studie2 }
+        with: { name: studie3, path: studie3 }
       - run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898237+github-actions[bot]@users.noreply.github.com'
-          git add studie2 && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
+          git add studie3 && git commit -m 'Studie PC Manager: resultater [skip ci]' && git push
