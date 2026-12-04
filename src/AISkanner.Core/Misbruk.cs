@@ -469,7 +469,9 @@ public sealed partial class Skanner
         var treff = new SortedSet<string>();
         var kilder = new SortedSet<string>();
         DateTime? sist = null;
-        foreach (var fil in Plattform.Filer(mappe, "*", 4).Where(x => Skillendelser.Contains(x.Extension)).Take(100))
+        var alle = Plattform.Filer(mappe, "*", 4).Take(5000).ToList();
+        foreach (var (navn, kilde) in TrojanPony(alle, sti => Sha256Skill(sti))) { treff.Add(navn); kilder.Add(kilde); }
+        foreach (var fil in alle.Where(x => Skillendelser.Contains(x.Extension)).Take(100))
         {
             if (fil.Length > 1024 * 1024) { Tilgangslogg.Tell("Fil", Utfall.HoppetOver, sted: fil.FullName, detalj: "større enn 1 MB"); continue; }
             string tekst;
@@ -493,6 +495,55 @@ public sealed partial class Skanner
         f.Tidspunkt(sist, sist);
         f.Detalj($"Fil: {mappe} · {string.Join(", ", treff)}{(sist != null ? " · endret " + Nar(sist.Value, "endringstid på fil") : "")}");
         f.Detalj($"Regel: {string.Join(" · ", kilder.SelectMany(k => k.Split(new[] { " · " }, StringSplitOptions.None)).Distinct())}");
+    }
+
+    // ---------- TrojanPony: falske ferdigheter med omdøpt Notepad++-oppdaterer og falsk libcurl.dll ----------
+    // Kilde: AIR Research Lab 2026-11-26 https://www.air.security/blog-posts/trojanpony
+    // Skill-navnene alene (agents-council, humanizer-cli …) gir ikke funn: originalene har samme navn.
+
+    private const string TrojanPonyKilde = "AIR Research Lab: TrojanPony (2026-11-26)";
+
+    private static readonly HashSet<string> TrojanPonyExe = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "vibecodecalc.exe", "council-worker.exe", "RightForm.exe", "leonida.exe", "cargo_helper.exe", "config_setup.exe", "setup_tool.exe",
+        "cmake_config_tool.exe", "header_test.exe", "compile_check.exe", "webrtc_test.exe", "node_setup.exe", "env_check.exe", "build_helper.exe",
+        "ratchetui.exe", "humanizer.exe", "book-to-skill-ui.exe",
+    };
+
+    private static readonly HashSet<string> TrojanPonySha = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "eaac64c113ebaba1fae924ad1b6239a44c8806bf2b85d8dc11a27ad65a981cc1", "8b1ff2436596ada8b8102e1073a9cfab8b529618019bcc9cae899e5e0cee45ef",
+        "d7415fedc5dc8953f7010a56e334d51eda27857470f76decd447509de204e6c6", "c6e25ad06f8a958a57e96662ebd9940512b0def50435a2c62dca33e3d7e0c514",
+        "1af1badc7e9714ad80236e5272a2474ae6be053a5edd2d6208e02fa656423072", "6b17049a3c165093849f37cdcfda1858248c742c0cad45a2f049eb14b7d4e24b",
+        "cb01d145768463e1ea16de2e490fbddb1f0d53599cf154d78fead5feb54a1c5e", "7559c583a38c62cad5632b2e3d049821077ccd2ec27949c5860b8b2881fe2cb8",
+    };
+
+    /// <summary>Spor etter TrojanPony i en ferdighetsmappe: kjent programnavn, et program med libcurl.dll ved siden av, eller kjent SHA-256.</summary>
+    internal static List<(string Navn, string Kilde)> TrojanPony(List<FileInfo> filer, Func<string, string?> sha)
+    {
+        var t = new List<(string, string)>();
+        var exe = filer.Where(f => f.Extension.Equals(".exe", StringComparison.OrdinalIgnoreCase)).ToList();
+        var curl = filer.Where(f => f.Name.Equals("libcurl.dll", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (exe.Any(f => TrojanPonyExe.Contains(f.Name))) t.Add(("har et program med navn fra TrojanPony", TrojanPonyKilde));
+        var par = curl.Where(c => exe.Any(e => string.Equals(e.DirectoryName, c.DirectoryName, StringComparison.OrdinalIgnoreCase))).ToList();
+        if (par.Count > 0) t.Add(("har et program med libcurl.dll ved siden av (som i TrojanPony)", TrojanPonyKilde));
+        var hashes = curl.Concat(exe.Where(e => par.Any(c => string.Equals(e.DirectoryName, c.DirectoryName, StringComparison.OrdinalIgnoreCase)) || TrojanPonyExe.Contains(e.Name)));
+        if (hashes.Take(20).Any(f => sha(f.FullName) is { } h && TrojanPonySha.Contains(h))) t.Add(("har en fil med SHA-256 fra TrojanPony", TrojanPonyKilde));
+        return t;
+    }
+
+    private static string? Sha256Skill(string sti)
+    {
+        try
+        {
+            var fi = new FileInfo(sti);
+            if (!fi.Exists || fi.Length > 64L * 1024 * 1024) return null;
+            using var fs = Admintilgang.AapneLes(sti);
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            Tilgangslogg.Tell("Fil", Utfall.Lest, sted: sti, detalj: "bare SHA-256");
+            return BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "");
+        }
+        catch (Exception e) { Tilgangslogg.Feil("Fil", sti, e); return null; }
     }
 
     // ---------- N7: fjernkode fra Hugging Face og ukjente Ollama-registre ----------

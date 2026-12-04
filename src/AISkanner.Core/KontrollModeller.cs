@@ -248,6 +248,7 @@ public sealed partial class Skanner
         Sjekk(!mk.Contains("sk-falsk") && !mk.Contains("ghp_") && !mk.Contains("hemmelig") && !mk.Contains("opus"), "maskert kommando lekker hemmelighet eller prompt");
         Sjekk(Vakt.Masker("powershell.exe -NoProfile -ExecutionPolicy Bypass -EncodedCommand SQBFAFgA") == "powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ‹skjult›" && Vakt.Masker("") == "", "maskert PowerShell-kommando er feil");
         Sjekk(AngrepMcp.IsMatch("hexstrike-ai python3 hexstrike_mcp.py") && !AngrepMcp.IsMatch("filesystem npx @modelcontextprotocol/server-filesystem"), "MCP-regelen for angrepsverktøy treffer feil");
+        Sjekk(AngrepMcp.IsMatch("artex C:\\verktoy\\artex.exe mcp") && AngrepMcp.IsMatch("x https://github.com/Autumn-27/ARTEX") && !AngrepMcp.IsMatch("cartexport npx cartex-mcp"), "MCP-regelen kjenner ikke igjen ARTEX (FBI)");
         Sjekk(ErAiBilde("ai/smollm2:latest") && ErAiBilde("docker/model-runner:latest") && !ErAiBilde("aiden/app:1"), "Docker Model Runner-bilder kjennes ikke igjen, eller feil bilde traff");
         Sjekk(Mappenavn(@"\\wsl.localhost\Ubuntu\usr\share\ollama\.ollama\models\blobs\sha256-" + new string('a', 64)) == "i Linux (WSL)", "modell i WSL vises ikke som Linux (WSL)");
         Sjekk(System.Text.RegularExpressions.Regex.IsMatch("<systemai:Capability Name=\"systemAIModels\"/>", @"Capability\s+Name\s*=\s*""systemAIModels""", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "systemAIModels i AppxManifest kjennes ikke igjen");

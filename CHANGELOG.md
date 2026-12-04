@@ -23,6 +23,22 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.64.3] - 2026-12-04
+
+### Lagt til
+- **TrojanPony** (AIR Research Lab, 26. nov. 2026): ferdigheter for AI-agenter sjekkes nå for et program med
+  libcurl.dll ved siden av, kjente programnavn fra kampanjen og kjente SHA-256. `C:\ProgramData\Windows\Microsoft\RuntimeBroker.exe`
+  og kampanjens fire domener er lagt til i listene over kjente filer og domener. Skill-navnene alene gir ikke funn,
+  fordi originalene har samme navn.
+- **ARTEX** (FBI FLASH-20261113-001): MCP-servere som heter ARTEX eller peker til utvikleren Autumn-27 blir røde, som
+  HexStrike. AI-API-forhandleren xcai.pro fra varselet er lagt til i domenelista. Varselet oppgir ingen filnavn,
+  stier eller hasher.
+- **Grok Build** (Cursor heter Grok Build fra 30. nov. 2026): ny produktregel på navnet «Grok Build» og mappa
+  `%USERPROFILE%\.grok` (terminalutgaven). Skrivebordsappen leser fortsatt `.cursor` og fanges som før av Cursor-regelen.
+  Stier og prosessnavn er ikke målt på en ekte PC.
+
+Ikke testet: Windows 11 26H2, ekte Grok Build-installasjon, ekte TrojanPony-filer.
+
 ## [2.64.2] - 2026-12-04
 
 ### Fjernet

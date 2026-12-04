@@ -90,6 +90,14 @@ public sealed partial class Skanner
             "CLAUDE.md med bare skjulte tegn fikk også et mønsterfunn");
         Sjekk(ErSkillsAdd(@"""C:\Program Files\nodejs\node.exe"" ""C:\Program Files\nodejs\node_modules\npm\bin\npx-cli.js"" skills add vercel-labs/agent-skills")
               && !ErSkillsAdd(@"node npx-cli.js create-skills-app add"), "npx skills add (SigmaHQ) ble vurdert feil");
+        // TrojanPony (AIR Research Lab): omdøpt GUP.exe + libcurl.dll i en ferdighet. Bare navn og stier i minnet, ingen filer.
+        {
+            var d = @"C:\Users\k\.claude\plugins\marketplaces\ponytail\skills\ponytail\";
+            var tp = TrojanPony(new List<FileInfo> { new(d + "vibecodecalc.exe"), new(d + "libcurl.dll"), new(d + "SKILL.md") },
+                s => s.EndsWith("libcurl.dll") ? "C6E25AD06F8A958A57E96662EBD9940512B0DEF50435A2C62DCA33E3D7E0C514" : null);
+            var ren = TrojanPony(new List<FileInfo> { new(d + "SKILL.md"), new(d + "verktoy.exe"), new(@"C:\Users\k\.claude\skills\annen\libcurl.dll") }, _ => null);
+            Sjekk(tp.Count == 3 && ren.Count == 0, "TrojanPony-sporene i ferdigheter ble vurdert feil");
+        }
         // Nye agenter fra Microsoft Defender sin støttematrise: kjent igjen på sti, og vanlige navn treffer ikke
         foreach (var (sti, navn) in new[]
         {
