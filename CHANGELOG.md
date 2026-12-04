@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.64.1] - 2026-12-04
+
+### Endret
+- Systemkurven gjelder bare Store-utgaven. Exe-fila lukker helt på X igjen, så den kan slettes med en gang
+  (før måtte man velge Avslutt i kurven først). Én instans gjelder fortsatt begge.
+
 ## [2.64.0] - 2026-12-04
 
 Oppfører seg som en app fra Microsoft Store (målt på Microsoft PC Manager i Windows-sandkassen). Skanneren,

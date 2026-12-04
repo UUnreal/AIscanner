@@ -177,9 +177,20 @@ jobs:
             return $null
           }
           # Startes uten skall (som vindutesten): fila er merket «fra Internett», og skallet ville vist Windows' sikkerhetsspørsmål
-          function Start-Skanner { $i = New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path lastetest/AISkanner.exe).Path; $i.UseShellExecute = $false; [System.Diagnostics.Process]::Start($i) }
+          function Start-Skanner($valg) { $i = New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path lastetest/AISkanner.exe).Path, $valg; $i.UseShellExecute = $false; [System.Diagnostics.Process]::Start($i) }
+          # 0) Exe-fila uten kurv: X lukker helt, så fila kan slettes med en gang
+          $e = Start-Skanner ''
+          $eh = [IntPtr]::Zero
+          for ($i = 0; $i -lt 60 -and $eh -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $e.Refresh(); $eh = $e.MainWindowHandle }
+          if ($eh -eq [IntPtr]::Zero) { Feil 'vinduet kom ikke (exe)' }
+          Start-Sleep 4
+          [W]::PostMessage($eh, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) | Out-Null
+          if (-not $e.WaitForExit(10000)) { Feil 'exe-fila avsluttet ikke ved X' }
+          Write-Host '::notice title=Kurvtest::Exe-fila: X lukker helt'
+          Start-Sleep 2
+          # Kurven som i Store-utgaven (--kurv)
           Write-Host '::notice title=Kurvtest::starter'
-          $p = Start-Skanner
+          $p = Start-Skanner '--kurv'
           $h = [IntPtr]::Zero
           for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
           if ($h -eq [IntPtr]::Zero) { Feil 'vinduet kom ikke' }
@@ -217,7 +228,7 @@ jobs:
           Bilde 'apnet'
           # 3) Ny start mens programmet kjører: henter fram samme vindu og avslutter selv
           [W]::PostMessage($h, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) | Out-Null; Start-Sleep 3
-          $q = Start-Skanner
+          $q = Start-Skanner ''
           if (-not $q.WaitForExit(15000)) { Feil 'andre start avsluttet ikke (to instanser)' }
           Start-Sleep 2
           if (-not [W]::IsWindowVisible($h)) { Feil 'andre start hentet ikke fram vinduet' }

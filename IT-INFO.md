@@ -297,7 +297,7 @@ på en kinesisk familie. Alt skal være OK; i 2.19.7 er det 104 av 104.
 ### Vakt (AI-agenter live)
 
 Nettverk → «AI-agenter» følger AI-agentene (Claude Code, Codex, Gemini CLI, Cursor og andre i kategorien
-«Skygge-AI (agent)») og alle programmene de starter, fra første søk mens vinduet vises. Legges vinduet i systemkurven (X), stopper Vakt, og den starter igjen når vinduet åpnes. Som administrator brukes én
+«Skygge-AI (agent)») og alle programmene de starter, fra første søk mens vinduet vises. Legges vinduet i systemkurven (X, bare Store-utgaven), stopper Vakt, og den starter igjen når vinduet åpnes. Som administrator brukes én
 sanntidsøkt mot Windows' egne hendelseskilder (`AISkanner-Vakt`: Kernel-Process, Kernel-File, Kernel-Network og
 DNS-Client), uten fil og uten driver. Uten administrator leses bare prosesslista hvert halve sekund, og filer og nett
 står som ikke sett.
