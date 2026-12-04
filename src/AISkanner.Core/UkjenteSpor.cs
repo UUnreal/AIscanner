@@ -217,7 +217,7 @@ public sealed partial class Skanner
     private static readonly Regex FarligKommando = new(@"-enc(odedcommand)?\b|\biex\b|invoke-expression|downloadstring|(curl|wget|irm|iwr|invoke-webrequest|invoke-restmethod)\b[^|]{0,300}\|\s*(sh|bash|iex|pwsh|powershell)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly CultureInfo NbKultur = new("nb-NO");
-    internal static readonly Regex AngrepMcp = new(@"hexstrike|pentestgpt|\bvillager\b|pentest-?agent|cai-framework", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    internal static readonly Regex AngrepMcp = new(@"hexstrike|pentestgpt|\bvillager\b|pentest-?agent|cai-framework|\bartex\b|autumn-27", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static string SporProsjekt(string sti)
     {
@@ -281,7 +281,8 @@ public sealed partial class Skanner
             var ulaast = s.Url == null ? UlaastPakke(s.Kommando, s.Argument) : null;
             // Angrepsverktøy som gir agenten hundrevis av hackerverktøy. Kilde: Check Point om HexStrike AI
             // https://blog.checkpoint.com/executive-insights/hexstrike-ai-when-llms-meet-zero-day-exploitation/
-            if (AngrepMcp.IsMatch($"{s.Navn} {hele} {s.Url}")) { f.Risiko = Risiko.Rod; f.Advarsel($"Angrepsverktøy med AI: MCP-server «{s.Navn}» (HexStrike, Villager, PentestGPT eller lignende)."); }
+            // ARTEX (utvikler Autumn-27 på GitHub): FBI FLASH-20261113-001 https://www.ic3.gov/CSA/2026/261113.pdf
+            if (AngrepMcp.IsMatch($"{s.Navn} {hele} {s.Url}")) { f.Risiko = Risiko.Rod; f.Advarsel($"Angrepsverktøy med AI: MCP-server «{s.Navn}» (HexStrike, ARTEX, Villager, PentestGPT eller lignende)."); }
             if (prosjekt) grunner.Add("ligger i en prosjektmappe");
             if (ulaast != null) grunner.Add($"har ikke låst versjonen av {Kutt(ulaast, 60)} (kan bli en annen versjon ved neste nedlasting)");
             if (grunner.Count > 0) f.Advarsel($"MCP-server «{s.Navn}» {grunner[0]}.");

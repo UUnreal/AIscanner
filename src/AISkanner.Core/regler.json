@@ -1,6 +1,6 @@
 {
   "_info": "Risikoregler for AI-skanneren. Rediger fritt. risiko: gronn | gul | rod. 'treff' er tekst (uten store/små bokstaver) som søkes etter i navn på prosesser, programmer, tjenester, oppstartsoppføringer og nettleserutvidelser. 'mapper' er stier som avslører verktøyet (miljøvariabler som %USERPROFILE% er lov).",
-  "versjon": "2026-11-20",
+  "versjon": "2026-12-04",
   "produkter": [
     {
       "navn": "Ollama", "id": "produkt-ollama", "bevistype": "produktregel", "kilde": "https://github.com/ollama/ollama", "verifisert": true, "fpMerknad": "Treffer bare hele ord i program-, mappe-, pakke- og utvidelsesnavn. Et annet program med samme navn kan gi falskt treff; med bare én mappe blir det Mulig spor.", "testPositiv": "ollama", "testNegativ": "ollamax9",
@@ -205,6 +205,21 @@
       ],
       "porter": [],
       "hvorfor": "Kodeeditor med innebygd AI-agent. Kildekode sendes til skyen.",
+      "enkelt": "Kodeprogram med innebygd AI",
+      "hvorforEnkelt": "Koden du jobber med sendes til en AI-tjeneste på nett."
+    },
+    {
+      "navn": "Grok Build", "id": "produkt-grok-build", "bevistype": "produktregel", "kilde": "https://grok.com/news/cursor-is-now-grok-build · https://forum.cursor.com/t/grok-build-cursor-folder/179689", "verifisert": false, "fpMerknad": "Cursor heter Grok Build fra 30. nov. 2026. Skrivebordsappen leser fortsatt .cursor og fanges av Cursor-regelen. Terminalutgaven har oppsett i .grok (oppgitt for prosjektmapper; i brukermappa ikke målt). Andre Grok-verktøy kan bruke samme mappe; med bare én mappe blir det Mulig spor.", "testPositiv": "grok build", "testNegativ": "grok buildx9",
+      "kategori": "Skygge-AI (agent)",
+      "risiko": "rod",
+      "treff": [
+        "grok build"
+      ],
+      "mapper": [
+        "%USERPROFILE%\\.grok"
+      ],
+      "porter": [],
+      "hvorfor": "Kodeeditor og terminalagent med AI (tidligere Cursor). Kildekode sendes til skyen.",
       "enkelt": "Kodeprogram med innebygd AI",
       "hvorforEnkelt": "Koden du jobber med sendes til en AI-tjeneste på nett."
     },
@@ -3081,6 +3096,7 @@
     "Mistral": "FR:Mistral AI",
     "Perplexity": "US:Perplexity AI",
     "Cursor": "US:Anysphere",
+    "Grok Build": "US:SpaceX Super Intelligence",
     "Anysphere": "US",
     "Windsurf": "US:Windsurf",
     "Codeium": "US",
@@ -3184,7 +3200,8 @@
     { "sti": "%TEMP%\\thinking_robot_log.txt", "kilde": "AI-skadevare 2025" },
     { "sti": "%ProgramData%\\info\\info.txt", "kilde": "AI-skadevare 2025" },
     { "sti": "%USERPROFILE%\\.claude\\router_runtime.js", "kilde": "Mini Shai-Hulud/TanStack (SigmaHQ file_event_win_malware_tanstack_supply_chain, socket.dev) · ATLAS AML.T0081" },
-    { "sti": "%USERPROFILE%\\.vscode\\router_runtime.js", "kilde": "Mini Shai-Hulud/TanStack (SigmaHQ file_event_win_malware_tanstack_supply_chain, socket.dev) · ATLAS AML.T0081" }
+    { "sti": "%USERPROFILE%\\.vscode\\router_runtime.js", "kilde": "Mini Shai-Hulud/TanStack (SigmaHQ file_event_win_malware_tanstack_supply_chain, socket.dev) · ATLAS AML.T0081" },
+    { "sti": "%ProgramData%\\Windows\\Microsoft\\RuntimeBroker.exe", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26). Den ekte RuntimeBroker.exe ligger i System32" }
   ],
   "_iocDomener": "Domener kjent fra AI-misbruk eller falske AI-tjenester. Sjekkes mot DNS-bufferen.",
   "iocDomener": [
@@ -3193,6 +3210,11 @@
     { "domene": "deepaichats.com", "kilde": "falsk AI-tjeneste" },
     { "domene": "chataigpt.pro", "kilde": "falsk AI-tjeneste" },
     { "domene": "chatgptsidebar.pro", "kilde": "falsk AI-tjeneste" },
-    { "domene": "git-tanstack.com", "kilde": "Mini Shai-Hulud/TanStack (SigmaHQ dns_query_win_malware_tanstack_supply_chain_c2)" }
+    { "domene": "git-tanstack.com", "kilde": "Mini Shai-Hulud/TanStack (SigmaHQ dns_query_win_malware_tanstack_supply_chain_c2)" },
+    { "domene": "mopsikimilie.cc", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26)" },
+    { "domene": "mopsteam.cc", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26)" },
+    { "domene": "moooooooooooops.cv", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26)" },
+    { "domene": "promptreel.xo.je", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26)" },
+    { "domene": "xcai.pro", "kilde": "ARTEX: AI-API-forhandler brukt av angrepsverktøyet (FBI FLASH-20261113-001)" }
   ]
 }
