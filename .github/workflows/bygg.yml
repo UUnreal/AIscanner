@@ -129,7 +129,7 @@ jobs:
           Get-Content vindutest.txt, vindutest-feil.txt -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { if ($_.Trim()) { "::notice title=Vindutest::$_" } }
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path vindutest.txt -Pattern 'VINDUTEST OK' -Quiet)) { "::error title=Vindutest::Vinduet ble tomt eller hang (kode $($p.ExitCode))"; exit 1 }
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: vindutest-skjermbilde
@@ -148,14 +148,14 @@ jobs:
         shell: pwsh
         run: Get-ChildItem publish -Recurse -File | Get-FileHash -Algorithm SHA256 | Format-Table Hash, Path -AutoSize | Out-String -Width 400 | Tee-Object publish/SHA256.txt
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: last-opp
         with:
           name: AISkanner-usignert
           path: publish/
 
       # Bare exe-fila sendes til signering (SignPath henter den fra GitHub, med sjekk av at den er bygd her)
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: til-signering
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         with:
@@ -239,7 +239,7 @@ jobs:
           Remove-AppxPackage $p.PackageFullName
           if ($k.ExitCode -ne 0 -or -not (Select-String -Path pakketest.txt -Pattern 'LASTETEST OK' -Quiet)) { "::error title=Pakketest::Feilet som pakke (kode $($k.ExitCode))"; exit 1 }
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: AISkanner-store
@@ -354,7 +354,7 @@ jobs:
           "$((Get-FileHash utgivelse/AISkanner.exe -Algorithm SHA256).Hash)  AISkanner.exe" | Out-File utgivelse/SHA256.txt -Encoding ascii
           Get-Content utgivelse/SHA256.txt
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: AISkanner-utgivelse
           path: utgivelse/

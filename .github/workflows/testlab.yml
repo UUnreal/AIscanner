@@ -46,7 +46,7 @@ jobs:
         run: |
           if ($env:MODELLER -notmatch '^\d{1,4}$' -or $env:MAKS_MB -notmatch '^\d{1,5}$') { "::error::modeller og maks_mb må være tall"; exit 1 }
           ./tests/testlab/lab.ps1 -Hf ([int]$env:MODELLER) -MaksMb ([int]$env:MAKS_MB)
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: testlab
