@@ -1,0 +1,2 @@
+2532 | MSPCManager | vindu: Microsoft PC Manager
+5536 | WindowsTerminal | vindu: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent

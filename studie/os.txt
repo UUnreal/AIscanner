@@ -1,0 +1,2 @@
+Microsoft Windows NT 10.0.26100.0
+Microsoft Windows Server 2025 Datacenter

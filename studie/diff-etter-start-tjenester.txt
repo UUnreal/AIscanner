@@ -1,0 +1,9 @@
+=> BITS | Background Intelligent Transfer Service | Manual | Stopped
+=> InstallService | Microsoft Store Install Service | Manual | Running
+=> PCManager Service Store | Microsoft PC Manager Service | Automatic | Running
+=> seclogon | Secondary Logon | Manual | Running
+=> TrustedInstaller | Windows Modules Installer | Manual | Stopped
+<= BITS | Background Intelligent Transfer Service | Automatic | Running
+<= InstallService | Microsoft Store Install Service | Manual | Stopped
+<= seclogon | Secondary Logon | Manual | Stopped
+<= TrustedInstaller | Windows Modules Installer | Manual | Running

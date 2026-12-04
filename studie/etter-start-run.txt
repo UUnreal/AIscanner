@@ -1,0 +1,2 @@
+HKLM:\Software\Microsoft\Windows\CurrentVersion\Run | AzureArcSetup
+HKLM:\Software\Microsoft\Windows\CurrentVersion\Run | SecurityHealth

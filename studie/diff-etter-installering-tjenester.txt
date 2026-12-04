@@ -1,0 +1,3 @@
+=> InstallService | Microsoft Store Install Service | Manual | Running
+=> PCManager Service Store | Microsoft PC Manager Service | Automatic | Running
+<= InstallService | Microsoft Store Install Service | Manual | Stopped

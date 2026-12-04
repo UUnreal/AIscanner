@@ -1,0 +1,343 @@
+@{Microsoft.SecHealthUI_1000.26100.33828.0_x64__8wekyb3d8bbwe?ms-resource://Microsoft.SecHealthUI/resources/PackageDisplayName} | Inbound | Allow
+@{Microsoft.SecHealthUI_1000.26100.33828.0_x64__8wekyb3d8bbwe?ms-resource://Microsoft.SecHealthUI/resources/PackageDisplayName} | Outbound | Allow
+AllJoyn Router (TCP-In) | Inbound | Allow
+AllJoyn Router (TCP-Out) | Outbound | Allow
+AllJoyn Router (UDP-In) | Inbound | Allow
+AllJoyn Router (UDP-Out) | Outbound | Allow
+App Installer | Inbound | Allow
+App Installer | Outbound | Allow
+BlockGoogleUpdate | Outbound | Block
+BranchCache Content Retrieval (HTTP-In) | Inbound | Allow
+BranchCache Content Retrieval (HTTP-Out) | Outbound | Allow
+BranchCache Hosted Cache Client (HTTP-Out) | Outbound | Allow
+BranchCache Hosted Cache Server (HTTP-In) | Inbound | Allow
+BranchCache Hosted Cache Server(HTTP-Out) | Outbound | Allow
+BranchCache Peer Discovery (WSD-In) | Inbound | Allow
+BranchCache Peer Discovery (WSD-Out) | Outbound | Allow
+Captive Portal Flow | Outbound | Allow
+Cast to Device functionality (qWave-TCP-In) | Inbound | Allow
+Cast to Device functionality (qWave-TCP-Out) | Outbound | Allow
+Cast to Device functionality (qWave-UDP-In) | Inbound | Allow
+Cast to Device functionality (qWave-UDP-Out) | Outbound | Allow
+Cast to Device SSDP Discovery (UDP-In) | Inbound | Allow
+Cast to Device streaming server (HTTP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (HTTP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (HTTP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTCP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTCP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTCP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTP-Streaming-Out) | Outbound | Allow
+Cast to Device streaming server (RTP-Streaming-Out) | Outbound | Allow
+Cast to Device streaming server (RTP-Streaming-Out) | Outbound | Allow
+Cast to Device streaming server (RTSP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTSP-Streaming-In) | Inbound | Allow
+Cast to Device streaming server (RTSP-Streaming-In) | Inbound | Allow
+Cast to Device UPnP Events (TCP-In) | Inbound | Allow
+COM+ Network Access (DCOM-In) | Inbound | Allow
+COM+ Remote Administration (DCOM-In) | Inbound | Allow
+Connected User Experiences and Telemetry | Outbound | Allow
+Core Networking - Destination Unreachable (ICMPv6-In) | Inbound | Allow
+Core Networking - Destination Unreachable Fragmentation Needed (ICMPv4-In) | Inbound | Allow
+Core Networking - DNS (UDP-Out) | Outbound | Allow
+Core Networking - Dynamic Host Configuration Protocol (DHCP-In) | Inbound | Allow
+Core Networking - Dynamic Host Configuration Protocol (DHCP-Out) | Outbound | Allow
+Core Networking - Dynamic Host Configuration Protocol for IPv6(DHCPV6-In) | Inbound | Allow
+Core Networking - Dynamic Host Configuration Protocol for IPv6(DHCPV6-Out) | Outbound | Allow
+Core Networking - Group Policy (LSASS-Out) | Outbound | Allow
+Core Networking - Group Policy (NP-Out) | Outbound | Allow
+Core Networking - Group Policy (TCP-Out) | Outbound | Allow
+Core Networking - Internet Group Management Protocol (IGMP-In) | Inbound | Allow
+Core Networking - Internet Group Management Protocol (IGMP-Out) | Outbound | Allow
+Core Networking - IPHTTPS (TCP-In) | Inbound | Allow
+Core Networking - IPHTTPS (TCP-Out) | Outbound | Allow
+Core Networking - IPv6 (IPv6-In) | Inbound | Allow
+Core Networking - IPv6 (IPv6-Out) | Outbound | Allow
+Core Networking - Multicast Listener Done (ICMPv6-In) | Inbound | Allow
+Core Networking - Multicast Listener Done (ICMPv6-Out) | Outbound | Allow
+Core Networking - Multicast Listener Query (ICMPv6-In) | Inbound | Allow
+Core Networking - Multicast Listener Query (ICMPv6-Out) | Outbound | Allow
+Core Networking - Multicast Listener Report (ICMPv6-In) | Inbound | Allow
+Core Networking - Multicast Listener Report (ICMPv6-Out) | Outbound | Allow
+Core Networking - Multicast Listener Report v2 (ICMPv6-In) | Inbound | Allow
+Core Networking - Multicast Listener Report v2 (ICMPv6-Out) | Outbound | Allow
+Core Networking - Neighbor Discovery Advertisement (ICMPv6-In) | Inbound | Allow
+Core Networking - Neighbor Discovery Advertisement (ICMPv6-Out) | Outbound | Allow
+Core Networking - Neighbor Discovery Solicitation (ICMPv6-In) | Inbound | Allow
+Core Networking - Neighbor Discovery Solicitation (ICMPv6-Out) | Outbound | Allow
+Core Networking - Packet Too Big (ICMPv6-In) | Inbound | Allow
+Core Networking - Packet Too Big (ICMPv6-Out) | Outbound | Allow
+Core Networking - Parameter Problem (ICMPv6-In) | Inbound | Allow
+Core Networking - Parameter Problem (ICMPv6-Out) | Outbound | Allow
+Core Networking - Router Advertisement (ICMPv6-In) | Inbound | Allow
+Core Networking - Router Advertisement (ICMPv6-Out) | Outbound | Allow
+Core Networking - Router Solicitation (ICMPv6-In) | Inbound | Allow
+Core Networking - Router Solicitation (ICMPv6-Out) | Outbound | Allow
+Core Networking - Teredo (UDP-In) | Inbound | Allow
+Core Networking - Teredo (UDP-Out) | Outbound | Allow
+Core Networking - Time Exceeded (ICMPv6-In) | Inbound | Allow
+Core Networking - Time Exceeded (ICMPv6-Out) | Outbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv4-In) | Inbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv4-In) | Inbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv4-Out) | Outbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv4-Out) | Outbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv6-In) | Inbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv6-In) | Inbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv6-Out) | Outbound | Allow
+Core Networking Diagnostics - ICMP Echo Request (ICMPv6-Out) | Outbound | Allow
+Delivery Optimization (TCP-In) | Inbound | Allow
+Delivery Optimization (UDP-In) | Inbound | Allow
+Desktop App Web Viewer | Inbound | Allow
+Desktop App Web Viewer | Outbound | Allow
+DIAL protocol server (HTTP-In) | Inbound | Allow
+DIAL protocol server (HTTP-In) | Inbound | Allow
+Distributed Transaction Coordinator (RPC-EPMAP) | Inbound | Allow
+Distributed Transaction Coordinator (RPC) | Inbound | Allow
+Distributed Transaction Coordinator (TCP-In) | Inbound | Allow
+Distributed Transaction Coordinator (TCP-Out) | Outbound | Allow
+Email and accounts | Outbound | Allow
+Feedback Hub | Inbound | Allow
+Feedback Hub | Outbound | Allow
+File and Printer Sharing (Echo Request - ICMPv4-In) | Inbound | Allow
+File and Printer Sharing (Echo Request - ICMPv4-Out) | Outbound | Allow
+File and Printer Sharing (Echo Request - ICMPv6-In) | Inbound | Allow
+File and Printer Sharing (Echo Request - ICMPv6-Out) | Outbound | Allow
+File and Printer Sharing (LLMNR-UDP-In) | Inbound | Allow
+File and Printer Sharing (LLMNR-UDP-Out) | Outbound | Allow
+File and Printer Sharing (NB-Datagram-In) | Inbound | Allow
+File and Printer Sharing (NB-Datagram-Out) | Outbound | Allow
+File and Printer Sharing (NB-Name-In) | Inbound | Allow
+File and Printer Sharing (NB-Name-Out) | Outbound | Allow
+File and Printer Sharing (NB-Session-In) | Inbound | Allow
+File and Printer Sharing (NB-Session-Out) | Outbound | Allow
+File and Printer Sharing (Restrictive) (Echo Request - ICMPv4-In) | Inbound | Allow
+File and Printer Sharing (Restrictive) (Echo Request - ICMPv4-Out) | Outbound | Allow
+File and Printer Sharing (Restrictive) (Echo Request - ICMPv6-In) | Inbound | Allow
+File and Printer Sharing (Restrictive) (Echo Request - ICMPv6-Out) | Outbound | Allow
+File and Printer Sharing (Restrictive) (LLMNR-UDP-In) | Inbound | Allow
+File and Printer Sharing (Restrictive) (LLMNR-UDP-Out) | Outbound | Allow
+File and Printer Sharing (Restrictive) (SMB-In) | Inbound | Allow
+File and Printer Sharing (Restrictive) (SMB-Out) | Outbound | Allow
+File and Printer Sharing (Restrictive) (Spooler Service - RPC-EPMAP) | Inbound | Allow
+File and Printer Sharing (Restrictive) (Spooler Service - RPC) | Inbound | Allow
+File and Printer Sharing (Restrictive) (Spooler Service Worker - RPC) | Inbound | Allow
+File and Printer Sharing (SMB-In) | Inbound | Allow
+File and Printer Sharing (SMB-Out) | Outbound | Allow
+File and Printer Sharing (SMB-QUIC-In) | Inbound | Allow
+File and Printer Sharing (SMB-QUIC-Out) | Outbound | Allow
+File and Printer Sharing (Spooler Service - RPC-EPMAP) | Inbound | Allow
+File and Printer Sharing (Spooler Service - RPC) | Inbound | Allow
+File and Printer Sharing (Spooler Service Worker - RPC) | Inbound | Allow
+File and Printer Sharing over SMBDirect (iWARP-In) | Inbound | Allow
+Firefox (C:\Program Files\Mozilla Firefox) | Inbound | Allow
+Firefox (C:\Program Files\Mozilla Firefox) | Inbound | Allow
+Google Chrome (mDNS-In) | Inbound | Allow
+HNS Container Networking - DNS (UDP-In) - B9DAF5EA-030F-4119-86CA-22D2280AE655 - 0 | Inbound | Allow
+HNS Container Networking - ICS DNS (TCP-In) - B9DAF5EA-030F-4119-86CA-22D2280AE655 - 0 | Inbound | Allow
+HNS Container Networking -Docker DNS (System32-TCP-In) - B9DAF5EA-030F-4119-86CA-22D2280AE655 - 0 | Inbound | Allow
+Hyper-V - WMI (Async-In) | Inbound | Allow
+Hyper-V - WMI (DCOM-In) | Inbound | Allow
+Hyper-V - WMI (TCP-In) | Inbound | Allow
+Hyper-V - WMI (TCP-Out) | Outbound | Allow
+Hyper-V (MIG-TCP-In) | Inbound | Allow
+Hyper-V (REMOTE_DESKTOP_TCP_IN) | Inbound | Allow
+Hyper-V (RPC-EPMAP) | Inbound | Allow
+Hyper-V (RPC) | Inbound | Allow
+Hyper-V Management Clients - WMI (Async-In) | Inbound | Allow
+Hyper-V Management Clients - WMI (DCOM-In) | Inbound | Allow
+Hyper-V Management Clients - WMI (TCP-In) | Inbound | Allow
+Hyper-V Management Clients - WMI (TCP-Out) | Outbound | Allow
+Hyper-V Replica HTTP Listener (TCP-In) | Inbound | Allow
+Hyper-V Replica HTTPS Listener (TCP-In) | Inbound | Allow
+Inbound Rule for Remote Shutdown (RPC-EP-In) | Inbound | Allow
+Inbound Rule for Remote Shutdown (TCP-In) | Inbound | Allow
+InBound Rule for the Microsoft Media Foundation's Capture SVC to open TCP port to enable RTSP | Inbound | Allow
+iSCSI Service (TCP-In) | Inbound | Allow
+iSCSI Service (TCP-Out) | Outbound | Allow
+Key Management Service (TCP-In) | Inbound | Allow
+mDNS (UDP-In) | Inbound | Allow
+mDNS (UDP-In) | Inbound | Allow
+mDNS (UDP-In) | Inbound | Allow
+mDNS (UDP-Out) | Outbound | Allow
+mDNS (UDP-Out) | Outbound | Allow
+mDNS (UDP-Out) | Outbound | Allow
+Message Queuing TCP Inbound | Inbound | Allow
+Message Queuing TCP Outbound | Outbound | Allow
+Message Queuing UDP Inbound | Inbound | Allow
+Message Queuing UDP Outbound | Outbound | Allow
+Microsoft Content | Outbound | Allow
+Microsoft Edge (mDNS-In) | Inbound | Allow
+Microsoft Edge (mDNS-In) | Inbound | Allow
+Microsoft Media Foundation Network Source IN [TCP 554] | Inbound | Allow
+Microsoft Media Foundation Network Source IN [UDP 5004-5009] | Inbound | Allow
+Microsoft Media Foundation Network Source OUT [TCP ALL] | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Inbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+ms-resource:ProductPkgDisplayName | Outbound | Allow
+Narrator | Outbound | Allow
+Netlogon Service (NP-In) | Inbound | Allow
+Netlogon Service Authz (RPC) | Inbound | Allow
+Network Discovery (LLMNR-UDP-In) | Inbound | Allow
+Network Discovery (LLMNR-UDP-Out) | Outbound | Allow
+Network Discovery (NB-Datagram-In) | Inbound | Allow
+Network Discovery (NB-Datagram-Out) | Outbound | Allow
+Network Discovery (NB-Name-In) | Inbound | Allow
+Network Discovery (NB-Name-Out) | Outbound | Allow
+Network Discovery (Pub WSD-Out) | Outbound | Allow
+Network Discovery (Pub-WSD-In) | Inbound | Allow
+Network Discovery (SSDP-In) | Inbound | Allow
+Network Discovery (SSDP-Out) | Outbound | Allow
+Network Discovery (UPnP-In) | Inbound | Allow
+Network Discovery (UPnP-Out) | Outbound | Allow
+Network Discovery (UPnPHost-Out) | Outbound | Allow
+Network Discovery (WSD Events-In) | Inbound | Allow
+Network Discovery (WSD Events-Out) | Outbound | Allow
+Network Discovery (WSD EventsSecure-In) | Inbound | Allow
+Network Discovery (WSD EventsSecure-Out) | Outbound | Allow
+Network Discovery (WSD-In) | Inbound | Allow
+Network Discovery (WSD-Out) | Outbound | Allow
+OpenSSH SSH Server (sshd) | Inbound | Allow
+Performance Logs and Alerts (DCOM-In) | Inbound | Allow
+Performance Logs and Alerts (DCOM-In) | Inbound | Allow
+Performance Logs and Alerts (TCP-In) | Inbound | Allow
+Performance Logs and Alerts (TCP-In) | Inbound | Allow
+Remote Desktop - (TCP-WS-In) | Inbound | Allow
+Remote Desktop - (TCP-WSS-In) | Inbound | Allow
+Remote Desktop - Shadow (TCP-In) | Inbound | Allow
+Remote Desktop - User Mode (TCP-In) | Inbound | Allow
+Remote Desktop - User Mode (UDP-In) | Inbound | Allow
+Remote Event Log Management (NP-In) | Inbound | Allow
+Remote Event Log Management (RPC-EPMAP) | Inbound | Allow
+Remote Event Log Management (RPC) | Inbound | Allow
+Remote Event Monitor (RPC-EPMAP) | Inbound | Allow
+Remote Event Monitor (RPC) | Inbound | Allow
+Remote Scheduled Tasks Management (RPC-EPMAP) | Inbound | Allow
+Remote Scheduled Tasks Management (RPC) | Inbound | Allow
+Remote Service Management (NP-In) | Inbound | Allow
+Remote Service Management (RPC-EPMAP) | Inbound | Allow
+Remote Service Management (RPC) | Inbound | Allow
+Remote Volume Management - Virtual Disk Service (RPC) | Inbound | Allow
+Remote Volume Management - Virtual Disk Service Loader (RPC) | Inbound | Allow
+Remote Volume Management (RPC-EPMAP) | Inbound | Allow
+Routing and Remote Access (GRE-In) | Inbound | Allow
+Routing and Remote Access (GRE-Out) | Outbound | Allow
+Routing and Remote Access (L2TP-In) | Inbound | Allow
+Routing and Remote Access (L2TP-Out) | Outbound | Allow
+Routing and Remote Access (PPTP-In) | Inbound | Allow
+Routing and Remote Access (PPTP-Out) | Outbound | Allow
+Secure Socket Tunneling Protocol (SSTP-In) | Inbound | Allow
+SNMP Trap Service (UDP In) | Inbound | Allow
+SNMP Trap Service (UDP In) | Inbound | Allow
+Software Load Balancer Multiplexer (TCP-In) | Inbound | Allow
+Start | Inbound | Allow
+Start | Outbound | Allow
+TPM Virtual Smart Card Management (DCOM-In) | Inbound | Allow
+TPM Virtual Smart Card Management (DCOM-In) | Inbound | Allow
+TPM Virtual Smart Card Management (TCP-In) | Inbound | Allow
+TPM Virtual Smart Card Management (TCP-In) | Inbound | Allow
+TPM Virtual Smart Card Management (TCP-Out) | Outbound | Allow
+TPM Virtual Smart Card Management (TCP-Out) | Outbound | Allow
+Unity Hub | Inbound | Allow
+Virtual Machine Monitoring (DCOM-In) | Inbound | Allow
+Virtual Machine Monitoring (Echo Request - ICMPv4-In) | Inbound | Allow
+Virtual Machine Monitoring (Echo Request - ICMPv6-In) | Inbound | Allow
+Virtual Machine Monitoring (NB-Session-In) | Inbound | Allow
+Virtual Machine Monitoring (RPC) | Inbound | Allow
+WFD ASP Coordination Protocol (UDP-In) | Inbound | Allow
+WFD ASP Coordination Protocol (UDP-Out) | Outbound | Allow
+WFD Driver-only (TCP-In) | Inbound | Allow
+WFD Driver-only (TCP-Out) | Outbound | Allow
+WFD Driver-only (UDP-In) | Inbound | Allow
+WFD Driver-only (UDP-Out) | Outbound | Allow
+Windows Default Lock Screen | Outbound | Allow
+Windows Defender Firewall Remote Management (RPC-EPMAP) | Inbound | Allow
+Windows Defender Firewall Remote Management (RPC) | Inbound | Allow
+Windows Defender SmartScreen | Outbound | Allow
+Windows Device Management Certificate Installer (TCP out) | Outbound | Allow
+Windows Device Management Device Enroller (TCP out) | Outbound | Allow
+Windows Device Management Enrollment Service (TCP out) | Outbound | Allow
+Windows Device Management Sync Client (TCP out) | Outbound | Allow
+Windows Feature Experience Pack | Inbound | Allow
+Windows Feature Experience Pack | Inbound | Allow
+Windows Feature Experience Pack | Inbound | Allow
+Windows Feature Experience Pack | Inbound | Allow
+Windows Feature Experience Pack | Outbound | Allow
+Windows Feature Experience Pack | Outbound | Allow
+Windows Feature Experience Pack | Outbound | Allow
+Windows Feature Experience Pack | Outbound | Allow
+Windows Feature Experience Pack | Outbound | Allow
+Windows Management Instrumentation (ASync-In) | Inbound | Allow
+Windows Management Instrumentation (DCOM-In) | Inbound | Allow
+Windows Management Instrumentation (WMI-In) | Inbound | Allow
+Windows Management Instrumentation (WMI-Out) | Outbound | Allow
+Windows Media Player (TCP-Out) | Outbound | Allow
+Windows Media Player (UDP-In) | Inbound | Allow
+Windows Media Player (UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (HTTP-Streaming-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (HTTP-Streaming-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (HTTP-Streaming-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (HTTP-Streaming-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (qWave-TCP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (qWave-TCP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (qWave-TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (qWave-TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (qWave-UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (qWave-UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (qWave-UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (qWave-UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (SSDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (SSDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (Streaming-TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (Streaming-TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (Streaming-UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (Streaming-UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (Streaming-UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (Streaming-UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (TCP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (TCP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (TCP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (UDP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (UDP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (UPnP-In) | Inbound | Allow
+Windows Media Player Network Sharing Service (UPnP-Out) | Outbound | Allow
+Windows Media Player Network Sharing Service (UPnPHost-Out) | Outbound | Allow
+Windows Media Player x86 (TCP-Out) | Outbound | Allow
+Windows Media Player x86 (UDP-In) | Inbound | Allow
+Windows Media Player x86 (UDP-Out) | Outbound | Allow
+Windows Print | Outbound | Allow
+Windows Remote Management - Compatibility Mode (HTTP-In) | Inbound | Allow
+Windows Remote Management (HTTP-In) | Inbound | Allow
+Windows Remote Management (HTTP-In) | Inbound | Allow
+Windows Remote Management (HTTPS-In) (Azure) | Inbound | Allow
+Windows Shell Experience | Inbound | Allow
+Windows Shell Experience | Outbound | Allow
+Windows Shell Experience | Outbound | Allow
+Windows Subsystem for Linux | Outbound | Allow
+Windows Terminal | Outbound | Allow
+Wireless Display (TCP-In) | Inbound | Allow
+Wireless Display (TCP-Out) | Outbound | Allow
+Wireless Display (UDP-Out) | Outbound | Allow
+Wireless Display Infrastructure Back Channel (TCP-In) | Inbound | Allow
+Work or school account | Inbound | Allow
+Work or school account | Outbound | Allow
+Workflow Manager Tools 1.0 for Visual Studio 2012 - Test Service Host | Inbound | Allow
+World Wide Web Services (HTTP Traffic-In) | Inbound | Allow
+World Wide Web Services (HTTPS Traffic-In) | Inbound | Allow
+World Wide Web Services (QUIC Traffic-In) | Inbound | Allow
+Your account | Inbound | Allow
+Your account | Outbound | Allow

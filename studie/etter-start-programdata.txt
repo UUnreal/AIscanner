@@ -1,0 +1,24 @@
+chocolatey
+ChocolateyHttpCache
+dbg
+docker
+GitHub
+kind
+m2
+Microsoft
+Microsoft DevDiv
+Microsoft Service Fabric
+Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38
+Package Cache
+Packages
+primer
+regid.1991-06.com.microsoft
+runner
+shimgen
+SoftwareDistribution
+ssh
+USOPrivate
+USOShared
+Windows App Certification Kit
+Windows Master Store
+gemrc

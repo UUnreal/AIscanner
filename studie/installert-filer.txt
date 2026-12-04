@@ -1,0 +1,531 @@
+\AppxBlockMap.xml | 325544 | 
+\AppxManifest.xml | 10575 | 
+\AppxSignature.p7x | 12255 | 
+\Registry.dat | 8192 | 
+\resources.pri | 7672 | 
+\AppxMetadata\CodeIntegrity.cat | 98536 | 
+\Assets\ScreenshotDark.png | 73144 | 
+\Assets\ScreenshotLight.png | 29111 | 
+\Assets\en-us\ScreenshotDark.png | 73144 | 
+\Assets\en-us\ScreenshotLight.png | 29111 | 
+\Assets\zh-cn\ScreenshotDark.png | 73847 | 
+\Assets\zh-cn\ScreenshotLight.png | 30264 | 
+\Images\LargeTile.scale-100.png | 13766 | 
+\Images\LargeTile.scale-125.png | 20342 | 
+\Images\LargeTile.scale-150.png | 31007 | 
+\Images\LargeTile.scale-200.png | 44841 | 
+\Images\LargeTile.scale-400.png | 183588 | 
+\Images\LockScreenLogo.scale-200.png | 1430 | 
+\Images\PCManager.png | 131612 | 
+\Images\SmallTile.scale-100.png | 2137 | 
+\Images\SmallTile.scale-125.png | 4301 | 
+\Images\SmallTile.scale-150.png | 5164 | 
+\Images\SmallTile.scale-200.png | 7383 | 
+\Images\SmallTile.scale-400.png | 21315 | 
+\Images\SplashScreen.scale-100.png | 13929 | 
+\Images\SplashScreen.scale-125.png | 19621 | 
+\Images\SplashScreen.scale-150.png | 26951 | 
+\Images\SplashScreen.scale-200.png | 44771 | 
+\Images\SplashScreen.scale-400.png | 180037 | 
+\Images\Square150x150Logo.scale-100.png | 18465 | 
+\Images\Square150x150Logo.scale-125.png | 27278 | 
+\Images\Square150x150Logo.scale-150.png | 38587 | 
+\Images\Square150x150Logo.scale-200.png | 65067 | 
+\Images\Square150x150Logo.scale-400.png | 298130 | 
+\Images\Square44x44Logo.altform-lightunplated_targetsize-16.png | 1983 | 
+\Images\Square44x44Logo.altform-lightunplated_targetsize-24.png | 2429 | 
+\Images\Square44x44Logo.altform-lightunplated_targetsize-256.png | 53294 | 
+\Images\Square44x44Logo.altform-lightunplated_targetsize-32.png | 2828 | 
+\Images\Square44x44Logo.altform-lightunplated_targetsize-48.png | 4020 | 
+\Images\Square44x44Logo.altform-unplated_targetsize-16.png | 1983 | 
+\Images\Square44x44Logo.altform-unplated_targetsize-256.png | 54485 | 
+\Images\Square44x44Logo.altform-unplated_targetsize-32.png | 2816 | 
+\Images\Square44x44Logo.altform-unplated_targetsize-48.png | 4020 | 
+\Images\Square44x44Logo.scale-100.png | 3034 | 
+\Images\Square44x44Logo.scale-125.png | 3791 | 
+\Images\Square44x44Logo.scale-150.png | 4520 | 
+\Images\Square44x44Logo.scale-200.png | 6338 | 
+\Images\Square44x44Logo.scale-400.png | 18002 | 
+\Images\Square44x44Logo.targetsize-16.png | 1842 | 
+\Images\Square44x44Logo.targetsize-24_altform-unplated.png | 2367 | 
+\Images\Square44x44Logo.targetsize-24.png | 2157 | 
+\Images\Square44x44Logo.targetsize-256.png | 35164 | 
+\Images\Square44x44Logo.targetsize-32.png | 2530 | 
+\Images\Square44x44Logo.targetsize-48.png | 3336 | 
+\Images\StoreLogo.scale-100.png | 3791 | 
+\Images\StoreLogo.scale-125.png | 4520 | 
+\Images\StoreLogo.scale-150.png | 6338 | 
+\Images\StoreLogo.scale-200.png | 18002 | 
+\Images\StoreLogo.scale-400.png | 35164 | 
+\Images\Wide310x150Logo.scale-100.png | 5678 | 
+\Images\Wide310x150Logo.scale-125.png | 7117 | 
+\Images\Wide310x150Logo.scale-150.png | 8978 | 
+\Images\Wide310x150Logo.scale-200.png | 13652 | 
+\Images\Wide310x150Logo.scale-400.png | 42756 | 
+\PCManager\Accessibility.dll | 20832 | Accessibility-version
+\PCManager\appsettings.Development.json | 168 | 
+\PCManager\appsettings.json | 172 | 
+\PCManager\BGADefMgr.exe | 5405496 | BGADefMgr
+\PCManager\clretwrc.dll | 310624 | .NET Runtime resources
+\PCManager\clrgc.dll | 667960 | .NET Runtime Standalone GC
+\PCManager\clrjit.dll | 1778488 | .NET Runtime Just-In-Time Compiler
+\PCManager\coreclr.dll | 4995896 | .NET Runtime
+\PCManager\createdump.exe | 71520 | .NET Runtime Crash Dump Generator
+\PCManager\D3DCompiler_47_cor3.dll | 4740920 | Direct3D HLSL Compiler for Redistribution
+\PCManager\Dia2Lib.dll | 53048 |  
+\PCManager\DirectWriteForwarder.dll | 522040 | DirectWriteForwarder
+\PCManager\e_sqlite3.dll | 1920352 | 
+\PCManager\FASTER.core.dll | 490336 | FASTER.core
+\PCManager\FastExpressionCompiler.dll | 161592 | FastExpressionCompiler net8.0
+\PCManager\FluentValidation.dll | 502072 | FluentValidation
+\PCManager\Google.Protobuf.dll | 408888 | Google Protocol Buffers
+\PCManager\hostfxr.dll | 366392 | .NET Host Resolver - 8.0.30
+\PCManager\hostpolicy.dll | 406840 | .NET Host Policy - 8.0.30
+\PCManager\IPC.dll | 127328 | IPC
+\PCManager\Kayak.dll | 54584 | Kayak
+\PCManager\Microsoft.AI.DependencyCollector.dll | 136544 | Microsoft.AI.DependencyCollector
+\PCManager\Microsoft.AI.EventCounterCollector.dll | 43832 | Microsoft.AI.EventCounterCollector
+\PCManager\Microsoft.AI.PerfCounterCollector.dll | 215352 | Microsoft.AI.PerfCounterCollector
+\PCManager\Microsoft.AI.ServerTelemetryChannel.dll | 120632 | Microsoft.AI.ServerTelemetryChannel
+\PCManager\Microsoft.AI.WindowsServer.dll | 70968 | Microsoft.AI.WindowsServer
+\PCManager\Microsoft.ApplicationInsights.dll | 385848 | Microsoft.ApplicationInsights
+\PCManager\Microsoft.ApplicationInsights.WorkerService.dll | 46392 | Application Insights for .NET Core Worker Service Applications
+\PCManager\Microsoft.Bcl.AsyncInterfaces.dll | 16696 | Microsoft.Bcl.AsyncInterfaces
+\PCManager\Microsoft.Bcl.Cryptography.dll | 95584 | Microsoft.Bcl.Cryptography
+\PCManager\Microsoft.CSharp.dll | 1005408 | Microsoft.CSharp
+\PCManager\Microsoft.Data.Sqlite.dll | 177504 | Microsoft.Data.Sqlite
+\PCManager\Microsoft.Diagnostics.FastSerialization.dll | 75064 | Microsoft.Diagnostics.FastSerialization
+\PCManager\Microsoft.Diagnostics.Tracing.TraceEvent.dll | 3158880 | Microsoft.Diagnostics.Tracing.TraceEvent
+\PCManager\Microsoft.DiaSymReader.Native.amd64.dll | 2195256 | Dia based SymReader
+\PCManager\Microsoft.Extensions.Caching.Abstractions.dll | 30560 | Microsoft.Extensions.Caching.Abstractions
+\PCManager\Microsoft.Extensions.Caching.Memory.dll | 45368 | Microsoft.Extensions.Caching.Memory
+\PCManager\Microsoft.Extensions.Configuration.Abstractions.dll | 27960 | Microsoft.Extensions.Configuration.Abstractions
+\PCManager\Microsoft.Extensions.Configuration.Binder.dll | 43320 | Microsoft.Extensions.Configuration.Binder
+\PCManager\Microsoft.Extensions.Configuration.CommandLine.dll | 24416 | Microsoft.Extensions.Configuration.CommandLine
+\PCManager\Microsoft.Extensions.Configuration.dll | 43832 | Microsoft.Extensions.Configuration
+\PCManager\Microsoft.Extensions.Configuration.EnvironmentVariables.dll | 20792 | Microsoft.Extensions.Configuration.EnvironmentVariables
+\PCManager\Microsoft.Extensions.Configuration.FileExtensions.dll | 27448 | Microsoft.Extensions.Configuration.FileExtensions
+\PCManager\Microsoft.Extensions.Configuration.Json.dll | 26464 | Microsoft.Extensions.Configuration.Json
+\PCManager\Microsoft.Extensions.Configuration.UserSecrets.dll | 24888 | Microsoft.Extensions.Configuration.UserSecrets
+\PCManager\Microsoft.Extensions.DependencyInjection.Abstractions.dll | 64824 | Microsoft.Extensions.DependencyInjection.Abstractions
+\PCManager\Microsoft.Extensions.DependencyInjection.dll | 91960 | Microsoft.Extensions.DependencyInjection
+\PCManager\Microsoft.Extensions.Diagnostics.Abstractions.dll | 30048 | Microsoft.Extensions.Diagnostics.Abstractions
+\PCManager\Microsoft.Extensions.Diagnostics.dll | 35128 | Microsoft.Extensions.Diagnostics
+\PCManager\Microsoft.Extensions.FileProviders.Abstractions.dll | 21856 | Microsoft.Extensions.FileProviders.Abstractions
+\PCManager\Microsoft.Extensions.FileProviders.Physical.dll | 44344 | Microsoft.Extensions.FileProviders.Physical
+\PCManager\Microsoft.Extensions.FileSystemGlobbing.dll | 45408 | Microsoft.Extensions.FileSystemGlobbing
+\PCManager\Microsoft.Extensions.Hosting.Abstractions.dll | 51000 | Microsoft.Extensions.Hosting.Abstractions
+\PCManager\Microsoft.Extensions.Hosting.dll | 72032 | Microsoft.Extensions.Hosting
+\PCManager\Microsoft.Extensions.Hosting.WindowsServices.dll | 29496 | Microsoft.Extensions.Hosting.WindowsServices
+\PCManager\Microsoft.Extensions.Http.dll | 88416 | Microsoft.Extensions.Http
+\PCManager\Microsoft.Extensions.Logging.Abstractions.dll | 65888 | Microsoft.Extensions.Logging.Abstractions
+\PCManager\Microsoft.Extensions.Logging.ApplicationInsights.dll | 26424 | Microsoft.Extensions.Logging.ApplicationInsights
+\PCManager\Microsoft.Extensions.Logging.Configuration.dll | 27448 | Microsoft.Extensions.Logging.Configuration
+\PCManager\Microsoft.Extensions.Logging.Console.dll | 74080 | Microsoft.Extensions.Logging.Console
+\PCManager\Microsoft.Extensions.Logging.Debug.dll | 19808 | Microsoft.Extensions.Logging.Debug
+\PCManager\Microsoft.Extensions.Logging.dll | 51000 | Microsoft.Extensions.Logging
+\PCManager\Microsoft.Extensions.Logging.EventLog.dll | 25440 | Microsoft.Extensions.Logging.EventLog
+\PCManager\Microsoft.Extensions.Logging.EventSource.dll | 34144 | Microsoft.Extensions.Logging.EventSource
+\PCManager\Microsoft.Extensions.Options.ConfigurationExtensions.dll | 22328 | Microsoft.Extensions.Options.ConfigurationExtensions
+\PCManager\Microsoft.Extensions.Options.dll | 64864 | Microsoft.Extensions.Options
+\PCManager\Microsoft.Extensions.Primitives.dll | 43872 | Microsoft.Extensions.Primitives
+\PCManager\Microsoft.Graphics.Imaging.Projection.dll | 26936 | Microsoft.Graphics.Imaging.Projection
+\PCManager\Microsoft.Identity.Client.Broker.dll | 73056 | Microsoft.Identity.Client.Broker
+\PCManager\Microsoft.Identity.Client.Desktop.dll | 86328 | Microsoft.Identity.Client.Desktop
+\PCManager\Microsoft.Identity.Client.dll | 1034552 | Microsoft.Identity.Client
+\PCManager\Microsoft.Identity.Client.NativeInterop.dll | 92472 | Microsoft.Identity.Client.NativeInterop
+\PCManager\Microsoft.IdentityModel.Abstractions.dll | 18784 | Microsoft.IdentityModel.Abstractions
+\PCManager\Microsoft.InteractiveExperiences.Projection.dll | 1618744 |  
+\PCManager\Microsoft.Security.Authentication.OAuth.Projection.dll | 80736 |  
+\PCManager\Microsoft.Toolkit.Uwp.Notifications.dll | 145720 | Microsoft.Toolkit.Uwp.Notifications
+\PCManager\Microsoft.VisualBasic.Core.dll | 1247032 | Microsoft.VisualBasic.Core
+\PCManager\Microsoft.VisualBasic.dll | 18744 | Microsoft.VisualBasic
+\PCManager\Microsoft.VisualBasic.Forms.dll | 247608 | Microsoft.VisualBasic.Forms
+\PCManager\Microsoft.Web.WebView2.Core.dll | 649568 | Microsoft.Web.WebView2.Core
+\PCManager\Microsoft.Web.WebView2.Core.xml | 579713 | 
+\PCManager\Microsoft.Web.WebView2.WinForms.dll | 39224 | Microsoft.Web.WebView2.WinForms
+\PCManager\Microsoft.Web.WebView2.WinForms.xml | 41870 | 
+\PCManager\Microsoft.Web.WebView2.Wpf.dll | 82784 | Microsoft.Web.WebView2.Wpf
+\PCManager\Microsoft.Web.WebView2.Wpf.xml | 142442 | 
+\PCManager\Microsoft.WIC.PCManager.Abstractions.dll | 34104 | Microsoft.WIC.PCManager.Abstractions
+\PCManager\Microsoft.WIC.PCManager.Apis.dll | 25400 | Microsoft.WIC.PCManager.Apis
+\PCManager\Microsoft.WIC.PCManager.AppCoexist.dll | 36704 | Microsoft.WIC.PCManager.AppCoexist
+\PCManager\Microsoft.WIC.PCManager.Common.dll | 695648 | Microsoft.WIC.PCManager.Common
+\PCManager\Microsoft.WIC.PCManager.Constants.dll | 27488 | Microsoft.WIC.PCManager.Constants
+\PCManager\Microsoft.WIC.PCManager.Controls.dll | 18232 | Microsoft.WIC.PCManager.Controls
+\PCManager\Microsoft.WIC.PCManager.Database.dll | 110944 | Microsoft.WIC.PCManager.Database
+\PCManager\Microsoft.WIC.PCManager.LocalRpc.dll | 229688 | Microsoft.WIC.PCManager.LocalRpc
+\PCManager\Microsoft.WIC.PCManager.LocalRpc.Schema.dll | 404832 | Microsoft.WIC.PCManager.LocalRpc.Schema
+\PCManager\Microsoft.WIC.PCManager.Logging.dll | 24376 | Microsoft.WIC.PCManager.Logging
+\PCManager\Microsoft.WIC.PCManager.Network.dll | 89400 | Microsoft.WIC.PCManager.Network
+\PCManager\Microsoft.WIC.PCManager.Notification.dll | 32056 | Microsoft.WIC.PCManager.Notification
+\PCManager\Microsoft.WIC.PCManager.NTFS.dll | 42808 | Microsoft.WIC.PCManager.NTFS
+\PCManager\Microsoft.WIC.PCManager.Plugin.ADBlock.dll | 67384 | Microsoft.WIC.PCManager.Plugin.ADBlock
+\PCManager\Microsoft.WIC.PCManager.Plugin.AntiHack.dll | 376632 | Microsoft.WIC.PCManager.Plugin.AntiHack
+\PCManager\Microsoft.WIC.PCManager.Plugin.ClawDeployment.dll | 124216 | Microsoft.WIC.PCManager.Plugin.ClawDeployment
+\PCManager\Microsoft.WIC.PCManager.Plugin.CleanTrash.dll | 89400 | Microsoft.WIC.PCManager.Plugin.CleanTrash
+\PCManager\Microsoft.WIC.PCManager.Plugin.CleanTrash.Executor.dll | 79200 | Microsoft.WIC.PCManager.Plugin.CleanTrash.Executor
+\PCManager\Microsoft.WIC.PCManager.Plugin.CleanTrash.Options.dll | 129336 | Microsoft.WIC.PCManager.Plugin.CleanTrash.Options
+\PCManager\Microsoft.WIC.PCManager.Plugin.Contract.dll | 140600 | Microsoft.WIC.PCManager.Plugin.Contract
+\PCManager\Microsoft.WIC.PCManager.Plugin.CTA.AIAgent.dll | 67896 | Microsoft.WIC.PCManager.Plugin.CTA.AIAgent
+\PCManager\Microsoft.WIC.PCManager.Plugin.DiskAnalysis.dll | 110392 | Microsoft.WIC.PCManager.Plugin.DiskAnalysis
+\PCManager\Microsoft.WIC.PCManager.Plugin.DownloadPopup.dll | 102712 | Microsoft.WIC.PCManager.Plugin.DownloadPopup
+\PCManager\Microsoft.WIC.PCManager.Plugin.FileManagement.dll | 95544 | Microsoft.WIC.PCManager.Plugin.FileManagement
+\PCManager\Microsoft.WIC.PCManager.Plugin.Framework.Abstractions.dll | 31584 | Microsoft.WIC.PCManager.Plugin.Framework.Abstractions
+\PCManager\Microsoft.WIC.PCManager.Plugin.Framework.dll | 170808 | Microsoft.WIC.PCManager.Plugin.Framework
+\PCManager\Microsoft.WIC.PCManager.Plugin.NetworkProblem.dll | 59232 | Microsoft.WIC.PCManager.Plugin.NetworkProblem
+\PCManager\Microsoft.WIC.PCManager.Plugin.PCBoost.dll | 226104 | Microsoft.WIC.PCManager.Plugin.PCBoost
+\PCManager\Microsoft.WIC.PCManager.Plugin.PCWndManager.dll | 107872 | Microsoft.WIC.PCManager.Plugin.PCWndManager
+\PCManager\Microsoft.WIC.PCManager.Plugin.SystemUpdate.dll | 49464 | Microsoft.WIC.PCManager.Plugin.SystemUpdate
+\PCManager\Microsoft.WIC.PCManager.Plugin.ToolBoxTools.dll | 300384 | Microsoft.WIC.PCManager.Plugin.ToolBoxTools
+\PCManager\Microsoft.WIC.PCManager.Plugin.Uninstall.dll | 252728 | Microsoft.WIC.PCManager.Plugin.Uninstall
+\PCManager\Microsoft.WIC.PCManager.Plugin.UserFeedback.dll | 32608 | Microsoft.WIC.PCManager.Plugin.UserFeedback
+\PCManager\Microsoft.WIC.PCManager.Schema.dll | 177976 | Microsoft.WIC.PCManager.Schema
+\PCManager\Microsoft.WIC.PCManager.Service.AppLibrary.dll | 25400 | Microsoft.WIC.PCManager.Service.AppLibrary
+\PCManager\Microsoft.WIC.PCManager.Service.Configuration.dll | 693088 | Microsoft.WIC.PCManager.Service.Configuration
+\PCManager\Microsoft.WIC.PCManager.Service.HealthMonitor.dll | 22368 | Microsoft.WIC.PCManager.Service.HealthMonitor
+\PCManager\Microsoft.WIC.PCManager.Service.Language.dll | 1438048 | Microsoft.WIC.PCManager.Service.Language
+\PCManager\Microsoft.WIC.PCManager.Service.RulesEngine.dll | 77152 | Microsoft.WIC.PCManager.Service.RulesEngine
+\PCManager\Microsoft.WIC.PCManager.Telemetry.dll | 148320 | Microsoft.WIC.PCManager.Telemetry
+\PCManager\Microsoft.WIC.PCManager.ToolBox.dll | 139104 | Microsoft.WIC.PCManager.ToolBox
+\PCManager\Microsoft.WIC.PCManager.UICommon.Services.dll | 23352 | Microsoft.WIC.PCManager.UICommon.Services
+\PCManager\Microsoft.WIC.PCManager.UICommon.Services.Interfaces.dll | 15712 | Microsoft.WIC.PCManager.UICommon.Services.Interfaces
+\PCManager\Microsoft.WIC.PCManager.UIResources.dll | 98656 | Microsoft.WIC.PCManager.UIResources
+\PCManager\Microsoft.WIC.PCManager.Utilities.dll | 230712 | Microsoft.WIC.PCManager.Utilities
+\PCManager\Microsoft.WIC.PCManager.ViewModels.dll | 50488 | Microsoft.WIC.PCManager.ViewModels
+\PCManager\Microsoft.WIC.PCManager.WebResource.dll | 18839904 | Microsoft.WIC.PCManager.WebResource
+\PCManager\Microsoft.WICService.ServiceLibrary.dll | 27448 | Microsoft.WICService.ServiceLibrary
+\PCManager\Microsoft.Win32.Primitives.dll | 15160 | Microsoft.Win32.Primitives
+\PCManager\Microsoft.Win32.Registry.AccessControl.dll | 34616 | Microsoft.Win32.Registry.AccessControl
+\PCManager\Microsoft.Win32.Registry.dll | 120632 | Microsoft.Win32.Registry
+\PCManager\Microsoft.Win32.SystemEvents.dll | 96096 | Microsoft.Win32.SystemEvents
+\PCManager\Microsoft.Windows.AI.ContentSafety.Projection.dll | 37216 | Microsoft.Windows.AI.ContentSafety.Projection
+\PCManager\Microsoft.Windows.AI.Imaging.Projection.dll | 84280 | Microsoft.Windows.AI.Imaging.Projection
+\PCManager\Microsoft.Windows.AI.Projection.dll | 25440 | Microsoft.Windows.AI.Projection
+\PCManager\Microsoft.Windows.AI.Text.Projection.dll | 91960 | Microsoft.Windows.AI.Text.Projection
+\PCManager\Microsoft.Windows.ApplicationModel.Background.Projection.dll | 25400 |  
+\PCManager\Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll | 86840 | Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll
+\PCManager\Microsoft.Windows.ApplicationModel.DynamicDependency.Projection.dll | 43832 |  
+\PCManager\Microsoft.Windows.ApplicationModel.Resources.Projection.dll | 68920 |  
+\PCManager\Microsoft.Windows.ApplicationModel.WindowsAppRuntime.Projection.dll | 45408 |  
+\PCManager\Microsoft.Windows.AppLifecycle.Projection.dll | 40800 |  
+\PCManager\Microsoft.Windows.AppNotifications.Builder.Projection.dll | 68448 |  
+\PCManager\Microsoft.Windows.AppNotifications.Projection.dll | 61792 |  
+\PCManager\Microsoft.Windows.BadgeNotifications.Projection.dll | 24376 |  
+\PCManager\Microsoft.Windows.Management.Deployment.Projection.dll | 172856 |  
+\PCManager\Microsoft.Windows.Media.Capture.Projection.dll | 37688 |  
+\PCManager\Microsoft.Windows.PushNotifications.Projection.dll | 44856 |  
+\PCManager\Microsoft.Windows.SDK.NET.dll | 552448 | Windows SDK for .NET 8
+\PCManager\Microsoft.Windows.Security.AccessControl.Projection.dll | 21304 |  
+\PCManager\Microsoft.Windows.Storage.Projection.dll | 37176 |  
+\PCManager\Microsoft.Windows.System.Power.Projection.dll | 35128 |  
+\PCManager\Microsoft.Windows.System.Projection.dll | 28472 |  
+\PCManager\Microsoft.Windows.Widgets.Projection.dll | 167224 | Microsoft.Windows.Widgets.Projection
+\PCManager\Microsoft.WindowsAppRuntime.Bootstrap.dll | 394080 | Microsoft.WindowsAppRuntime.Bootstrap.dll
+\PCManager\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll | 16736 |  
+\PCManager\msalruntime.dll | 2911544 | 
+\PCManager\mscordaccore_amd64_amd64_8.0.3026.36720.dll | 1347896 | .NET Runtime External Data Access Support
+\PCManager\mscordaccore.dll | 1347896 | .NET Runtime External Data Access Support
+\PCManager\mscordbi.dll | 1233760 | .NET Runtime Debugging Services
+\PCManager\mscorlib.dll | 59192 | mscorlib
+\PCManager\mscorrc.dll | 136544 | .NET Runtime resources
+\PCManager\MSPCManager.deps.json | 144365 | 
+\PCManager\MSPCManager.dll | 7264568 | MSPCManager
+\PCManager\MSPCManager.dll.config | 470 | 
+\PCManager\MSPCManager.exe | 260920 | MSPCManager
+\PCManager\MSPCManager.runtimeconfig.json | 468 | 
+\PCManager\MSPCManagerCore.deps.json | 129250 | 
+\PCManager\MSPCManagerCore.dll | 106808 | MSPCManagerCore
+\PCManager\MSPCManagerCore.exe | 162144 | MSPCManagerCore
+\PCManager\MSPCManagerCore.runtimeconfig.json | 469 | 
+\PCManager\MSPCManagerService.deps.json | 123312 | 
+\PCManager\MSPCManagerService.dll | 322360 | MSPCManagerService
+\PCManager\MSPCManagerService.exe | 162144 | MSPCManagerService
+\PCManager\MSPCManagerService.runtimeconfig.json | 469 | 
+\PCManager\MSPCManagerWidget.deps.json | 126078 | 
+\PCManager\MSPCManagerWidget.dll | 4883296 | MSPCManagerWidget
+\PCManager\MSPCManagerWidget.exe | 257848 | MSPCManagerWidget
+\PCManager\MSPCManagerWidget.runtimeconfig.json | 546 | 
+\PCManager\msquic.dll | 536376 | Microsoft® QUIC Library
+\PCManager\Namotion.Reflection.dll | 81208 | Namotion.Reflection
+\PCManager\netstandard.dll | 100664 | netstandard
+\PCManager\Newtonsoft.Json.dll | 710456 | Json.NET .NET 6.0
+\PCManager\NJsonSchema.Annotations.dll | 30008 | NJsonSchema.Annotations
+\PCManager\NJsonSchema.dll | 252728 | NJsonSchema
+\PCManager\NJsonSchema.NewtonsoftJson.dll | 40288 | NJsonSchema.NewtonsoftJson
+\PCManager\NLog.dll | 918328 | NLog for NetStandard 2.0
+\PCManager\NLog.Extensions.Logging.dll | 73056 | NLog.Extensions.Logging for .NET 6
+\PCManager\PCMAutoRun.deps.json | 28680 | 
+\PCManager\PCMAutoRun.dll | 18744 | PCMAutoRun
+\PCManager\PCMAutoRun.dll.config | 189 | 
+\PCManager\PCMAutoRun.exe | 162104 | PCMAutoRun
+\PCManager\PCMAutoRun.runtimeconfig.json | 372 | 
+\PCManager\PenImc_cor3.dll | 158048 | PenImc
+\PCManager\PInvoke.Kernel32.dll | 112952 | PInvoke.Kernel32
+\PCManager\PInvoke.User32.dll | 109368 | PInvoke.User32
+\PCManager\PInvoke.Windows.Core.dll | 272696 | PInvoke.Windows.Core
+\PCManager\PInvoke.Windows.ShellScalingApi.dll | 18232 | PInvoke.Windows.ShellScalingApi
+\PCManager\Polly.Contrib.WaitAndRetry.dll | 24888 | Polly.Contrib.WaitAndRetry
+\PCManager\Polly.dll | 286008 | Polly
+\PCManager\PresentationCore.dll | 8558392 | PresentationCore
+\PCManager\PresentationFramework-SystemCore.dll | 38712 | PresentationFramework-SystemCore
+\PCManager\PresentationFramework-SystemData.dll | 34656 | PresentationFramework-SystemData
+\PCManager\PresentationFramework-SystemDrawing.dll | 34616 | PresentationFramework-SystemDrawing
+\PCManager\PresentationFramework-SystemXml.dll | 34616 | PresentationFramework-SystemXml
+\PCManager\PresentationFramework-SystemXmlLinq.dll | 30560 | PresentationFramework-SystemXmlLinq
+\PCManager\PresentationFramework.Aero.dll | 444216 | PresentationFramework.Aero
+\PCManager\PresentationFramework.Aero2.dll | 448312 | PresentationFramework.Aero2
+\PCManager\PresentationFramework.AeroLite.dll | 239456 | PresentationFramework.AeroLite
+\PCManager\PresentationFramework.Classic.dll | 272184 | PresentationFramework.Classic
+\PCManager\PresentationFramework.dll | 16127800 | PresentationFramework
+\PCManager\PresentationFramework.Luna.dll | 669496 | PresentationFramework.Luna
+\PCManager\PresentationFramework.Royale.dll | 333624 | PresentationFramework.Royale
+\PCManager\PresentationNative_cor3.dll | 1235256 | PresentationNative
+\PCManager\PresentationUI.dll | 1288032 | PresentationUI
+\PCManager\ReachFramework.dll | 1603424 | ReachFramework
+\PCManager\RulesEngine.dll | 78648 | RulesEngine
+\PCManager\SharpGen.Runtime.COM.dll | 179000 | SharpGen.Runtime.COM
+\PCManager\SharpGen.Runtime.dll | 91448 | SharpGen.Runtime
+\PCManager\SQLitePCLRaw.batteries_v2.dll | 15160 | SQLitePCLRaw.batteries_v2
+\PCManager\SQLitePCLRaw.core.dll | 61240 | SQLitePCLRaw.core
+\PCManager\SQLitePCLRaw.provider.e_sqlite3.dll | 46904 | SQLitePCLRaw.provider.e_sqlite3
+\PCManager\System.AppContext.dll | 15160 | System.AppContext
+\PCManager\System.Buffers.dll | 15160 | System.Buffers
+\PCManager\System.CodeDom.dll | 183136 | System.CodeDom
+\PCManager\System.Collections.Concurrent.dll | 276320 | System.Collections.Concurrent
+\PCManager\System.Collections.dll | 259896 | System.Collections
+\PCManager\System.Collections.Immutable.dll | 250680 | System.Collections.Immutable
+\PCManager\System.Collections.NonGeneric.dll | 104288 | System.Collections.NonGeneric
+\PCManager\System.Collections.Specialized.dll | 104288 | System.Collections.Specialized
+\PCManager\System.ComponentModel.Annotations.dll | 198496 | System.ComponentModel.Annotations
+\PCManager\System.ComponentModel.DataAnnotations.dll | 16696 | System.ComponentModel.DataAnnotations
+\PCManager\System.ComponentModel.dll | 30520 | System.ComponentModel
+\PCManager\System.ComponentModel.EventBasedAsync.dll | 46904 | System.ComponentModel.EventBasedAsync
+\PCManager\System.ComponentModel.Primitives.dll | 79672 | System.ComponentModel.Primitives
+\PCManager\System.ComponentModel.TypeConverter.dll | 747360 | System.ComponentModel.TypeConverter
+\PCManager\System.Configuration.ConfigurationManager.dll | 441656 | System.Configuration.ConfigurationManager
+\PCManager\System.Configuration.dll | 19296 | System.Configuration
+\PCManager\System.Configuration.Install.dll | 64352 | System.Configuration.Install
+\PCManager\System.Console.dll | 173920 | System.Console
+\PCManager\System.Core.dll | 23352 | System.Core
+\PCManager\System.Data.Common.dll | 2860856 | System.Data.Common
+\PCManager\System.Data.DataSetExtensions.dll | 15672 | System.Data.DataSetExtensions
+\PCManager\System.Data.dll | 24928 | System.Data
+\PCManager\System.Design.dll | 21816 | System.Design
+\PCManager\System.Diagnostics.Contracts.dll | 16184 | System.Diagnostics.Contracts
+\PCManager\System.Diagnostics.Debug.dll | 15672 | System.Diagnostics.Debug
+\PCManager\System.Diagnostics.DiagnosticSource.dll | 173368 | System.Diagnostics.DiagnosticSource
+\PCManager\System.Diagnostics.EventLog.dll | 173408 | System.Diagnostics.EventLog
+\PCManager\System.Diagnostics.EventLog.Messages.dll | 800568 | 
+\PCManager\System.Diagnostics.FileVersionInfo.dll | 46904 | System.Diagnostics.FileVersionInfo
+\PCManager\System.Diagnostics.PerformanceCounter.dll | 288568 | System.Diagnostics.PerformanceCounter
+\PCManager\System.Diagnostics.Process.dll | 337720 | System.Diagnostics.Process
+\PCManager\System.Diagnostics.StackTrace.dll | 46904 | System.Diagnostics.StackTrace
+\PCManager\System.Diagnostics.TextWriterTraceListener.dll | 67384 | System.Diagnostics.TextWriterTraceListener
+\PCManager\System.Diagnostics.Tools.dll | 15200 | System.Diagnostics.Tools
+\PCManager\System.Diagnostics.TraceSource.dll | 145208 | System.Diagnostics.TraceSource
+\PCManager\System.Diagnostics.Tracing.dll | 16184 | System.Diagnostics.Tracing
+\PCManager\System.DirectoryServices.dll | 1046328 | System.DirectoryServices
+\PCManager\System.dll | 49976 | System
+\PCManager\System.Drawing.Common.dll | 1529656 | System.Drawing.Common
+\PCManager\System.Drawing.Design.dll | 15160 | System.Drawing.Design
+\PCManager\System.Drawing.dll | 21304 | System.Drawing
+\PCManager\System.Drawing.Primitives.dll | 132920 | System.Drawing.Primitives
+\PCManager\System.Dynamic.Runtime.dll | 16184 | System.Dynamic.Runtime
+\PCManager\System.Formats.Asn1.dll | 95584 | System.Formats.Asn1
+\PCManager\System.Formats.Tar.dll | 276280 | System.Formats.Tar
+\PCManager\System.Globalization.Calendars.dll | 15672 | System.Globalization.Calendars
+\PCManager\System.Globalization.dll | 15672 | System.Globalization
+\PCManager\System.Globalization.Extensions.dll | 15160 | System.Globalization.Extensions
+\PCManager\System.Interactive.Async.dll | 231776 | Interactive Extensions - Async Library
+\PCManager\System.IO.Compression.Brotli.dll | 83768 | System.IO.Compression.Brotli
+\PCManager\System.IO.Compression.dll | 263992 | System.IO.Compression
+\PCManager\System.IO.Compression.FileSystem.dll | 15160 | System.IO.Compression.FileSystem
+\PCManager\System.IO.Compression.Native.dll | 828768 | System.IO.Compression.Native
+\PCManager\System.IO.Compression.ZipFile.dll | 55096 | System.IO.Compression.ZipFile
+\PCManager\System.IO.dll | 15672 | System.IO
+\PCManager\System.IO.FileSystem.AccessControl.dll | 104248 | System.IO.FileSystem.AccessControl
+\PCManager\System.IO.FileSystem.dll | 15712 | System.IO.FileSystem
+\PCManager\System.IO.FileSystem.DriveInfo.dll | 55136 | System.IO.FileSystem.DriveInfo
+\PCManager\System.IO.FileSystem.Primitives.dll | 15160 | System.IO.FileSystem.Primitives
+\PCManager\System.IO.FileSystem.Watcher.dll | 87904 | System.IO.FileSystem.Watcher
+\PCManager\System.IO.IsolatedStorage.dll | 91960 | System.IO.IsolatedStorage
+\PCManager\System.IO.MemoryMappedFiles.dll | 83808 | System.IO.MemoryMappedFiles
+\PCManager\System.IO.Packaging.dll | 292664 | System.IO.Packaging
+\PCManager\System.IO.Pipelines.dll | 77112 | System.IO.Pipelines
+\PCManager\System.IO.Pipes.AccessControl.dll | 16184 | System.IO.Pipes.AccessControl
+\PCManager\System.IO.Pipes.dll | 165688 | System.IO.Pipes
+\PCManager\System.IO.UnmanagedMemoryStream.dll | 15160 | System.IO.UnmanagedMemoryStream
+\PCManager\System.Linq.Async.dll | 1114424 | System.Linq.Async
+\PCManager\System.Linq.dll | 542520 | System.Linq
+\PCManager\System.Linq.Dynamic.Core.dll | 249656 | System.Linq.Dynamic.Core
+\PCManager\System.Linq.Expressions.dll | 3676000 | System.Linq.Expressions
+\PCManager\System.Linq.Parallel.dll | 804664 | System.Linq.Parallel
+\PCManager\System.Linq.Queryable.dll | 173880 | System.Linq.Queryable
+\PCManager\System.Management.dll | 312120 | System.Management
+\PCManager\System.Memory.dll | 157496 | System.Memory
+\PCManager\System.Net.dll | 17208 | System.Net
+\PCManager\System.Net.Http.dll | 1734456 | System.Net.Http
+\PCManager\System.Net.Http.Json.dll | 128864 | System.Net.Http.Json
+\PCManager\System.Net.HttpListener.dll | 550712 | System.Net.HttpListener
+\PCManager\System.Net.Mail.dll | 431968 | System.Net.Mail
+\PCManager\System.Net.NameResolution.dll | 112440 | System.Net.NameResolution
+\PCManager\System.Net.NetworkInformation.dll | 157536 | System.Net.NetworkInformation
+\PCManager\System.Net.Ping.dll | 96056 | System.Net.Ping
+\PCManager\System.Net.Primitives.dll | 231264 | System.Net.Primitives
+\PCManager\System.Net.Quic.dll | 284512 | System.Net.Quic
+\PCManager\System.Net.Requests.dll | 345912 | System.Net.Requests
+\PCManager\System.Net.Security.dll | 669536 | System.Net.Security
+\PCManager\System.Net.ServicePoint.dll | 46904 | System.Net.ServicePoint
+\PCManager\System.Net.Sockets.dll | 546616 | System.Net.Sockets
+\PCManager\System.Net.WebClient.dll | 169784 | System.Net.WebClient
+\PCManager\System.Net.WebHeaderCollection.dll | 67384 | System.Net.WebHeaderCollection
+\PCManager\System.Net.WebProxy.dll | 42808 | System.Net.WebProxy
+\PCManager\System.Net.WebSockets.Client.dll | 100152 | System.Net.WebSockets.Client
+\PCManager\System.Net.WebSockets.dll | 190264 | System.Net.WebSockets
+\PCManager\System.Numerics.dll | 15160 | System.Numerics
+\PCManager\System.Numerics.Vectors.dll | 15672 | System.Numerics.Vectors
+\PCManager\System.ObjectModel.dll | 79672 | System.ObjectModel
+\PCManager\System.Printing.dll | 980832 | System.Printing
+\PCManager\System.Private.CoreLib.dll | 13174584 | System.Private.CoreLib
+\PCManager\System.Private.DataContractSerialization.dll | 2082616 | System.Private.DataContractSerialization
+\PCManager\System.Private.Uri.dll | 259896 | System.Private.Uri
+\PCManager\System.Private.Xml.dll | 7997280 | System.Private.Xml
+\PCManager\System.Private.Xml.Linq.dll | 403256 | System.Private.Xml.Linq
+\PCManager\System.Reactive.dll | 1504568 | System.Reactive
+\PCManager\System.Reflection.DispatchProxy.dll | 75576 | System.Reflection.DispatchProxy
+\PCManager\System.Reflection.dll | 16184 | System.Reflection
+\PCManager\System.Reflection.Emit.dll | 128824 | System.Reflection.Emit
+\PCManager\System.Reflection.Emit.ILGeneration.dll | 15712 | System.Reflection.Emit.ILGeneration
+\PCManager\System.Reflection.Emit.Lightweight.dll | 15672 | System.Reflection.Emit.Lightweight
+\PCManager\System.Reflection.Extensions.dll | 15200 | System.Reflection.Extensions
+\PCManager\System.Reflection.Metadata.dll | 1115960 | System.Reflection.Metadata
+\PCManager\System.Reflection.Primitives.dll | 15672 | System.Reflection.Primitives
+\PCManager\System.Reflection.TypeExtensions.dll | 42808 | System.Reflection.TypeExtensions
+\PCManager\System.Resources.Extensions.dll | 137016 | System.Resources.Extensions
+\PCManager\System.Resources.Reader.dll | 15160 | System.Resources.Reader
+\PCManager\System.Resources.ResourceManager.dll | 15672 | System.Resources.ResourceManager
+\PCManager\System.Resources.Writer.dll | 51000 | System.Resources.Writer
+\PCManager\System.Runtime.CompilerServices.Unsafe.dll | 15160 | System.Runtime.CompilerServices.Unsafe
+\PCManager\System.Runtime.CompilerServices.VisualC.dll | 30560 | System.Runtime.CompilerServices.VisualC
+\PCManager\System.Runtime.dll | 43360 | System.Runtime
+\PCManager\System.Runtime.Extensions.dll | 17720 | System.Runtime.Extensions
+\PCManager\System.Runtime.Handles.dll | 15200 | System.Runtime.Handles
+\PCManager\System.Runtime.InteropServices.dll | 96096 | System.Runtime.InteropServices
+\PCManager\System.Runtime.InteropServices.JavaScript.dll | 51000 | System.Runtime.InteropServices.JavaScript
+\PCManager\System.Runtime.InteropServices.RuntimeInformation.dll | 15160 | System.Runtime.InteropServices.RuntimeInformation
+\PCManager\System.Runtime.Intrinsics.dll | 16696 | System.Runtime.Intrinsics
+\PCManager\System.Runtime.Loader.dll | 15672 | System.Runtime.Loader
+\PCManager\System.Runtime.Numerics.dll | 329568 | System.Runtime.Numerics
+\PCManager\System.Runtime.Serialization.dll | 16736 | System.Runtime.Serialization
+\PCManager\System.Runtime.Serialization.Formatters.dll | 309088 | System.Runtime.Serialization.Formatters
+\PCManager\System.Runtime.Serialization.Json.dll | 15712 | System.Runtime.Serialization.Json
+\PCManager\System.Runtime.Serialization.Primitives.dll | 38712 | System.Runtime.Serialization.Primitives
+\PCManager\System.Runtime.Serialization.Xml.dll | 16736 | System.Runtime.Serialization.Xml
+\PCManager\System.Security.AccessControl.dll | 231264 | System.Security.AccessControl
+\PCManager\System.Security.Claims.dll | 100152 | System.Security.Claims
+\PCManager\System.Security.Cryptography.Algorithms.dll | 17208 | System.Security.Cryptography.Algorithms
+\PCManager\System.Security.Cryptography.Cng.dll | 16224 | System.Security.Cryptography.Cng
+\PCManager\System.Security.Cryptography.Csp.dll | 15672 | System.Security.Cryptography.Csp
+\PCManager\System.Security.Cryptography.dll | 2049848 | System.Security.Cryptography
+\PCManager\System.Security.Cryptography.Encoding.dll | 15672 | System.Security.Cryptography.Encoding
+\PCManager\System.Security.Cryptography.OpenSsl.dll | 15160 | System.Security.Cryptography.OpenSsl
+\PCManager\System.Security.Cryptography.Pkcs.dll | 317752 | System.Security.Cryptography.Pkcs
+\PCManager\System.Security.Cryptography.Primitives.dll | 15672 | System.Security.Cryptography.Primitives
+\PCManager\System.Security.Cryptography.ProtectedData.dll | 37216 | System.Security.Cryptography.ProtectedData
+\PCManager\System.Security.Cryptography.X509Certificates.dll | 16736 | System.Security.Cryptography.X509Certificates
+\PCManager\System.Security.Cryptography.Xml.dll | 464696 | System.Security.Cryptography.Xml
+\PCManager\System.Security.dll | 18272 | System.Security
+\PCManager\System.Security.Permissions.dll | 186168 | System.Security.Permissions
+\PCManager\System.Security.Principal.dll | 15160 | System.Security.Principal
+\PCManager\System.Security.Principal.Windows.dll | 186208 | System.Security.Principal.Windows
+\PCManager\System.Security.SecureString.dll | 15160 | System.Security.SecureString
+\PCManager\System.ServiceModel.Web.dll | 16696 | System.ServiceModel.Web
+\PCManager\System.ServiceProcess.Core.dll | 59192 | System.ServiceProcess
+\PCManager\System.ServiceProcess.dll | 15672 | System.ServiceProcess
+\PCManager\System.ServiceProcess.ServiceController.dll | 87352 | System.ServiceProcess.ServiceController
+\PCManager\System.Text.Encoding.CodePages.dll | 862008 | System.Text.Encoding.CodePages
+\PCManager\System.Text.Encoding.dll | 15672 | System.Text.Encoding
+\PCManager\System.Text.Encoding.Extensions.dll | 15672 | System.Text.Encoding.Extensions
+\PCManager\System.Text.Encodings.Web.dll | 70496 | System.Text.Encodings.Web
+\PCManager\System.Text.Json.dll | 643424 | System.Text.Json
+\PCManager\System.Text.RegularExpressions.dll | 1021792 | System.Text.RegularExpressions
+\PCManager\System.Threading.AccessControl.dll | 83768 | System.Threading.AccessControl
+\PCManager\System.Threading.Channels.dll | 132920 | System.Threading.Channels
+\PCManager\System.Threading.dll | 83768 | System.Threading
+\PCManager\System.Threading.Overlapped.dll | 15672 | System.Threading.Overlapped
+\PCManager\System.Threading.Tasks.Dataflow.dll | 489272 | System.Threading.Tasks.Dataflow
+\PCManager\System.Threading.Tasks.dll | 16696 | System.Threading.Tasks
+\PCManager\System.Threading.Tasks.Extensions.dll | 15672 | System.Threading.Tasks.Extensions
+\PCManager\System.Threading.Tasks.Parallel.dll | 132920 | System.Threading.Tasks.Parallel
+\PCManager\System.Threading.Thread.dll | 15672 | System.Threading.Thread
+\PCManager\System.Threading.ThreadPool.dll | 15672 | System.Threading.ThreadPool
+\PCManager\System.Threading.Timer.dll | 15160 | System.Threading.Timer
+\PCManager\System.Transactions.dll | 16184 | System.Transactions
+\PCManager\System.Transactions.Local.dll | 661304 | System.Transactions.Local
+\PCManager\System.ValueTuple.dll | 15160 | System.ValueTuple
+\PCManager\System.Web.dll | 15200 | System.Web
+\PCManager\System.Web.HttpUtility.dll | 59192 | System.Web.HttpUtility
+\PCManager\System.Windows.Controls.Ribbon.dll | 1451832 | System.Windows.Controls.Ribbon
+\PCManager\System.Windows.dll | 15672 | System.Windows
+\PCManager\System.Windows.Extensions.dll | 116576 | System.Windows.Extensions
+\PCManager\System.Windows.Forms.Design.dll | 3131904 | System.Windows.Forms.Design
+\PCManager\System.Windows.Forms.Design.Editors.dll | 16184 | System.Windows.Forms.Design.Editors
+\PCManager\System.Windows.Forms.dll | 5438464 | System.Windows.Forms
+\PCManager\System.Windows.Forms.Primitives.dll | 3012408 | System.Windows.Forms.Primitives
+\PCManager\System.Windows.Input.Manipulations.dll | 137016 | System.Windows.Input.Manipulations
+\PCManager\System.Windows.Presentation.dll | 30560 | System.Windows.Presentation
+\PCManager\System.Xaml.dll | 1423200 | System.Xaml
+\PCManager\System.Xml.dll | 23392 | System.Xml
+\PCManager\System.Xml.Linq.dll | 15672 | System.Xml.Linq
+\PCManager\System.Xml.ReaderWriter.dll | 21816 | System.Xml.ReaderWriter
+\PCManager\System.Xml.Serialization.dll | 16184 | System.Xml.Serialization
+\PCManager\System.Xml.XDocument.dll | 15712 | System.Xml.XDocument
+\PCManager\System.Xml.XmlDocument.dll | 15672 | System.Xml.XmlDocument
+\PCManager\System.Xml.XmlSerializer.dll | 17720 | System.Xml.XmlSerializer
+\PCManager\System.Xml.XPath.dll | 15672 | System.Xml.XPath
+\PCManager\System.Xml.XPath.XDocument.dll | 30520 | System.Xml.XPath.XDocument
+\PCManager\ThirdPartyNotices.txt | 91363 | 
+\PCManager\TraceReloggerLib.dll | 17208 |  
+\PCManager\UIAutomationClient.dll | 415544 | UIAutomationClient
+\PCManager\UIAutomationClientSideProviders.dll | 870200 | UIAutomationClientSideProviders
+\PCManager\UIAutomationProvider.dll | 59192 | UIAutomationProvider
+\PCManager\UIAutomationTypes.dll | 313184 | UIAutomationTypes
+\PCManager\UserFeedback.Schema.dll | 20792 | UserFeedback.Schema
+\PCManager\Validation.dll | 25912 | Validation
+\PCManager\vcruntime140_cor3.dll | 113976 | Microsoft® C Runtime Library
+\PCManager\Vortice.Direct3D11.dll | 362848 | Vortice.Direct3D11
+\PCManager\Vortice.DirectX.dll | 380728 | Vortice.DirectX
+\PCManager\Vortice.DXGI.dll | 101688 | Vortice.DXGI
+\PCManager\Vortice.Mathematics.dll | 133944 | Vortice.Mathematics
+\PCManager\WebView2Loader.dll | 160056 | Microsoft Edge Embedded Browser WebView Loader
+\PCManager\WindowsBase.dll | 2254648 | WindowsBase
+\PCManager\WindowsFormsIntegration.dll | 210744 | WindowsFormsIntegration
+\PCManager\WinRT.Host.Shim.dll | 17720 | WinRT.Host.Shim
+\PCManager\WinRT.Runtime.dll | 528696 | C#/WinRT Runtime v2.2.0.241111.1
+\PCManager\wpfgfx_cor3.dll | 1955640 | wpfgfx
+\PCManager\amd64\KernelTraceControl.dll | 268088 | Performance Analyzer Kernel Tracing Control Library
+\PCManager\amd64\msdia140.dll | 1807160 | Microsoft® Debug Information Accessor
+\PCManager\driver\ahflt.cat | 11205 | 
+\PCManager\driver\ahflt.inf | 2490 | 
+\PCManager\driver\ahflt.sys | 44680 | AntiHack Filter Driver
+\PCManager\driver\ClawFlt.cat | 11239 | 
+\PCManager\driver\ClawFlt.inf | 2102 | 
+\PCManager\driver\ClawFlt.sys | 77296 | Claw Security File System Minifilter Driver
+\PCManager\driver\ClawNet.cat | 11240 | 
+\PCManager\driver\ClawNet.inf | 1326 | 
+\PCManager\driver\ClawNet.sys | 81352 | Claw Security Network Filter Driver
+\PCManager\es-MX\MSPCManager.resources.dll | 34616 | MSPCManager
+\PCManager\hi-IN\MSPCManager.resources.dll | 42808 | MSPCManager
+\PCManager\id-ID\MSPCManager.resources.dll | 34104 | MSPCManager
+\PCManager\ja-JP\MSPCManager.resources.dll | 36664 | MSPCManager
+\PCManager\ko-KR\MSPCManager.resources.dll | 34616 | MSPCManager
+\PCManager\ProviderAssets\PCM_Icon.png | 43218 | 
+\PCManager\ProviderAssets\StoreLogo.png | 2996 | 
+\PCManager\pt-BR\MSPCManager.resources.dll | 34656 | MSPCManager
+\PCManager\ru-RU\MSPCManager.resources.dll | 39224 | MSPCManager
+\PCManager\runtimes\win-x64\native\WebView2Loader.dll | 160056 | Microsoft Edge Embedded Browser WebView Loader
+\PCManager\Templates\PCManagerTemplate.json | 13289 | 
+\PCManager\tr-TR\MSPCManager.resources.dll | 34616 | MSPCManager
+\PCManager\zh-CN\MSPCManager.resources.dll | 34104 | MSPCManager
+\PCManager\zh-TW\MSPCManager.resources.dll | 34104 | MSPCManager

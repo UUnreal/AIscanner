@@ -1,0 +1,4 @@
+app: App | PCManager\MSPCManager.exe | Windows.FullTrustApplication
+app: PCManagerCore | PCManager\MSPCManagerCore.exe | Windows.FullTrustApplication
+app: PCManagerService | PCManager\MSPCManagerService.exe | Windows.FullTrustApplication
+app: PCMWidgetProvider | PCManager\MSPCManagerWidget.exe | Windows.FullTrustApplication

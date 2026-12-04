@@ -1,0 +1,1 @@
+5536 | WindowsTerminal | vindu: C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent

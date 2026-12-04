@@ -1,0 +1,3 @@
+1448 | forelder 948 | MSPCManagerService.exe | NT AUTHORITY\SYSTEM | elevated (type 1) | 170 MB | sesjon 0 | "C:\Program Files\WindowsApps\Microsoft.MicrosoftPCManager_3.23.4.0_x64__8wekyb3d8bbwe\PCManager\MSPCManagerService.exe"
+2532 | forelder 936 | MSPCManager.exe | runnervmop6rv\runneradmin | elevated (type 1) | 257 MB | sesjon 2 | "C:\Program Files\WindowsApps\Microsoft.MicrosoftPCManager_3.23.4.0_x64__8wekyb3d8bbwe\PCManager\MSPCManager.exe" 
+7420 | forelder 8220 | MSPCManagerCore.exe | runnervmop6rv\runneradmin | elevated (type 1) | 149 MB | sesjon 2 | "C:\Program Files\WindowsApps\Microsoft.MicrosoftPCManager_3.23.4.0_x64__8wekyb3d8bbwe\PCManager\MSPCManagerCore.exe"  

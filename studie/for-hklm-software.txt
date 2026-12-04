@@ -1,0 +1,31 @@
+7-Zip
+Classes
+Clients
+DefaultUserEnvironment
+dotnet
+GitForWindows
+GitHub
+Google
+ImageMagick
+Intel
+Kitware
+Microsoft
+MongoDB
+Mozilla
+mozilla.org
+MySQL AB
+Node.js
+ODBC
+OEM
+OpenDTrace
+OpenSSH
+Partner
+Policies
+PostgreSQL
+PostgreSQL Global Development Group
+Python
+R-core
+RegisteredApplications
+Setup
+Unity Technologies
+Wow6432Node

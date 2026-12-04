@@ -1,0 +1,259 @@
+ALG | Application Layer Gateway Service | Manual | Stopped
+Apache | Apache | Disabled | Stopped
+AppHostSvc | Application Host Helper Service | Automatic | Running
+AppIDSvc | Application Identity | Manual | Stopped
+Appinfo | Application Information | Manual | Running
+AppMgmt | Application Management | Manual | Stopped
+AppReadiness | App Readiness | Manual | Running
+AppVClient | Microsoft App-V Client | Disabled | Stopped
+AppXSvc | AppX Deployment Service (AppXSVC) | Automatic | Running
+aspnet_state | ASP.NET State Service | Manual | Stopped
+AudioEndpointBuilder | Windows Audio Endpoint Builder | Automatic | Running
+Audiosrv | Windows Audio | Automatic | Running
+AxInstSV | ActiveX Installer (AxInstSV) | Manual | Stopped
+BDESVC | BitLocker Drive Encryption Service | Manual | Stopped
+BFE | Base Filtering Engine | Automatic | Running
+BITS | Background Intelligent Transfer Service | Manual | Stopped
+BluetoothUserService_d3ea2 | Bluetooth User Support Service_d3ea2 | Manual | Stopped
+BrokerInfrastructure | Background Tasks Infrastructure Service | Automatic | Running
+BTAGService | Bluetooth Audio Gateway Service | Manual | Stopped
+BthAvctpSvc | AVCTP service | Manual | Stopped
+bthserv | Bluetooth Support Service | Manual | Stopped
+camsvc | Capability Access Manager Service | Automatic | Running
+CaptureService_d3ea2 | CaptureService_d3ea2 | Manual | Stopped
+cbdhsvc_d3ea2 | Clipboard User Service_d3ea2 | Automatic | Running
+CDPSvc | Connected Devices Platform Service | Automatic | Running
+CertPropSvc | Certificate Propagation | Manual | Running
+ClipSVC | Client License Service (ClipSVC) | Manual | Running
+CloudBackupRestoreSvc_d3ea2 | Cloud Backup and Restore Service_d3ea2 | Manual | Stopped
+COMSysApp | COM+ System Application | Manual | Stopped
+ConsentUxUserSvc_d3ea2 | ConsentUX User Service_d3ea2 | Manual | Stopped
+CoreMessagingRegistrar | CoreMessaging | Automatic | Running
+CredentialEnrollmentManagerUserSvc_d3ea2 | CredentialEnrollmentManagerUserSvc_d3ea2 | Manual | Stopped
+CryptSvc | Cryptographic Services | Automatic | Running
+CscService | Offline Files | Disabled | Stopped
+DcomLaunch | DCOM Server Process Launcher | Automatic | Running
+dcsvc | Declared Configuration(DC) service | Manual | Stopped
+defragsvc | Optimize drives | Manual | Stopped
+DeviceAssociationBrokerSvc_d3ea2 | DeviceAssociationBroker_d3ea2 | Manual | Stopped
+DeviceAssociationService | Device Association Service | Manual | Stopped
+DeviceInstall | Device Install Service | Manual | Stopped
+DevicePickerUserSvc_d3ea2 | DevicePicker_d3ea2 | Manual | Stopped
+DevicesFlowUserSvc_d3ea2 | DevicesFlow_d3ea2 | Manual | Stopped
+DevQueryBroker | DevQuery Background Discovery Broker | Manual | Stopped
+Dhcp | DHCP Client | Automatic | Running
+DiagTrack | Connected User Experiences and Telemetry | Disabled | Stopped
+DispBrokerDesktopSvc | Display Policy Service | Automatic | Running
+DisplayEnhancementService | Display Enhancement Service | Manual | Stopped
+DmEnrollmentSvc | Device Management Enrollment Service | Manual | Stopped
+dmwappushservice | Device Management Wireless Application Protocol (WAP) Push message Routing Service | Manual | Stopped
+Dnscache | DNS Client | Automatic | Running
+docker | Docker Engine | Automatic | Running
+DoSvc | Delivery Optimization | Manual | Running
+dot3svc | Wired AutoConfig | Manual | Stopped
+DPS | Diagnostic Policy Service | Automatic | Running
+DsmSvc | Device Setup Manager | Manual | Stopped
+DsSvc | Data Sharing Service | Manual | Stopped
+EapHost | Extensible Authentication Protocol | Manual | Stopped
+edgeupdate | Microsoft Edge Update Service (edgeupdate) | Automatic | Stopped
+edgeupdatem | Microsoft Edge Update Service (edgeupdatem) | Manual | Stopped
+EFS | Encrypting File System (EFS) | Manual | Stopped
+embeddedmode | Embedded Mode | Manual | Stopped
+EntAppSvc | Enterprise App Management Service | Manual | Stopped
+EventLog | Windows Event Log | Automatic | Running
+EventSystem | COM+ Event System | Automatic | Running
+FabricHostSvc | Service Fabric Host Service | Manual | Stopped
+fdPHost | Function Discovery Provider Host | Manual | Stopped
+FDResPub | Function Discovery Resource Publication | Manual | Stopped
+FontCache | Windows Font Cache Service | Automatic | Running
+FontCache3.0.0.0 | Windows Presentation Foundation Font Cache 3.0.0.0 | Manual | Stopped
+FrameServer | Windows Camera Frame Server | Manual | Stopped
+FrameServerMonitor | Windows Camera Frame Server Monitor | Manual | Stopped
+GameInputSvc | GameInput Service | Manual | Stopped
+GoogleChromeElevationService | Google Chrome Elevation Service (GoogleChromeElevationService) | Manual | Stopped
+GoogleUpdaterInternalService159.0.8140.0 | Google Updater Internal Service (GoogleUpdaterInternalService159.0.8140.0) | Disabled | Stopped
+GoogleUpdaterService159.0.8140.0 | Google Updater Service (GoogleUpdaterService159.0.8140.0) | Disabled | Stopped
+gpsvc | Group Policy Client | Automatic | Running
+GraphicsPerfSvc | GraphicsPerfSvc | Manual | Stopped
+HgClientService | Host Guardian Client Service | Manual | Stopped
+hidserv | Human Interface Device Service | Manual | Stopped
+hns | Host Network Service | Manual | Running
+hpatchmon | Hotpatch Monitoring Service | Manual | Stopped
+HvHost | HV Host Service | Manual | Running
+IKEEXT | IKE and AuthIP IPsec Keying Modules | Manual | Stopped
+InstallService | Microsoft Store Install Service | Manual | Running
+InventorySvc | Inventory and Compatibility Appraisal service | Disabled | Stopped
+iphlpsvc | IP Helper | Automatic | Running
+KeyIso | CNG Key Isolation | Manual | Running
+KPSSVC | KDC Proxy Server service (KPS) | Manual | Stopped
+KtmRm | KtmRm for Distributed Transaction Coordinator | Manual | Stopped
+LanmanServer | Server | Automatic | Running
+LanmanWorkstation | Workstation | Automatic | Running
+lfsvc | Geolocation Service | Manual | Stopped
+LicenseManager | Windows License Manager Service | Manual | Running
+lltdsvc | Link-Layer Topology Discovery Mapper | Manual | Stopped
+lmhosts | TCP/IP NetBIOS Helper | Manual | Running
+LocalKdc | Kerberos Local Key Distribution Center | Manual | Stopped
+LSM | Local Session Manager | Automatic | Running
+LxpSvc | Language Experience Service | Manual | Stopped
+MapsBroker | Downloaded Maps Manager | Disabled | Stopped
+McpManagementService | McpManagementService | Manual | Stopped
+MDCoreSvc | Microsoft Defender Core Service | Automatic | Running
+MicrosoftEdgeElevationService | Microsoft Edge Elevation Service (MicrosoftEdgeElevationService) | Manual | Stopped
+MongoDB | MongoDB Server (MongoDB) | Disabled | Stopped
+MozillaMaintenance | Mozilla Maintenance Service | Manual | Stopped
+mpssvc | Windows Defender Firewall | Automatic | Running
+MSDTC | Distributed Transaction Coordinator | Automatic | Running
+MSiSCSI | Microsoft iSCSI Initiator Service | Manual | Stopped
+msiserver | Windows Installer | Manual | Stopped
+MSMQ | Message Queuing | Automatic | Running
+NaturalAuthentication | Natural Authentication | Manual | Stopped
+NcaSvc | Network Connectivity Assistant | Manual | Stopped
+NcbService | Network Connection Broker | Manual | Running
+Netlogon | Netlogon | Manual | Stopped
+Netman | Network Connections | Manual | Stopped
+NetMsmqActivator | Net.Msmq Listener Adapter | Automatic | Running
+NetPipeActivator | Net.Pipe Listener Adapter | Automatic | Running
+netprofm | Network List Service | Manual | Running
+NetSetupSvc | Network Setup Service | Manual | Running
+NetTcpActivator | Net.Tcp Listener Adapter | Automatic | Running
+NetTcpPortSharing | Net.Tcp Port Sharing Service | Manual | Running
+NgcCtnrSvc | Microsoft Passport Container | Manual | Running
+NgcSvc | Microsoft Passport | Manual | Stopped
+nginx | nginx | Disabled | Stopped
+NlaSvc | Network Location Awareness | Manual | Stopped
+NPSMSvc_d3ea2 | Now Playing Session Manager Service_d3ea2 | Manual | Stopped
+nsi | Network Store Interface Service | Automatic | Running
+nvagent | Network Virtualization Service | Manual | Running
+P9RdrService_d3ea2 | P9RdrService_d3ea2 | Manual | Stopped
+PcaSvc | Program Compatibility Assistant Service | Manual | Running
+PerfHost | Performance Counter DLL Host | Manual | Stopped
+pla | Performance Logs & Alerts | Manual | Running
+PlugPlay | Plug and Play | Manual | Running
+PolicyAgent | IPsec Policy Agent | Manual | Stopped
+postgresql-x64-17 | postgresql-x64-17 - PostgreSQL Server 17 | Disabled | Stopped
+Power | Power | Automatic | Running
+PrintDeviceConfigurationService | Print Device Configuration Service | Manual | Stopped
+PrintNotify | Printer Extensions and Notifications | Manual | Stopped
+PrintScanBrokerService | PrintScanBrokerService | Manual | Stopped
+PrintWorkflowUserSvc_d3ea2 | PrintWorkflow_d3ea2 | Manual | Stopped
+ProfSvc | User Profile Service | Automatic | Running
+PushToInstall | Windows PushToInstall Service | Manual | Stopped
+QWAVE | Quality Windows Audio Video Experience | Manual | Stopped
+RasAuto | Remote Access Auto Connection Manager | Manual | Stopped
+RasMan | Remote Access Connection Manager | Manual | Stopped
+RdAgent | RdAgent | Automatic | Running
+refsdedupsvc | ReFS Dedup Service | Manual | Stopped
+RemoteAccess | Routing and Remote Access | Disabled | Stopped
+RemoteRegistry | Remote Registry | Automatic | Running
+RmSvc | Radio Management Service | Manual | Running
+RpcEptMapper | RPC Endpoint Mapper | Automatic | Running
+RpcLocator | Remote Procedure Call (RPC) Locator | Manual | Stopped
+RpcSs | Remote Procedure Call (RPC) | Automatic | Running
+RSoPProv | Resultant Set of Policy Provider | Manual | Stopped
+sacsvr | Special Administration Console Helper | Manual | Running
+SamSs | Security Accounts Manager | Automatic | Running
+SCardSvr | Smart Card | Manual | Stopped
+ScDeviceEnum | Smart Card Device Enumeration Service | Manual | Stopped
+Schedule | Task Scheduler | Automatic | Running
+SCPolicySvc | Smart Card Removal Policy | Manual | Stopped
+seclogon | Secondary Logon | Manual | Running
+SecurityHealthService | Windows Security Service | Manual | Running
+SEMgrSvc | Payments and NFC/SE Manager | Manual | Stopped
+SENS | System Event Notification Service | Automatic | Running
+Sense | Windows Defender Advanced Threat Protection Service | Manual | Stopped
+SensorDataService | Sensor Data Service | Manual | Stopped
+SensorService | Sensor Service | Manual | Stopped
+SensrSvc | Sensor Monitoring Service | Manual | Stopped
+SessionEnv | Remote Desktop Configuration | Manual | Running
+SharedAccess | Internet Connection Sharing (ICS) | Manual | Running
+ShellHWDetection | Shell Hardware Detection | Automatic | Running
+shpamsvc | Shared PC Account Manager | Disabled | Stopped
+smphost | Microsoft Storage Spaces SMP | Manual | Running
+SNMPTrap | SNMP Trap | Manual | Stopped
+Spooler | Print Spooler | Automatic | Running
+sppsvc | Software Protection | Automatic | Stopped
+SQLWriter | SQL Server VSS Writer | Automatic | Running
+SSDPSRV | SSDP Discovery | Disabled | Stopped
+ssh-agent | OpenSSH Authentication Agent | Disabled | Stopped
+sshd | OpenSSH SSH Server | Automatic | Running
+SstpSvc | Secure Socket Tunneling Protocol Service | Manual | Stopped
+StateRepository | State Repository Service | Automatic | Running
+StiSvc | Windows Image Acquisition (WIA) | Manual | Stopped
+StorSvc | Storage Service | Automatic | Running
+svsvc | Spot Verifier | Manual | Stopped
+swprv | Microsoft Software Shadow Copy Provider | Manual | Stopped
+SysMain | SysMain | Disabled | Stopped
+SystemEventsBroker | System Events Broker | Automatic | Running
+tapisrv | Telephony | Manual | Stopped
+TermService | Remote Desktop Services | Manual | Running
+TextInputManagementService | Text Input Management Service | Automatic | Running
+Themes | Themes | Automatic | Running
+TieringEngineService | Storage Tiers Management | Manual | Stopped
+TimeBrokerSvc | Time Broker | Manual | Running
+TokenBroker | Web Account Manager | Manual | Running
+TrkWks | Distributed Link Tracking Client | Automatic | Running
+TrustedInstaller | Windows Modules Installer | Manual | Stopped
+tzautoupdate | Auto Time Zone Updater | Disabled | Stopped
+UALSVC | User Access Logging Service | Automatic | Running
+UdkUserSvc_d3ea2 | Udk User Service_d3ea2 | Manual | Running
+UevAgentService | User Experience Virtualization Service | Disabled | Stopped
+UmRdpService | Remote Desktop Services UserMode Port Redirector | Manual | Running
+upnphost | UPnP Device Host | Disabled | Stopped
+UserManager | User Manager | Automatic | Running
+UsoSvc | Update Orchestrator Service | Automatic | Running
+VaultSvc | Credential Manager | Manual | Running
+vds | Virtual Disk | Manual | Stopped
+vmcompute | Hyper-V Host Compute Service | Manual | Running
+vmicguestinterface | Hyper-V Guest Service Interface | Manual | Stopped
+vmicheartbeat | Hyper-V Heartbeat Service | Manual | Running
+vmickvpexchange | Hyper-V Data Exchange Service | Manual | Running
+vmicrdv | Hyper-V Remote Desktop Virtualization Service | Manual | Stopped
+vmicshutdown | Hyper-V Guest Shutdown Service | Manual | Running
+vmictimesync | Hyper-V Time Synchronization Service | Manual | Running
+vmicvmsession | Hyper-V PowerShell Direct Service | Manual | Stopped
+vmicvss | Hyper-V Volume Shadow Copy Requestor | Manual | Stopped
+vmms | Hyper-V Virtual Machine Management | Automatic | Running
+VSInstallerElevationService | Visual Studio Installer Elevation Service | Manual | Stopped
+VSS | Volume Shadow Copy | Manual | Stopped
+VSStandardCollectorService150 | Visual Studio Standard Collector Service 150 | Manual | Stopped
+W32Time | Windows Time | Automatic | Running
+w3logsvc | W3C Logging Service | Manual | Stopped
+W3SVC | World Wide Web Publishing Service | Automatic | Running
+WaaSMedicSvc | WaaSMedicSvc | Manual | Stopped
+WalletService | WalletService | Manual | Stopped
+WarpJITSvc | Warp JIT Service | Manual | Stopped
+WAS | Windows Process Activation Service | Manual | Running
+WbioSrvc | Windows Biometric Service | Manual | Stopped
+Wcmsvc | Windows Connection Manager | Automatic | Running
+wcncsvc | Windows Connect Now - Config Registrar | Manual | Stopped
+WdiServiceHost | Diagnostic Service Host | Manual | Stopped
+WdiSystemHost | Diagnostic System Host | Manual | Running
+WdNisSvc | Microsoft Defender Antivirus Network Inspection Service | Manual | Stopped
+Wecsvc | Windows Event Collector | Manual | Stopped
+WEPHOSTSVC | Windows Encryption Provider Host Service | Manual | Stopped
+wercplsupport | Problem Reports Control Panel Support | Manual | Stopped
+WerSvc | Windows Error Reporting Service | Manual | Stopped
+WFDSConMgrSvc | Wi-Fi Direct Services Connection Manager Service | Manual | Stopped
+WiaRpc | Still Image Acquisition Events | Manual | Stopped
+WinDefend | Microsoft Defender Antivirus Service | Automatic | Running
+WindowsAzureGuestAgent | Windows Azure Guest Agent | Automatic | Running
+WinHttpAutoProxySvc | WinHTTP Web Proxy Auto-Discovery Service | Manual | Running
+Winmgmt | Windows Management Instrumentation | Automatic | Running
+WinRM | Windows Remote Management (WS-Management) | Automatic | Running
+wisvc | Windows Insider Service | Manual | Stopped
+WlanSvc | WLAN AutoConfig | Manual | Stopped
+wlidsvc | Microsoft Account Sign-in Assistant | Manual | Running
+WManSvc | Windows Management Service | Manual | Stopped
+wmiApSrv | WMI Performance Adapter | Manual | Stopped
+WMPNetworkSvc | Windows Media Player Network Sharing Service | Manual | Stopped
+workfolderssvc | Work Folders | Manual | Stopped
+WPDBusEnum | Portable Device Enumerator Service | Manual | Stopped
+WpnService | Windows Push Notifications System Service | Automatic | Running
+WpnUserService_d3ea2 | Windows Push Notifications User Service_d3ea2 | Automatic | Running
+WSAIFabricSvc | WSAIFabricSvc | Automatic | Running
+WSearch | Windows Search | Disabled | Stopped
+WSLService | WSL Service | Automatic | Running
+wuauserv | Windows Update | Manual | Running
+XblAuthManager | Xbox Live Auth Manager | Manual | Stopped
+ZTHELPER | ZTDNS Helper service | Manual | Stopped

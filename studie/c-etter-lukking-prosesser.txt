@@ -1,0 +1,1 @@
+1448 | forelder 948 | MSPCManagerService.exe | NT AUTHORITY\SYSTEM | elevated (type 1) | 171 MB | sesjon 0 | "C:\Program Files\WindowsApps\Microsoft.MicrosoftPCManager_3.23.4.0_x64__8wekyb3d8bbwe\PCManager\MSPCManagerService.exe"
