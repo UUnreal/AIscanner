@@ -258,7 +258,7 @@ igjen etterpå. I vinduet vises resultatet når sjekkene er ferdige; lyttevindue
 revisjonsloggen oppdateres når det er gått. En teller slås av først når ingen (lyttingen, Nettverk, Følg med) bruker den.
 
 «Følg med» leser de samme tabellene hvert sekund for ett funn mens vinduet er åpent, og viser datamengden i et
-diagram. Det lagres ikke, logges ikke og forsvinner når haken tas bort eller programmet avsluttes. Mens vinduet ligger i systemkurven, står målingen stille. Bare TCP: UDP og QUIC
+diagram. Det lagres ikke, logges ikke og forsvinner når haken tas bort eller vinduet lukkes. Bare TCP: UDP og QUIC
 (HTTP/3) vises ikke.
 
 ### Nettverk (live)
@@ -297,7 +297,7 @@ på en kinesisk familie. Alt skal være OK; i 2.19.7 er det 104 av 104.
 ### Vakt (AI-agenter live)
 
 Nettverk → «AI-agenter» følger AI-agentene (Claude Code, Codex, Gemini CLI, Cursor og andre i kategorien
-«Skygge-AI (agent)») og alle programmene de starter, fra første søk mens vinduet vises. Legges vinduet i systemkurven (X, bare Store-utgaven), stopper Vakt, og den starter igjen når vinduet åpnes. Som administrator brukes én
+«Skygge-AI (agent)») og alle programmene de starter, fra første søk til vinduet lukkes. Som administrator brukes én
 sanntidsøkt mot Windows' egne hendelseskilder (`AISkanner-Vakt`: Kernel-Process, Kernel-File, Kernel-Network og
 DNS-Client), uten fil og uten driver. Uten administrator leses bare prosesslista hvert halve sekund, og filer og nett
 står som ikke sett.
@@ -313,7 +313,7 @@ hemmelighet (for eksempel `ssh` og `aws`), og agentens egen innlogging, gir inge
 
 Røde hendelser blir funn («AI-agent gjør noe kjent fra angrep») med regel, program, PID og tid. Kommandolinjen til et
 program agenten starter, leses mens det kjører, sammenlignes med reglene og kastes (samme bryter som Kommandolinjer).
-For filer ses bare navnet på fila som åpnes, aldri innholdet. Ingenting lagres; alt forsvinner ved Avslutt.
+For filer ses bare navnet på fila som åpnes, aldri innholdet. Ingenting lagres; alt forsvinner når vinduet lukkes.
 
 ## Hva den aldri leser
 

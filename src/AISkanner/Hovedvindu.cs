@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
@@ -75,18 +74,6 @@ public sealed class Hovedvindu : Form
         _web.DefaultBackgroundColor = BackColor;
         Controls.Add(_web);
         Load += async (_, _) => await StartAsync();
-        // Systemkurven bare i Store-utgaven (som Store-apper): X legger vinduet der. Exe-fila lukker helt på X, så den kan
-        // slettes med en gang (last ned, kjør, slett). --kurv: byggeløypa tester kurven med exe-fila.
-        if ((ErPakke() || args.Contains("--kurv")) && !args.Contains("--vindutest"))
-        {
-            _kurv = Kurv.Ikon(Icon, Text.Length > 63 ? Text.Substring(0, 63) : Text, () => _engelsk, VisFraKurv, Avslutt);
-            // Ny start av programmet: hent fram vinduet (lyttes på når vinduet finnes, så ingen beskjed går tapt)
-            HandleCreated += (_, _) =>
-            {
-                if (Kurv.Vis is { } vis && _visVent == null)
-                    _visVent = ThreadPool.RegisterWaitForSingleObject(vis, (_, _) => { try { BeginInvoke(new Action(VisFraKurv)); } catch (InvalidOperationException) { } }, null, -1, false);
-            };
-        }
         // Byggeløypa: kommer ikke «klar» fra siden innen 60 sekunder, er vinduet tomt eller hengt
         if (args.Contains("--vindutest"))
         {
@@ -121,7 +108,7 @@ public sealed class Hovedvindu : Form
                 "Denne PC-en mangler Microsoft Edge WebView2, som AI-skanneren trenger for å vise vinduet.\n\n" +
                 "Last den ned gratis fra Microsoft: https://developer.microsoft.com/microsoft-edge/webview2/",
                 "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            Avslutt();
+            Close();
             return;
         }
         catch (Exception x) when (!IsDisposed)
@@ -129,7 +116,7 @@ public sealed class Hovedvindu : Form
             // Annen feil i WebView2 (låst fil, tilgang nektet, ødelagt installasjon): forklar og lukk, aldri et tomt vindu
             Vis();
             MessageBox.Show(this, "AI-skanneren kunne ikke åpne vinduet (WebView2): " + x.Message, "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            Avslutt();
+            Close();
             return;
         }
         if (IsDisposed) return;
@@ -242,104 +229,17 @@ public sealed class Hovedvindu : Form
     }
 
     private System.Diagnostics.Stopwatch? _lukket;
-    private NotifyIcon? _kurv;
-    private RegisteredWaitHandle? _visVent;
-    private bool _avslutt;
-
-    /// <summary>Avslutter helt (Avslutt i kurvmenyen, feil ved oppstart, administrator-starten tar over).</summary>
-    private void Avslutt()
-    {
-        _avslutt = true;
-        if (!IsDisposed) Close();
-    }
-
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        // X (og Alt+F4) legger vinduet i systemkurven. Avslutt i menyen, utlogging og Windows som stenger avslutter.
-        if (_kurv != null && !_avslutt && e.CloseReason == CloseReason.UserClosing)
-        {
-            e.Cancel = true;
-            SkjulIKurv();
-            return;
-        }
-        base.OnFormClosing(e);
-    }
-
-    private void SkjulIKurv()
-    {
-        Hide();
-        Stille();
-    }
-
-    /// <summary>
-    /// Skjult vindu er stille: ingen målinger hvert sekund og ingen vakt. Et søk eller en lytting som pågår fullføres
-    /// først (brukeren startet det), så blir det stille. Resultatet ligger bare i minnet.
-    /// </summary>
-    private void Stille()
-    {
-        if (Visible || _avslutt || IsDisposed || _soker || _skanner?.LytterNa == true) return;
-        _nettverk?.Klokke.Stop();
-        foreach (var f in _folg.Values) f.Klokke.Stop();
-        StoppVakt();
-        // Nettleserdelen sover til vinduet vises igjen (mindre minne og ingen CPU)
-        _ = Sov();
-        async Task Sov() { try { if (_web.CoreWebView2 is { } w) await w.TrySuspendAsync(); } catch (Exception x) when (x is InvalidOperationException or COMException) { } }
-    }
-
-    private void VisFraKurv()
-    {
-        if (IsDisposed || _avslutt) return;
-        Vaakn();
-        Show();
-        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
-        try { Activate(); SetForegroundWindow(Handle); } catch { }
-        _nettverk?.Klokke.Start();
-        foreach (var f in _folg.Values) f.Klokke.Start();
-        // Vakten starter igjen fra nå; siden viser klokkeslettet den startet
-        if (_skanner != null && !_soker) StartVakt();
-    }
-
-    private void Vaakn()
-    {
-        try { if (_web.CoreWebView2 is { IsSuspended: true } w) w.Resume(); } catch (Exception x) when (x is InvalidOperationException or COMException) { }
-    }
-
-    /// <summary>Vakt følger AI-agentene mens vinduet vises (bare i minnet). Kobles til søket som vises.</summary>
-    private void StartVakt()
-    {
-        if (_vaktStart != null || _skanner is not { } s) return;
-        var start = _vaktStart = Task.Run(() => Vakt.Start(s, Kommandolinje.Tillatt(_regler, out _), Array.Empty<string>()));
-        _ = start.ContinueWith(t =>
-        {
-            // Stoppet før den kom i gang: StoppVakt avslutter den (også når vinduet er lukket og denne aldri kjører)
-            if (!ReferenceEquals(_vaktStart, t)) return;
-            _vakt = t.Result;
-            if (_skanner != null) _skanner.Vakt = _vakt;
-        }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.FromCurrentSynchronizationContext());
-    }
-
-    private void StoppVakt()
-    {
-        var start = _vaktStart;
-        _vaktStart = null;
-        _vakt?.Dispose(); _vakt = null;
-        if (_skanner != null) _skanner.Vakt = null;
-        if (start is { IsCompleted: false }) start.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
-    }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         // Vinduet forsvinner med en gang. Oppryddingen under (nettleserdelen avslutter, vindusdata slettes) skjer etterpå,
         // usynlig, i stedet for at et frosset vindu står på skjermen i opptil 3 sekunder.
         try { Hide(); } catch { }
-        _visVent?.Unregister(null); _visVent = null;
-        if (_kurv != null) { _kurv.Visible = false; _kurv.Dispose(); _kurv = null; }
-        // Navnet slippes før oppryddingen (opptil 2 s), så en ny start rett etter Avslutt åpner et nytt vindu
-        Kurv.Slipp();
         _lyttStopp?.Cancel();
         StoppAlleFolg();
         StoppNettverk();
-        StoppVakt();
+        _vakt?.Dispose(); _vakt = null;
+        if (_vaktStart is { IsCompleted: false } vs) vs.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
         base.OnFormClosed(e);
         // Venter på at nettleserdelen faktisk har avsluttet (høyst 2 s), og rydder så én gang. WebView2Loader.dll er lastet
         // i denne prosessen og kan ikke slettes før den avslutter; den mappa ryddes ved neste start. (Før: prøvde i 3 s hver gang.)
@@ -414,11 +314,7 @@ public sealed class Hovedvindu : Form
         catch (Exception x) { Console.WriteLine($"VINDUTEST FEILET: {x.Message}"); Environment.Exit(1); }
     }
 
-    private void Send(object melding)
-    {
-        Vaakn();
-        _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(melding, Json));
-    }
+    private void Send(object melding) => _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(melding, Json));
 
     private async Task MottaAsync(string json)
     {
@@ -506,8 +402,8 @@ public sealed class Hovedvindu : Form
             fremdrift.Start();
             // Vakt: følger AI-agentene live fra første søk til vinduet lukkes (bare i minnet)
             // Startes i bakgrunnen, så søket ikke venter på den
-            if (_vakt != null) aktiv.Vakt = _vakt;
-            else StartVakt();
+            _vaktStart ??= Task.Run(() => Vakt.Start(aktiv, Kommandolinje.Tillatt(_regler, out _), Array.Empty<string>()));
+            _ = _vaktStart.ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion) aktiv.Vakt = _vakt = t.Result; }, TaskScheduler.Default);
             _resultat = await Task.Run(() => _skanner.KjorAsync());
             _ = LagLogg();
             fremdrift.Stop();
@@ -526,7 +422,6 @@ public sealed class Hovedvindu : Form
         finally { _soker = false; }
         var skanner = _skanner!;
         if (skanner.LytterNa) _ = LyttFerdigAsync(skanner);
-        else Stille();
     }
 
     /// <summary>
@@ -551,7 +446,6 @@ public sealed class Hovedvindu : Form
             System.Diagnostics.Debug.WriteLine($"Lytting feilet: {e.Message}");
             if (_skanner == skanner && !_soker) { if (_revisjon) SkrivRevisjon(null); SendResultat(behold: true); }
         }
-        finally { Stille(); }
     }
 
     /// <summary>Sender funnene til vinduet på valgt språk. Brukes etter søket og når brukeren bytter språk.</summary>
@@ -684,7 +578,7 @@ public sealed class Hovedvindu : Form
                 Verb = "runas",
             });
             // Venter i bakgrunnen, så vinduet ikke henger. Kommer det nye vinduet aldri (feil ved oppstart), blir dette stående.
-            ThreadPool.RegisterWaitForSingleObject(klar, (_, tidenGikk) => { if (!tidenGikk) try { BeginInvoke(new Action(Avslutt)); } catch { } klar!.Dispose(); }, null, TimeSpan.FromSeconds(60), true);
+            ThreadPool.RegisterWaitForSingleObject(klar, (_, tidenGikk) => { if (!tidenGikk) try { BeginInvoke(new Action(Close)); } catch { } klar!.Dispose(); }, null, TimeSpan.FromSeconds(60), true);
         }
         catch (System.ComponentModel.Win32Exception x)
         {
