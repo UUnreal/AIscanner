@@ -151,18 +151,19 @@ jobs:
           '@
           $A = [System.Windows.Automation.AutomationElement]; $S = [System.Windows.Automation.TreeScope]; $Alle = [System.Windows.Automation.Condition]::TrueCondition
           function Feil($t) { Write-Host "::error title=Kurvtest::$t"; Get-Process AISkanner -EA SilentlyContinue | Stop-Process -Force; exit 1 }
+          trap { Feil "unntak: $($_.Exception.Message) (linje $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line.Trim()))" }
           function Bilde($navn) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
             [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $bmp.Save("vindutest-kurv-$navn.png") }
           # Menyvalg i den åpne kurvmenyen (#32768). Prøver i opptil 5 s og skriver det som finnes.
           function Valg($navn) {
             for ($n = 0; $n -lt 10; $n++) {
               $alle = @($A::RootElement.FindAll($S::Children, $Alle)) | Where-Object { $_.Current.ClassName -eq '#32768' }
-              $funnet = @(foreach ($m in $alle) { @($m.FindAll($S::Descendants, $Alle)) })
-              $v = $funnet | Where-Object { $_.Current.Name -in $navn } | Select-Object -First 1
+              $funnet = @(foreach ($m in $alle) { try { @($m.FindAll($S::Descendants, $Alle)) } catch { } })
+              $v = $funnet | Where-Object { try { $_.Current.Name -in $navn } catch { $false } } | Select-Object -First 1
               if ($v) { Write-Host "::notice title=Kurvtest::Meny: $(($funnet | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) -join ' | ')"; return $v }
               Start-Sleep -Milliseconds 500
             }
-            Write-Host "::notice title=Kurvtest::Menyvinduer: $($alle.Count), innhold: $(($funnet | ForEach-Object { "$($_.Current.ControlType.ProgrammaticName)=$($_.Current.Name)" }) -join ' | ')"
+            Write-Host "::notice title=Kurvtest::Menyvinduer: $(@($alle).Count), innhold: $(($funnet | ForEach-Object { try { $_.Current.Name } catch { '?' } }) -join ' | ')"
             return $null
           }
           function Ikon {
