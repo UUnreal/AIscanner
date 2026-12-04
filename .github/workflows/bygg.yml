@@ -163,8 +163,10 @@ jobs:
               $i = @($o.FindAll($S::Descendants, $Alle)) | Where-Object { $_.Current.Name -like 'AI-skanner*' } | Select-Object -First 1; if ($i) { return $i } }
             return $null
           }
+          # Startes uten skall (som vindutesten): fila er merket «fra Internett», og skallet ville vist Windows' sikkerhetsspørsmål
+          function Start-Skanner { $i = New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path lastetest/AISkanner.exe).Path; $i.UseShellExecute = $false; [System.Diagnostics.Process]::Start($i) }
           Write-Host '::notice title=Kurvtest::starter'
-          $p = Start-Process lastetest/AISkanner.exe -PassThru
+          $p = Start-Skanner
           $h = [IntPtr]::Zero
           for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
           if ($h -eq [IntPtr]::Zero) { Feil 'vinduet kom ikke' }
@@ -197,7 +199,7 @@ jobs:
           Bilde 'apnet'
           # 3) Ny start mens programmet kjører: henter fram samme vindu og avslutter selv
           [W]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep 3
-          $q = Start-Process lastetest/AISkanner.exe -PassThru
+          $q = Start-Skanner
           if (-not $q.WaitForExit(15000)) { Feil 'andre start avsluttet ikke (to instanser)' }
           Start-Sleep 2
           if (-not [W]::IsWindowVisible($h)) { Feil 'andre start hentet ikke fram vinduet' }
