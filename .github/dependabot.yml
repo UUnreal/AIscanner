@@ -1,0 +1,10 @@
+# Holder de SHA-låste GitHub Actions oppdatert. Nye versjoner må ha vært ute i 7 dager før de foreslås.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5

@@ -6,7 +6,7 @@ med gratis sertifikat fra [SignPath.io](https://signpath.io). Til det er godkjen
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 - Alle exe-filer bygges automatisk av GitHub Actions fra kildekoden i dette repoet (`.github/workflows/bygg.yml`).
-- Signering skjer bare fra en versjonstag (`vX.Y.Z`) på `main`, etter at bygg- og sikkerhetsjobben er grønne.
+- Signering skjer bare når utgivelsen startes for hånd («Run workflow») på `main`, etter at bygg- og sikkerhetsjobben er grønne.
   Jobben `signering` sjekker at signaturen er gyldig og fra SignPath Foundation før utgivelsen lages.
 - Hver utgivelse må godkjennes manuelt før signering.
 - `main` og versjonstagger er låst: endringer bare via pull request med grønn byggeløype, ingen sletting eller omskriving.
