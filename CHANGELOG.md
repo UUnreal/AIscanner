@@ -23,6 +23,28 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.64.0] - 2026-12-04
+
+Oppfører seg som en app fra Microsoft Store (målt på Microsoft PC Manager i Windows-sandkassen). Skanneren,
+funnene og utseendet er uendret.
+
+### Lagt til
+- Systemkurven: X legger vinduet i kurven nede til høyre. Klikk på ikonet åpner vinduet igjen med samme resultat.
+  Høyreklikk gir Åpne og Avslutt. Avslutt (eller utlogging) avslutter helt, og først da er resultatet borte.
+- Én instans: startes programmet mens det kjører, hentes vinduet fram i stedet for et nytt.
+
+### Endret
+- Mens vinduet ligger i kurven er programmet stille: Nettverk og Følg med måler ikke, Vakt er stoppet og
+  nettleserdelen sover. Et søk eller en lytting som pågår, fullføres først. Vakt starter igjen når vinduet åpnes.
+- Ingen nettverk, ingen varsler, ingen autostart og ingenting lagret. Resultatet ligger bare i minnet.
+
+### Ikke testet
+- Windows 11 26H2 og Store-pakken på ekte PC (testet i sandkassen på Windows Server 2025).
+
+### Kjent grense
+- Bare exe-utgaven: etter søk som administrator kan en ny vanlig start gi et vindu til. Windows lar ikke en
+  vanlig prosess nå administrator-vinduet. Store-utgaven har ikke admin-søk.
+
 ## [2.63.2] - 2026-12-04
 
 Samme program som 2.63.1, utgitt på nytt som låst release. Ingen endringer i skanneren.
