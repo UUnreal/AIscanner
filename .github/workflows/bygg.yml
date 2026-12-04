@@ -181,7 +181,7 @@ jobs:
           if (-not $ikon) { Feil 'fant ikke ikonet i systemkurven' }
           Start-Sleep 6
           $skjult = [int]((Get-Process -Id $p.Id).WorkingSet64 / 1MB)
-          Write-Host "::notice title=Kurvtest::X: vinduet skjult, programmet kjorer, ikon "$($ikon.Current.Name)". Minne synlig $synlig MB, i kurven $skjult MB (bare AISkanner.exe)"
+          Write-Host "::notice title=Kurvtest::X: vinduet skjult, programmet kjorer, ikon '$($ikon.Current.Name)'. Minne synlig $synlig MB, i kurven $skjult MB (bare AISkanner.exe)"
           # 2) Høyreklikk: menyen viser Åpne/Avslutt (Open/Exit på engelsk Windows)
           $r = $ikon.Current.BoundingRectangle
           [W]::Klikk([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $true); Start-Sleep 2
