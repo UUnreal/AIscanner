@@ -173,10 +173,10 @@ jobs:
           Write-Host "::notice title=Kurvtest::vindu $h"
           Start-Sleep 6
           $synlig = [int]((Get-Process -Id $p.Id).WorkingSet64 / 1MB)
-          # 1) X (WM_CLOSE): vinduet skjules, programmet kjører videre, ikonet ligger i kurven
-          [W]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+          # 1) X (WM_SYSCOMMAND SC_CLOSE, det X og Alt+F4 sender; en rå WM_CLOSE er Oppgavebehandling og avslutter): vinduet skjules, programmet kjører videre, ikonet ligger i kurven
+          [W]::PostMessage($h, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) | Out-Null
           Start-Sleep 4
-          if ($p.HasExited) { Feil 'programmet avsluttet ved X i stedet for aa legge seg i kurven' }
+          if ($p.HasExited) { Bilde 'avsluttet'; Feil "programmet avsluttet ved X i stedet for aa legge seg i kurven (kode $($p.ExitCode), prosesser naa: $((Get-Process AISkanner -EA SilentlyContinue | ForEach-Object { $_.Id }) -join ','))" }
           if ([W]::IsWindowVisible($h)) { Feil 'vinduet er fortsatt synlig etter X' }
           Write-Host '::notice title=Kurvtest::X sendt, ser etter ikonet'
           $ikon = Ikon
@@ -198,7 +198,7 @@ jobs:
           if (-not [W]::IsWindowVisible($h)) { Feil 'Aapne i menyen viste ikke vinduet' }
           Bilde 'apnet'
           # 3) Ny start mens programmet kjører: henter fram samme vindu og avslutter selv
-          [W]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep 3
+          [W]::PostMessage($h, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero) | Out-Null; Start-Sleep 3
           $q = Start-Skanner
           if (-not $q.WaitForExit(15000)) { Feil 'andre start avsluttet ikke (to instanser)' }
           Start-Sleep 2
