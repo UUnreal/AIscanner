@@ -1,0 +1,22 @@
+﻿winget: Successfully installed
+etter installering autostart: PSR State=; Schemas State=; SplashScreen State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!App State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCManagerCore State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCManagerService State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCMWidgetProvider State=
+1-velkomst prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+trykket Â«» (invoke)
+etter Get started autostart: HAM State=; AUI State=; App State=; V1 State=; LU State=; PSR State=; Schemas State=; SplashScreen State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!App State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCManagerCore State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCManagerService State=; Microsoft.MicrosoftPCManager_8wekyb3d8bbwe!PCMWidgetProvider State=; WindowsMasterUI_Store State=2
+2-hovedvindu prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+valgte Â«»
+3-innstillinger prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+trykket Â«» (invoke)
+4-etter-X prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+5-etter-X-14s prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+trykket Â«» (invoke)
+kurvikon: Â«Microsoft PC ManagerÂ» 753,663,40,40
+7-hoyreklikk prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+fant ikke Â«»
+fant ikke Â«»
+8-venstreklikk prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+i kurven: MSPCManager CPU 47 ms/60 s, minne 273 MB
+i kurven: MSPCManagerCore CPU 203 ms/60 s, minne 162 MB
+i kurven: MSPCManagerService CPU 16 ms/60 s, minne 170 MB
+9-start-igjen prosesser: MSPCManager/1176, MSPCManagerCore/8100, MSPCManagerService/2988
+etter avinstallering: tjeneste= prosesser=0 ProgramData-igjen=True filer-igjen=87
