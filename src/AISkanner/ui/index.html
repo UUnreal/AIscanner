@@ -491,16 +491,6 @@
   .kortTopp { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .kortTopp h3 { font: 600 14px/20px var(--tekstFont); }
   .liveMerke { font: 600 11px/16px var(--tekstFont); color: var(--bla); background: var(--bla-myk); padding: 2px 8px; border-radius: 999px; }
-  /* Fast sjekkliste i samme rekkefølge hvert søk. Alltid fem linjer synlige: lista glir opp når sjekkene øverst er ferdige. */
-  .strom { height: 222px; overflow: hidden; }
-  .strom ul { list-style: none; transition: transform .45s cubic-bezier(.25,.6,.3,1); }
-  .strom li { display: flex; align-items: center; gap: 10px; height: 38px; margin-bottom: 8px; padding: 0 12px; border-radius: 12px; background: var(--flate); transition: opacity .3s ease; }
-  .strom li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .strom li b { font-weight: 400; color: var(--dempet); font-variant-numeric: tabular-nums; }
-  .strom i { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--dempet); opacity: .6; }
-  .strom li.gar i { border-color: var(--bla); background: var(--bla); opacity: 1; }
-  .strom li.ferdig i { border: 0; opacity: 1; background: var(--gronn-tekst); clip-path: polygon(14% 50%, 0 64%, 38% 100%, 100% 22%, 86% 8%, 38% 72%); border-radius: 0; }
-  .strom li.venter span { font-weight: 400; color: var(--dempet); }
 
   /* Resultat */
   #resultat { padding: 26px 32px 12px; max-width: none; gap: 16px; }
@@ -526,7 +516,8 @@
   body:not(.admin) .fanerad, body:not(.admin) .sjekkStripe, body:not(.admin) .sjekkDetalj { display: none !important; }
   .hoved { gap: 0; position: relative; }
   #listePanel, .hoved.delt #listePanel { flex: 1; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-  .liste { overflow-y: auto; padding: 2px 4px 16px 2px; margin: 0 -4px 0 -2px; }
+  .liste { overflow: hidden; padding: 2px 4px 16px 2px; margin: 0 -4px 0 -2px; }
+  .kortNett > [hidden], .fordeling[hidden] { display: none !important; }
   .kortNett { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
   .liste .gruppe { grid-column: 1 / -1; height: auto; padding: 6px 2px 0; font: 600 var(--t12); }
   .funnKort { background: var(--kortglass); border: 1px solid var(--linje); border-radius: var(--r2); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; box-shadow: var(--skygge); transition: transform .18s, border-color .18s, background .18s; min-width: 0; }
@@ -564,7 +555,7 @@
   .merke { padding: 3px 10px; }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: rgba(17,19,24,.9); color: #fff; padding: 9px 18px; border-radius: 999px; font: 500 13px/18px var(--tekstFont); opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s; z-index: 60; }
   .toast.vis { opacity: 1; transform: translate(-50%, 0); }
-  @media (prefers-reduced-motion: reduce) { .orbGlod, .strom li, .strom ul { animation: none; transition: none; } .ringFyll { transition: none; } .ark, .arkBak, .funnKort, .orb { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .orbGlod { animation: none; transition: none; } .ringFyll { transition: none; } .ark, .arkBak, .funnKort, .orb { transition: none; } }
 
   /* Admin: Live nettverk, Mapper og Datagrunnlag i samme stil som resten */
   .hoved.full .ark { background: none; border: 0; box-shadow: none; }
@@ -641,6 +632,37 @@
   .tomOrb .orb svg { width: 56px; height: 56px; }
   .tomOrb .orbGlod { background: radial-gradient(circle, rgba(40,167,69,.24) 0%, rgba(40,167,69,.04) 70%, transparent 100%); }
   @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
+  @media (max-height: 760px) { #soker { padding-top: 16px; padding-bottom: 12px; gap: 12px; } }
+  .sjekkStripe { max-height: 30px; overflow: hidden; }
+  /* Søket: én ring i midten og tre små tall under. Ingenting ruller. */
+  #soker { overflow: hidden; justify-content: center; }
+  .sokScene { max-width: 560px; margin: 0 auto; align-items: center; gap: 28px; }
+  .sokOrb { width: 248px; height: 248px; margin-bottom: 18px; }
+  .sokOrb .orb, .sokOrb .orbGlod { width: 100%; height: 100%; }
+  .sokRing .orbTekst { font-size: 40px; line-height: 46px; }
+  .sokTall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(420px, 100%); }
+  .sokTall p { grid-column: 1 / -1; text-align: center; color: var(--dempet); font: 600 12px/16px var(--tekstFont); }
+  .sokTall small { grid-column: 1 / -1; text-align: center; color: var(--dempet); font-size: 12px; }
+  .sokTal { display: flex; flex-direction: column; align-items: center; padding: 10px 6px 8px; border-radius: 14px; background: var(--flate); border: 1px solid var(--linje); border-top: 3px solid var(--f); }
+  .sokTal b { font: 700 26px/32px var(--visFont); color: var(--f); font-variant-numeric: tabular-nums; }
+  .sokTal span { font-size: 12px; color: var(--dempet); font-weight: 600; }
+  .sokTal.rod { --f: var(--rod); } .sokTal.gul { --f: var(--gul); } .sokTal.gronn { --f: var(--gronn); }
+  /* Resultatet som fliser: ingenting ruller. Trykk på en flis viser funnene i sider som passer vinduet. */
+  .fliser { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px; height: 100%; padding: 2px; }
+  .flis { grid-column: span var(--b, 2); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; text-align: left; padding: 16px 18px; border: 1px solid var(--linje); border-top: 4px solid var(--f, var(--dempet)); border-radius: 16px; background: var(--flate); color: var(--tekst); font: inherit; cursor: pointer; }
+  .flis:disabled { cursor: default; }
+  .flis:disabled b { opacity: .6; }
+  .flis:not(:disabled):hover, .flis:focus-visible { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .flis.rod { --f: var(--rod); } .flis.ukjent { --f: var(--rod); border-top-style: dashed; } .flis.gul { --f: var(--gul); } .flis.gronn { --f: var(--gronn); }
+  .flisHode { display: flex; justify-content: space-between; font: 600 var(--t14, 14px/20px) var(--visFont, inherit); }
+  .flisHode i { font-style: normal; color: var(--bla); font-weight: 600; }
+  .flis b { font: 700 40px/44px var(--visFont, inherit); color: var(--f, var(--tekst)); }
+  .flis .flisTekst { color: var(--dempet); font-size: 13px; }
+  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; min-height: 0; overflow: hidden; }
+  .flis li { padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .sider .tilbake { width: auto; padding: 0 10px; margin-right: auto; }
+  .sjekkStripe.alle { max-height: none; }
+  .sjekkStripe .sjAlle { order: 1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
 </style>
 </head>
 <body>
@@ -704,7 +726,9 @@
           <span class="orbTekst" id="ringProsent" role="progressbar" aria-label="Fremdrift / Progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">0</span><span class="orbHint" id="ringHint"></span></div></div>
       <h2 class="sokTittel" role="status" data-en="Looking for AI…">Søker etter AI…</h2><p class="sokNa" id="sokNa"></p><p class="sokSted" id="sokSted"></p>
     </div>
-    <div class="glass"><div class="kortTopp"><h3 data-en="Checklist">Sjekkliste</h3><span class="liveMerke" data-en="Live">Live</span></div><div id="fremdrift"></div></div>
+    <div class="sokTall" role="group" aria-labelledby="sokTallTittel"><p id="sokTallTittel" data-en="Found so far">Funnet så langt</p>
+      <div class="sokTal rod"><b id="tRod">0</b><span data-en="High">Høy</span></div><div class="sokTal gul"><b id="tGul">0</b><span data-en="Medium">Middels</span></div><div class="sokTal gronn"><b id="tGronn">0</b><span data-en="Low">Lav</span></div>
+      <small data-en="Final numbers when the scan is done">Endelige tall når søket er ferdig</small></div>
   </div>
 </section>
 
@@ -769,7 +793,9 @@ const STI = /[A-Za-z]:\\[^:*?"<>|()]+[^:*?"<>|()\s]/;
 let alle = [], info = {}, side = 0, valgt = null;
 // Risikofilter fra toppmenyen (Høy, Middels, Lav, Ukjent). null = alle.
 let risikoValg = null;
-const synlige = () => risikoValg ? alle.filter(f => f.risiko === risikoValg) : alle;
+// Flisen et funn hører til: Mulig spor for sig, ellers risikoen
+const flisAv = f => f.gruppe === "spor" ? "spor" : f.risiko;
+const synlige = () => risikoValg ? alle.filter(f => flisAv(f) === risikoValg) : alle;
 // Sortering: risiko (standard), land, A–Å eller type AI. Hvert funn står i nøyaktig én gruppe, så gruppene summerer til lista.
 let sortering = "risiko";
 const RISIKO_NR = r => Math.max(0, RISIKOGRUPPER.indexOf(r));
@@ -879,7 +905,7 @@ function tegnFordeling() {
   // Hver sjekk som ellers bare står i rapporten: hva den fant, eller at den ikke fant noe
   sjekkListe = info.sjekker || [];
   $("sjekkStripe").innerHTML = sjekkListe.length
-    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span>` + sjekkListe.map((s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn)}</b> ${esc(s.tekst)}</button>`).join("") : "";
+    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span><button type="button" class="sjAlle" aria-expanded="false">${L("Vis alle", "Show all")} (${sjekkListe.length})</button>` + sjekkListe.map((s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn)}</b> ${esc(s.tekst)}</button>`).join("") : "";
   visSjekk();
 }
 
@@ -926,7 +952,7 @@ function kobling(f) {
   if ((f.risiko === "rod" || f.risiko === "ukjent") && info.enhet) return L("Denne PC-en: ", "This PC: ") + info.enhet;
   return "";
 }
-let sideDeling = [];
+let sideDeling = [], antSider = 1;
 // Kortene står i ett rutenett som kan rulles. Én «side» = alle funn (tastaturet blar med piltastene i detaljene).
 function delSider() { return sideDeling = [rekke()]; }
 const sideFor = () => 0;
@@ -934,12 +960,30 @@ const sideFor = () => 0;
 const forsteSti = f => (f.steder || []).map(t => (String(t).match(STI) || [])[0]).find(Boolean) || "";
 const chipTekst = f => f.gruppe === "spor" ? L("Mulig spor", "Possible trace") : f.risiko === "ukjent" ? merke(f.risiko) : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`);
 
+// Fliser når ingen er valgt (sortert etter risiko): antall og de tre første navnene i hver
+function tegnFliser(l) {
+  const typer = RISIKOGRUPPER.filter(r => r !== "ukjent" || alle.some(f => flisAv(f) === r)).concat(alle.some(f => f.gruppe === "spor") ? ["spor"] : []);
+  const rad1 = typer.filter(r => r === "rod" || r === "ukjent"), rad2 = typer.filter(r => !rad1.includes(r));
+  const tekst = { rod: L("Bør sjekkes først", "Check these first"), ukjent: L("Vi vet ikke hva det er ennå", "We don't know what it is yet"), gul: L("AI i bruk som bør vurderes", "AI in use to review"), gronn: L("Kjent AI med lav risiko", "Known AI with low risk"), spor: L("Ikke bekreftet AI, telles ikke", "Not confirmed AI, not counted") };
+  l.innerHTML = `<div class="fliser">${typer.map(r => {
+    const funn = alle.filter(f => flisAv(f) === r), b = 6 / (rad1.includes(r) ? rad1.length : rad2.length);
+    return `<button type="button" class="flis ${esc(r)}" data-flis="${esc(r)}" style="--b:${b}" ${funn.length ? "" : "disabled"}>
+      <span class="flisHode"><span>${esc(r === "spor" ? L("Mulig spor", "Possible trace") : chipTekst({ risiko: r }))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
+      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span>
+      <ul>${funn.slice(0, 3).map(f => `<li title="${esc(f.navn)}">${esc(f.kortnavn || f.navn)}</li>`).join("")}</ul></button>`;
+  }).join("")}</div>`;
+  l.querySelectorAll("[data-flis]").forEach(b => b.onclick = () => { risikoValg = b.dataset.flis; side = 0; lukkArk(); tegnFordeling(); tegnListe(); });
+}
+
 function tegnListe() {
-  const l = $("liste");
+  const l = $("liste"), fokus = document.activeElement && document.activeElement.id;
   $("sider").innerHTML = "";
+  antSider = 1;
+  const fliser = alle.length && sortering === "risiko" && !risikoValg;
+  $("fordeling").hidden = !!fliser;
+  if (fliser) { side = 0; tegnFliser(l); return; }
   if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
-  side = 0;
   let forrige = null, html = "";
   rader.forEach((f, i) => {
     const gr = gruppe(f);
@@ -959,6 +1003,27 @@ function tegnListe() {
     </article>`;
   });
   l.innerHTML = `<div class="kortNett">${html}</div>`;
+  // Sider i stedet for rulling: like mange kort som får plass i lista, resten på neste side
+  // Én måling med alle kortene synlige; en side slutter når neste kort ikke får plass under sidens første kort
+  const kort = [...l.querySelectorAll(".kortNett > *")], hoyde = l.clientHeight;
+  const pos = kort.map(k => [k.offsetTop, k.offsetTop + k.offsetHeight]);
+  const sider = [];
+  for (let start = 0; start < kort.length;) {
+    let slutt = start + 1;
+    while (slutt < kort.length && pos[slutt][1] - pos[start][0] <= hoyde) slutt++;
+    if (slutt < kort.length && slutt - 1 > start && kort[slutt - 1].classList.contains("gruppe")) slutt--;
+    sider.push([start, slutt]);
+    start = slutt;
+  }
+  antSider = Math.max(1, sider.length);
+  side = Math.min(side, Math.max(0, sider.length - 1));
+  const [fra, til] = sider[side] || [0, kort.length];
+  kort.forEach((k, i) => { k.hidden = i < fra || i >= til; });
+  const tilbake = sortering === "risiko" && risikoValg ? `<button class="tilbake" id="flisTilbake">‹ ${L("Alle", "All")}</button>` : "";
+  $("sider").innerHTML = tilbake + (sider.length > 1 ? `<button id="sForrige" ${side ? "" : "disabled"} aria-label="${L("Forrige side", "Previous page")}">‹</button>${side + 1} ${L("av", "of")} ${sider.length}<button id="sNeste" ${side < sider.length - 1 ? "" : "disabled"} aria-label="${L("Neste side", "Next page")}">›</button>` : "");
+  if ($("flisTilbake")) $("flisTilbake").onclick = () => { risikoValg = null; side = 0; lukkArk(); tegnFordeling(); tegnListe(); };
+  if ($("sForrige")) { $("sForrige").onclick = () => { side--; tegnListe(); }; $("sNeste").onclick = () => { side++; tegnListe(); }; }
+  if (fokus && $(fokus) && !$(fokus).disabled) $(fokus).focus();
   l.querySelectorAll(".funnKort").forEach(k => {
     const f = rader[+k.dataset.i];
     k.onclick = () => valgt === f ? lukkArk() : apneArk(f);
@@ -1169,6 +1234,8 @@ function visSjekk() {
   if (s) d.innerHTML = `<b>${esc(s.navn)}: ${esc(s.tekst)}</b>` + ((s.linjer || []).length ? `<ul>${s.linjer.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span>${L("Ingen flere detaljer fra denne sjekken.", "No further details from this check.")}</span>`);
 }
 $("sjekkStripe").addEventListener("click", e => {
+  const alleKnapp = e.target.closest(".sjAlle");
+  if (alleKnapp) { const apen = $("sjekkStripe").classList.toggle("alle"); alleKnapp.setAttribute("aria-expanded", apen); alleKnapp.textContent = apen ? L("Vis færre", "Show fewer") : `${L("Vis alle", "Show all")} (${sjekkListe.length})`; return; }
   const b = e.target.closest("[data-sj]"); if (!b) return;
   const i = +b.dataset.sj; sjekkApen = sjekkApen === i ? -1 : i;
   document.querySelectorAll("#sjekkStripe [data-sj]").forEach(x => { const a = +x.dataset.sj === sjekkApen; x.classList.toggle("apen", a); x.setAttribute("aria-expanded", a); });
@@ -1441,7 +1508,7 @@ const sjekkLinje = s => `<li class="sjekkRad" data-sjekk="${esc(s.navn)}" title=
 // Mushjul blar sider i lista
 $("liste").addEventListener("wheel", e => {
   if (Math.abs(e.deltaY) < 20) return;
-  const sider = sideDeling.length, ny = Math.max(0, Math.min(sider - 1, side + (e.deltaY > 0 ? 1 : -1)));
+  const sider = antSider, ny = Math.max(0, Math.min(sider - 1, side + (e.deltaY > 0 ? 1 : -1)));
   if (ny !== side) { side = ny; tegnListe(); }
 }, { passive: true });
 
@@ -1573,7 +1640,7 @@ document.addEventListener("keydown", e => {
     else if (e.key === "ArrowLeft" && $("stedForrige") && !$("stedForrige").disabled) { stedSide--; tegnDetalj(true); }
     return;
   }
-  const sider = sideDeling.length;
+  const sider = antSider;
   if ((e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") && side < sider - 1) { side++; tegnListe(); e.preventDefault(); }
   else if ((e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") && side > 0) { side--; tegnListe(); e.preventDefault(); }
 });
@@ -1619,7 +1686,8 @@ function motta(m) {
     // Hvor søket leser akkurat nå: siste mappe eller fil (bare stier på disk). Lange stier kortes i starten, så slutten vises.
     const st = m.sted || "";
     if ($("sokSted").title !== st) { $("sokSted").textContent = st ? L("Leser nå: ", "Reading now: ") + (st.length > 60 ? "…" + st.slice(-58) : st) : ""; $("sokSted").title = st; }
-    tegnStrom(steg);
+    // Funnet så langt: målt fra funnene søket har nå. Endelig risiko settes når søket er ferdig.
+    if (m.funn) { $("tRod").textContent = tall(m.funn.rod); $("tGul").textContent = tall(m.funn.gul); $("tGronn").textContent = tall(m.funn.gronn); }
   }
   else if (m.type === "lytter") { lytterIgjen = m.igjen; if (info && info.lytter) tegnBunn(); }
   else if (m.type === "logg") { logg = m.d; if (dataApen) tegnData(); }
@@ -1759,20 +1827,6 @@ document.querySelectorAll("#sprak button").forEach(b => b.onclick = () => { if (
 // Søkevisningen er rolig: ingenting tegnes på nytt, bare tallene byttes. Alle tall er målt, ingen er pyntet eller regnet mellom.
 // Den faste sjekklista: alle sjekker i samme rekkefølge, fem linjer synlige. Vinduet starter ved første sjekk som ikke er
 // ferdig og glir opp etter hvert. Tallene er det hver sjekk har lest (målt); en sjekk som venter viser ikke tall.
-function tegnStrom(steg) {
-  const boks = $("fremdrift"), nokkel = steg.map(x => x.navn).join("\n");
-  if (boks.dataset.n !== nokkel) {
-    boks.dataset.n = nokkel;
-    boks.innerHTML = `<div class="strom"><ul>${steg.map(x => `<li><i></i><span>${esc(x.navn)}</span><b></b></li>`).join("")}</ul></div>`;
-  }
-  const rader = boks.querySelectorAll("li");
-  steg.forEach((x, i) => {
-    rader[i].className = ["venter", "gar", "ferdig"][x.s] || "venter";
-    rader[i].lastChild.textContent = x.s ? tall(x.n) : "";
-  });
-  const forst = steg.findIndex(x => x.s !== 2), topp = Math.max(0, Math.min(steg.length - 5, forst < 0 ? steg.length : forst));
-  boks.querySelector("ul").style.transform = `translateY(${-46 * topp}px)`;
-}
 // Sirkelen viser målt fremdrift: sjekker ferdige av alle sjekker (ingen beregnet prosent)
 function settRing(ferdig, alle) {
   const bue = $("ringBue"), r = $("ringProsent");
@@ -1783,7 +1837,7 @@ function settRing(ferdig, alle) {
   $("ringHint").textContent = alle ? L("sjekker ferdige", "checks done") : L("Søker", "Scanning");
   r.setAttribute("aria-valuemax", alle); r.setAttribute("aria-valuenow", ferdig);
 }
-function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; $("fremdrift").innerHTML = ""; delete $("fremdrift").dataset.n; $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settRing(0, 0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
+function start() { $("om").classList.remove("apen"); $("feil").textContent = ""; ["tRod", "tGul", "tGronn"].forEach(id => $(id).textContent = "0"); $("sokNa").textContent = ""; delete $("sokNa").dataset.l; $("sokSted").textContent = ""; $("sokSted").title = ""; lukkArk(); settRing(0, 0); vis("soker"); send({ type: sisteValg, revisjon, fullt }); }
 // Midten søker. Med Admin valgt søker den som administrator (Windows ber om godkjenning hvis programmet ikke alt er admin).
 function sokNa() {
   // Store-utgaven (MSIX) kan ikke starte seg selv som administrator: søker som bruker med teknisk visning

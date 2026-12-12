@@ -53,7 +53,7 @@ public sealed class Hovedvindu : Form
         Text = (ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner") + (VisBeta ? " · Public beta" : "");
         using (var ikon = typeof(Hovedvindu).Assembly.GetManifestResourceStream("AISkanner.ikon.ico")) if (ikon != null) Icon = new Icon(ikon);
         ClientSize = new Size(980, 760);
-        MinimumSize = new Size(560, 600);
+        MinimumSize = new Size(826, 532);   // 70 % av 1180 × 760: minste zoom der alt får plass uten rulling (settes etter DPI i Skaler)
         StartPosition = FormStartPosition.CenterScreen;
         // Startet på nytt som administrator: samme plass og størrelse som vinduet før, så det ser ut som ett vindu
         var vi = Array.IndexOf(args, "--vindu");
@@ -130,6 +130,10 @@ public sealed class Hovedvindu : Form
         w.Settings.AreBrowserAcceleratorKeysEnabled = false;
         w.Settings.IsStatusBarEnabled = false;
         w.Settings.IsZoomControlEnabled = false;
+        // Hele siden skaleres til vinduet, fra små skjermer til 8K, så ingen side må rulles
+        Skaler();
+        Resize += (_, _) => Skaler();
+        DpiChanged += (_, _) => Skaler();
         w.Settings.IsPasswordAutosaveEnabled = false;
         w.Settings.IsGeneralAutofillEnabled = false;
         w.Settings.AreHostObjectsAllowed = false;
@@ -299,9 +303,9 @@ public sealed class Hovedvindu : Form
             await _web.CoreWebView2.ExecuteScriptAsync("document.querySelector('#tema [data-t=lys]').click()");
             await Task.Delay(300);
             // Søkeskjermen med testdata (ingen skanning): radene skal tegnes, og et skjermbilde lagres som bevis
-            await _web.CoreWebView2.ExecuteScriptAsync("vis('soker');for(const t of [1,2])setTimeout(()=>motta({type:'fremdrift',mapper:t*4000,sekunder:t,fullt:true,sted:'C:\\\\Windows\\\\System32',steg:[{navn:'Test A',s:1,n:t*900},{navn:'Test B',s:t-1,n:40}]}),t*400)");
+            await _web.CoreWebView2.ExecuteScriptAsync("vis('soker');for(const t of [1,2])setTimeout(()=>motta({type:'fremdrift',mapper:t*4000,sekunder:t,fullt:true,sted:'C:\\\\Windows\\\\System32',steg:[{navn:'Test A',s:1,n:t*900},{navn:'Test B',s:t-1,n:40}],funn:{rod:t,gul:2,gronn:3}}),t*400)");
             await Task.Delay(2000);
-            js = await _web.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('#fremdrift li:not(.ut)').length > 0 && !!document.querySelector('.sokTittel')?.offsetHeight");
+            js = await _web.CoreWebView2.ExecuteScriptAsync("document.getElementById('tRod')?.textContent === '2' && !!document.querySelector('.sokTal')?.offsetHeight && !!document.querySelector('.sokTittel')?.offsetHeight");
             using (var fil = File.Create(Path.Combine(Environment.CurrentDirectory, "vindutest-sok.png")))
                 await _web.CoreWebView2.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, fil);
             lock (Program.Faser) Console.WriteLine("VINDUTEST OPPSTART: " + string.Join(" · ", Program.Faser));
@@ -397,6 +401,7 @@ public sealed class Hovedvindu : Form
             {
                 var antall = aktiv.Logg.Antall.GroupBy(x => x.Sjekk).ToDictionary(g => g.Key, g => g.Sum(x => x.Antall));
                 Send(new { type = "fremdrift", mapper = aktiv.MapperLest, sekunder = (int)klokke.Elapsed.TotalSeconds, fullt = aktiv.Fullt, sted = aktiv.Logg.Sist,
+                    funn = aktiv.FunnetSaLangt(),
                     steg = aktiv.Steg.OrderBy(k => k.Key).Select(k => new { navn = _engelsk ? Engelsk.Til(k.Key) : k.Key, s = k.Value, n = antall.TryGetValue(k.Key, out var a) ? a : 0 }) });
             };
             fremdrift.Start();
@@ -591,6 +596,26 @@ public sealed class Hovedvindu : Form
                     ? (_engelsk ? "Windows does not let the Microsoft Store version start as admin. Scan as user." : "Windows lar ikke Store-utgaven starte som admin. Søk som bruker.")
                     : (_engelsk ? "Windows stopped the admin start: " : "Windows stoppet admin-starten: ") + x.Message });
         }
+    }
+
+    /// <summary>
+    /// Zoom i WebView2 etter vinduets størrelse i skjermpunkter (Windows-skalering tatt med): under 1180 × 760 krymper alt likt
+    /// (minst 70 %), over 1600 × 1000 vokser alt likt (høyst 400 %, 8K). Sidens egne bruddpunkter ser den skalerte bredden.
+    /// </summary>
+    internal static double Zoom(double bredde, double hoyde)
+    {
+        double liten = Math.Min(bredde / 1180, hoyde / 760);
+        return Math.Max(.7, Math.Min(4, liten < 1 ? liten : Math.Max(1, Math.Min(bredde / 1600, hoyde / 1000))));
+    }
+
+    private void Skaler()
+    {
+        if (IsDisposed || WindowState == FormWindowState.Minimized || _web.CoreWebView2 == null) return;
+        double skala = DeviceDpi / 96.0;
+        MinimumSize = new Size((int)(826 * skala), (int)(532 * skala));
+        double z = Zoom(ClientSize.Width / skala, ClientSize.Height / skala);
+        try { if (Math.Abs(_web.ZoomFactor - z) > .005) _web.ZoomFactor = z; }
+        catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException or System.Runtime.InteropServices.COMException) { }
     }
 
     // Kjører fra en MSIX-pakke (Microsoft Store)? 15700 = APPMODEL_ERROR_NO_PACKAGE.

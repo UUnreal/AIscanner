@@ -189,6 +189,7 @@ public sealed partial class Skanner
         VaktTilFunn();
         Moteopptak();
         Vbom();
+        MotorOgWindowsAi();
         SlaSammenSpor();
         Ordne();
         Risikoregler.Bruk(_funn.Values, _regler);
@@ -237,6 +238,16 @@ public sealed partial class Skanner
     private TimeSpan Frist(int sekunder) => Fullt ? TimeSpan.FromMinutes(30) : TimeSpan.FromSeconds(sekunder);
     /// <summary>Sjekkene i søket og hvor langt de er kommet (0 venter, 1 går, 2 ferdig), for fremdriften i vinduet.</summary>
     public System.Collections.Concurrent.ConcurrentDictionary<string, int> Steg { get; } = new();
+
+    /// <summary>Funn så langt i søket, etter risikoen de har nå (ukjent teller som høy). Mulig spor telles ikke.
+    /// Endelig risiko og sammenslåing skjer når søket er ferdig, så tallene kan endre seg da.</summary>
+    public object FunnetSaLangt()
+    {
+        List<Funn> l;
+        lock (_funn) l = _funn.Values.ToList();
+        l = l.Where(f => f.Bevisniva != Bevisniva.Spor).ToList();
+        return new { rod = l.Count(f => f.Risiko == Risiko.Rod), gul = l.Count(f => f.Risiko == Risiko.Gul), gronn = l.Count(f => f.Risiko == Risiko.Gronn) };
+    }
     /// <summary>Sant mens lyttevinduet fortsatt går etter at resultatet er vist.</summary>
     public bool LytterNa { get; private set; }
     private (Lyttevindu Lytting, Datamaling? Maling, double Minst)? _bakgrunn;

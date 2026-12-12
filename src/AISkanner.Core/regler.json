@@ -2904,7 +2904,7 @@
     },
     {
       "navn": "Søkemodell (embedding)",
-      "utgiver": "diverse",
+      "utgiver": "",
       "land": "",
       "arkitekturer": [
         "bert",

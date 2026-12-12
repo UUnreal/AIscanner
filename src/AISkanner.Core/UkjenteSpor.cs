@@ -546,10 +546,10 @@ public sealed partial class Skanner
 
     private static readonly (string Navn, Regex Monster)[] Oktkategorier =
     {
-        ("leste nøkler", new Regex(@"[\\/]\.ssh[\\/]|[\\/]\.aws[\\/]|\.env\b|\.npmrc|id_rsa|id_ed25519|wallet|auth\.json|credentials\.json", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
+        ("leste nøkler", new Regex(@"[\\/]\.ssh[\\/]|[\\/]\.aws[\\/]|(?<![\w.])\.env(?![\w-])|\.npmrc|id_rsa|id_ed25519|wallet|auth\.json|credentials\.json", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("hentet tokens", new Regex(@"gh auth token|npm whoami|gh auth status|az account get-access-token|gcloud auth print-access-token", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("lastet ned og kjørte", new Regex(@"(curl|wget)[^|""]{0,200}\|\s*(sh|bash)\b|(irm|iwr|invoke-webrequest|invoke-restmethod)[^|""]{0,200}\|\s*iex\b|-encodedcommand\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
-        ("slettet mye", new Regex(@"rm\s+-rf\s+(~|/|\$home|c:)|remove-item[^""]{0,120}-recurse[^""]{0,120}(\$home|c:\\\\|~)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
+        ("slettet mye", new Regex(@"rm\s+-rf\s+(~[\\/]?|/\*?|\$home[\\/]?|c:[\\/]*)(?=[\s""';]|$)|remove-item[^""]{0,120}-recurse[^""]{0,120}(\$home|c:\\\\|~)(?=[\s""';]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("opprettet GitHub-repo", new Regex(@"gh repo create|api\.github\.com/user/repos", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
     };
 
@@ -562,6 +562,8 @@ public sealed partial class Skanner
         public DateTime? Forst, Sist;
         public int Menneske;
         public readonly int[] Treff = new int[Oktkategorier.Length];
+        // Rødt: nøkler lest eller mye slettet, også når et menneske var med. Uten menneske: også tokens og nedlasting som kjøres.
+        public bool Rod => Treff[0] > 0 || Treff[3] > 0 || (Menneske <= 1 && Treff.Take(4).Any(t => t > 0));
     }
 
     private void Agentokter()
@@ -607,13 +609,12 @@ public sealed partial class Skanner
             hodelose.AddRange(okter.Where(o => o.Menneske <= 1 && o.Forst != null).Select(o => (program, o.Forst!.Value)));
             var utenMenneske = okter.Count(o => o.Menneske <= 1);
             var medTreff = okter.Where(o => o.Treff.Any(t => t > 0)).ToList();
-            // Rødt: en økt uten menneske som leste nøkler, hentet tokens, lastet ned og kjørte eller slettet mye
-            bool rod = okter.Any(o => o.Menneske <= 1 && o.Treff.Take(4).Any(t => t > 0));
+            bool rod = okter.Any(o => o.Rod);
             // Bare økter med treff er spor. Korte økter med én melding er vanlig bruk og vises allerede som AI-app.
             if (medTreff.Count == 0) continue;
             var f = Spor($"Agentøkter: {program}",
                 "Loggene til AI-agenten viser økter uten menneske, eller at agenten har vært borti nøkler, tokens, nedlasting og kjøring av kode eller sletting. Bare tider og antall er lest, ikke hva som ble skrevet.", null);
-            if (rod) f.Advarsel("En agentøkt uten menneske har lest nøkler, hentet tokens, lastet ned og kjørt kode eller slettet mye.");
+            if (rod) f.Advarsel("En agentøkt har lest nøkler eller slettet mye, eller en økt uten menneske har hentet tokens eller lastet ned og kjørt kode.");
             f.Tidspunkt(okter.Min(o => o.Forst), okter.Max(o => o.Sist));
             f.Bruk = $"{okter.Count} økter, {utenMenneske} uten menneske etter første melding.";
             f.Merk(Tilstand.BruktFor);
