@@ -26,9 +26,15 @@ public sealed class ModellIdentitet
     /// <summary>Hvorfor modellen har egen kode som kjører når den lastes (auto_map i config.json, Python-filer ved siden av).</summary>
     public string? EgenKode { get; init; }
     public string? Kvantisering { get; init; }
+    /// <summary>Klassen i config.json (architectures[0]), f.eks. DistilBertForSequenceClassification.</summary>
+    public string? Klasse { get; init; }
+    /// <summary>En BERT-type som er laget for å sortere tekst (klasse …ForSequenceClassification), ikke for søk.
+    /// Kilde: huggingface.co/docs/transformers/tasks/sequence_classification</summary>
+    private bool Klassifiserer => Familie?.Type == "søkemodell" && Klasse != null && Regex.IsMatch(Klasse, "For(Sequence|Token)Classification$");
 
     public string? FamilieTekst =>
-        Familie == null ? NavneFamilie?.Navn
+        Klassifiserer ? "Tekstklassifisering (BERT-type)"
+        : Familie == null ? NavneFamilie?.Navn
         : NavneFamilie != null && NavneFamilie != Familie ? $"{NavneFamilie.Navn}, bygget på {Familie.Navn}"
         : Familie.Navn;
 }
@@ -130,7 +136,7 @@ internal static class ModellGjenkjenning
         {
             Familie = beste, NavneFamilie = navneFamilie, Sikkerhet = sikkerhet,
             Sha256 = sha, Fingeravtrykk = fingeravtrykk, Kildenavn = kildenavn ?? configNavn,
-            Formaal = formaal, EgenKode = egenKode, Kvantisering = kvant,
+            Formaal = formaal, EgenKode = egenKode, Kvantisering = kvant, Klasse = configKlasse,
         };
         if (ark != null) id.Bevis.Add($"arkitektur {ark}");
         if (vokab != null) id.Bevis.Add($"ordforråd {vokab.Value.ToString("N0", new System.Globalization.CultureInfo("nb-NO"))} ord");

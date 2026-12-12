@@ -265,6 +265,27 @@ public sealed partial class Skanner
         var waMs = wa._funn.Values.Where(x => x.Navn == "Microsofts apper bruker Windows' egen AI").ToList();
         Sjekk(waMs.Count == 1 && waMs[0].Risiko == Risiko.Gronn && waMs[0].Detaljer.Count(x => x.Contains("systemAIModels")) == 2, "Microsofts apper med Windows' egen AI ble ikke samlet i ett grønt funn");
         Sjekk(wa._funn.Values.Count(x => x.Navn.StartsWith("Bruker Windows' egen AI")) == 1 && wa._funn.Values.First(x => x.Navn.StartsWith("Bruker Windows' egen AI")).Risiko == Risiko.Gul, "app fra ikke-bekreftet utgiver med Windows' egen AI ble ikke gul");
+        // AI-motor i en app som også ber om Windows' egen AI: Sannsynlig, ikke Mulig spor. Motor alene i en annen app: fortsatt Mulig spor.
+        var motor = wa.LeggTil("Paint", LeverandorKategori, Risiko.Gronn, "AI-motor", "Windows-app", "AI-motor: " + Path.Combine(mappe, "WindowsApps", "Microsoft.Paint_11.2_x64__8wekyb3d8bbwe", "onnxruntime.dll"));
+        var alene = wa.LeggTil("Kalkulator", LeverandorKategori, Risiko.Gronn, "AI-motor", "Windows-app", "AI-motor: " + Path.Combine(mappe, "WindowsApps", "Microsoft.WindowsCalculator_11.2_x64__8wekyb3d8bbwe", "onnxruntime.dll"));
+        wa.MotorOgWindowsAi();
+        Sjekk(motor.Bevisniva == Bevisniva.Sannsynlig && alene.Bevisniva == Bevisniva.Spor, $"AI-motor + Windows' egen AI i samme app ble {motor.Bevisniva}, motor alene ble {alene.Bevisniva}");
+        // Agentøkter: kode med process.env og rm -rf på en vanlig mappe er ikke nøkler eller sletting av alt
+        Sjekk(!Oktkategorier[0].Monster.IsMatch("const k = process.env.API_KEY") && Oktkategorier[0].Monster.IsMatch(@"cat C:\\prosjekt\\.env") && Oktkategorier[0].Monster.IsMatch("\"file_path\":\".env\""),
+            "agentøkt: .env kjennes feil igjen");
+        Sjekk(!Oktkategorier[3].Monster.IsMatch("rm -rf /tmp/build") && !Oktkategorier[3].Monster.IsMatch("rm -rf ~/prosjekt/dist") && Oktkategorier[3].Monster.IsMatch("rm -rf ~") && Oktkategorier[3].Monster.IsMatch("rm -rf / ") && Oktkategorier[3].Monster.IsMatch("rm -rf $HOME\""),
+            "agentøkt: rm -rf kjennes feil igjen");
+        // Ekte lesing av .env og sletting av alt er rødt også når et menneske var med i økta
+        var envOkt = new Okt { Menneske = 5 }; envOkt.Treff[0] = 1;
+        var slettOkt = new Okt { Menneske = 5 }; slettOkt.Treff[3] = 1;
+        var tokenOkt = new Okt { Menneske = 5 }; tokenOkt.Treff[1] = 1;
+        Sjekk(envOkt.Rod && slettOkt.Rod && !tokenOkt.Rod && !new Okt { Menneske = 5 }.Rod, "agentøkt med menneske: .env-lesing og sletting av alt skal være rødt");
+        // BERT laget for å sortere tekst (phishing-modell) er ikke en søkemodell
+        var bertMappe = Path.Combine(mappe, "klassifiserer");
+        Directory.CreateDirectory(bertMappe);
+        File.WriteAllText(Path.Combine(bertMappe, "config.json"), "{\"_name_or_path\":\"org/phishing-distilbert\",\"model_type\":\"distilbert\",\"vocab_size\":30522,\"architectures\":[\"DistilBertForSequenceClassification\"]}");
+        var bert = ModellGjenkjenning.Finn(new ModellFormat.Modell("ONNX", null, null, null, false), Path.Combine(bertMappe, "model_quantized.onnx"), regler, null);
+        Sjekk(bert.FamilieTekst == "Tekstklassifisering (BERT-type)" && bert.Kildenavn == "org/phishing-distilbert", $"BERT-klassifiserer ble «{bert.FamilieTekst}», navn «{bert.Kildenavn}»");
         Sjekk(ErMicrosoftPakke("Microsoft.Paint_11.2_x64__8wekyb3d8bbwe") && !ErMicrosoftPakke("Falsk.App_1.0_x64__8wekyb3d8bbwex") && !ErMicrosoftPakke("Microsoft.Fake_1.0_x64__abcdefghijklm"), "Microsoft-pakke kjennes feil igjen");
         // H1: .NET-prosjekter og programmer med AI-SDK (bare pakkenavn)
         Sjekk(Avhengighetsfil("Agent.csproj") == ".NET" && Avhengighetsfil("packages.lock.json") == ".NET" && Avhengighetsfil("App.config") == null, ".NET-prosjektfil kjennes ikke igjen");

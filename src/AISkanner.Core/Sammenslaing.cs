@@ -15,6 +15,32 @@ public sealed partial class Skanner
         f.Regel == null && (f.Ukjentspor || f.Navn.StartsWith("Program som har slått opp AI:", StringComparison.Ordinal)
                             || f.Navn.StartsWith("Ukjent program", StringComparison.Ordinal));
 
+    private static readonly Regex Pakkemappe = new(@"[\\/]WindowsApps[\\/]([^\\/_]+)_", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>
+    /// En app med AI-motor i pakken (onnxruntime.dll o.l., alene bare Mulig spor) som også ber om Windows' egen AI (systemAIModels
+    /// i AppxManifest.xml): to uavhengige spor i samme app gir Sannsynlig, så appen ikke står både som funn og som Mulig spor.
+    /// </summary>
+    internal void MotorOgWindowsAi()
+    {
+        List<Funn> alle;
+        lock (_funn) alle = _funn.Values.ToList();
+        var ber = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in alle)
+            lock (f) foreach (var d in f.Detaljer)
+                if (d.Contains("ber om systemAIModels") && Pakkemappe.Match(d) is { Success: true } m) ber.Add(m.Groups[1].Value);
+        if (ber.Count == 0) return;
+        foreach (var f in alle.Where(f => f.Bevisniva == Bevisniva.Spor))
+        {
+            List<string> d;
+            lock (f) d = f.Detaljer.ToList();
+            if (!d.Any(x => x.StartsWith("AI-motor: ", StringComparison.Ordinal) && Pakkemappe.Match(x) is { Success: true } m && ber.Contains(m.Groups[1].Value))) continue;
+            f.LeggTilHvor("Windows' egen AI");
+            f.Katalogtreff();
+            f.Detalj("Appen ber også om Windows' egen AI (systemAIModels i AppxManifest.xml): to uavhengige spor.");
+        }
+    }
+
     internal void SlaSammenSpor()
     {
         List<Funn> kandidater;

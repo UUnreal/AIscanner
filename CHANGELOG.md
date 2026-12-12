@@ -35,6 +35,29 @@ Kategoriene er:
 
 Ikke testet: Windows 11 26H2, ekte filer fra kampanjen.
 
+## [2.65.0] - 2026-12-12
+
+### Endret
+- **Vinduet passer alle skjermer uten rulling.** Hele siden skaleres med vinduet: ned til 70 % på små skjermer og
+  opp til 400 % på store (8K). Ingen side ruller.
+- **Søket** viser én stor ring («6 av 15») og tre tall for Høy, Middels og Lav så langt. Sjekklisten er fjernet fra
+  søket; sjekkene står fortsatt på resultatskjermen. Tallene underveis er funnene søket har nå; endelig risiko settes
+  når søket er ferdig.
+- **Resultatet** vises som fliser: Høy, Ukjent, Middels, Lav og Mulig spor, hver med antall og de tre første navnene.
+  Trykk på en flis for å se funnene. Lange lister deles i sider («1 av 3») i stedet for å rulle.
+- «Sjekket» i Admin-visningen viser én linje, med «Vis alle» for resten.
+
+### Rettet
+- En BERT-modell laget for å sortere tekst (f.eks. phishing-modell) het «Søkemodell (embedding) fra diverse». Den heter
+  nå «Tekstklassifisering (BERT-type)» og får navnet sitt fra config.json når det står der.
+- Agentøkter: «.env» traff `process.env` i vanlig kode, og «rm -rf» traff sletting av vanlige mapper. Økter der et
+  menneske var med, gir ikke lenger et eget rødt funn.
+- En app med AI-motor i pakken som også ber om Windows' egen AI (f.eks. Utklippsverktøy og Bilder) sto både som funn
+  og som Mulig spor. To uavhengige spor gir nå Sannsynlig.
+- Størrelser under 1 GB vises i MB (ikke «0,0 GB»).
+
+Ikke testet på ekte PC ennå: Windows 11 26H2, 8K-skjerm.
+
 ## [2.64.3] - 2026-12-04
 
 ### Lagt til
