@@ -613,6 +613,8 @@ public sealed partial class Skanner
         ("Gemini CLI", new Regex(@"\bgemini(\.cmd|\.ps1)?\b[^\r\n]{0,200}?(--yolo|--approval-mode[\s=]+yolo|(?<=\s)-y\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("GitHub Copilot CLI", new Regex(@"\bcopilot(\.cmd|\.ps1)?\b[^\r\n]{0,200}?(--allow-all-tools)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("Aider", new Regex(@"\baider(\.exe)?\b[^\r\n]{0,200}?(--yes-always)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
+        // ClickFix-kampanje (Microsoft 2026-12-08): planlagt oppgave kjører opencode.exe med automatisk godkjenning
+        ("OpenCode", new Regex(@"\bopencode(\.exe|\.cmd|\.ps1)?\b[^\r\n]{0,200}?(--auto\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
     };
 
     /// <summary>Første AI-tjeneste med kjent adresse (https://vert) i en tekst, eller null. Bare vertsnavnet sammenlignes.</summary>

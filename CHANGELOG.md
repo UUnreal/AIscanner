@@ -23,6 +23,18 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.65.1] - 2026-12-12
+
+### Lagt til
+- **ClickFix med AI-agenten OpenCode** (Microsoft Threat Intelligence, 8. des. 2026): angriperen installerer OpenCode og
+  lar den kjøre av seg selv. Nytt: OpenCode med `--auto` i oppstart (Run, oppstartsmappen, PowerShell-profil, WMI) blir et funn, som Claude Code
+  og Codex med farlige flagg. En planlagt oppgave som starter opencode.exe vises som før av OpenCode-regelen. Filene `%LOCALAPPDATA%\PDFViewer\run-ai.ps1`, `%LOCALAPPDATA%\PDFViewer\maintenance\maintenance.ps1`
+  og `%LOCALAPPDATA%\PDFViewerExt\content\inject-runner.js`, utvidelsen «PDF Viewer» (kklpcoclpjjfiboodbmcpogicnanoopp) og
+  domenene wln.ink, pt.macbookboost.pro, pt.macosboost.pro og c.doghodl.com er lagt til i listene over kjente spor.
+  Microsoft sine SHA-256 gjelder skript som endres per offer, og er ikke lagt inn.
+
+Ikke testet: Windows 11 26H2, ekte filer fra kampanjen.
+
 ## [2.64.3] - 2026-12-04
 
 ### Lagt til
