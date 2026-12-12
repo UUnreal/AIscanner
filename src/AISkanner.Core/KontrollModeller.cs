@@ -275,6 +275,11 @@ public sealed partial class Skanner
             "agentøkt: .env kjennes feil igjen");
         Sjekk(!Oktkategorier[3].Monster.IsMatch("rm -rf /tmp/build") && !Oktkategorier[3].Monster.IsMatch("rm -rf ~/prosjekt/dist") && Oktkategorier[3].Monster.IsMatch("rm -rf ~") && Oktkategorier[3].Monster.IsMatch("rm -rf / ") && Oktkategorier[3].Monster.IsMatch("rm -rf $HOME\""),
             "agentøkt: rm -rf kjennes feil igjen");
+        // Ekte lesing av .env og sletting av alt er rødt også når et menneske var med i økta
+        var envOkt = new Okt { Menneske = 5 }; envOkt.Treff[0] = 1;
+        var slettOkt = new Okt { Menneske = 5 }; slettOkt.Treff[3] = 1;
+        var tokenOkt = new Okt { Menneske = 5 }; tokenOkt.Treff[1] = 1;
+        Sjekk(envOkt.Rod && slettOkt.Rod && !tokenOkt.Rod && !new Okt { Menneske = 5 }.Rod, "agentøkt med menneske: .env-lesing og sletting av alt skal være rødt");
         // BERT laget for å sortere tekst (phishing-modell) er ikke en søkemodell
         var bertMappe = Path.Combine(mappe, "klassifiserer");
         Directory.CreateDirectory(bertMappe);

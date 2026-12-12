@@ -562,6 +562,8 @@ public sealed partial class Skanner
         public DateTime? Forst, Sist;
         public int Menneske;
         public readonly int[] Treff = new int[Oktkategorier.Length];
+        // Rødt: nøkler lest eller mye slettet, også når et menneske var med. Uten menneske: også tokens og nedlasting som kjøres.
+        public bool Rod => Treff[0] > 0 || Treff[3] > 0 || (Menneske <= 1 && Treff.Take(4).Any(t => t > 0));
     }
 
     private void Agentokter()
@@ -607,15 +609,12 @@ public sealed partial class Skanner
             hodelose.AddRange(okter.Where(o => o.Menneske <= 1 && o.Forst != null).Select(o => (program, o.Forst!.Value)));
             var utenMenneske = okter.Count(o => o.Menneske <= 1);
             var medTreff = okter.Where(o => o.Treff.Any(t => t > 0)).ToList();
-            // Rødt: en økt uten menneske som leste nøkler, hentet tokens, lastet ned og kjørte eller slettet mye
-            bool rod = okter.Any(o => o.Menneske <= 1 && o.Treff.Take(4).Any(t => t > 0));
+            bool rod = okter.Any(o => o.Rod);
             // Bare økter med treff er spor. Korte økter med én melding er vanlig bruk og vises allerede som AI-app.
-            // Treff bare i økter der et menneske var med, er vanlig bruk av agenten (den vises allerede som AI-agent): ikke et ukjent spor.
-            // Henting av tokens og nedlasting som kjøres, vises også når et menneske var med.
-            if (medTreff.Count == 0 || (utenMenneske == 0 && !rod && !okter.Any(o => o.Treff[1] > 0 || o.Treff[2] > 0))) continue;
+            if (medTreff.Count == 0) continue;
             var f = Spor($"Agentøkter: {program}",
                 "Loggene til AI-agenten viser økter uten menneske, eller at agenten har vært borti nøkler, tokens, nedlasting og kjøring av kode eller sletting. Bare tider og antall er lest, ikke hva som ble skrevet.", null);
-            if (rod) f.Advarsel("En agentøkt uten menneske har lest nøkler, hentet tokens, lastet ned og kjørt kode eller slettet mye.");
+            if (rod) f.Advarsel("En agentøkt har lest nøkler eller slettet mye, eller en økt uten menneske har hentet tokens eller lastet ned og kjørt kode.");
             f.Tidspunkt(okter.Min(o => o.Forst), okter.Max(o => o.Sist));
             f.Bruk = $"{okter.Count} økter, {utenMenneske} uten menneske etter første melding.";
             f.Merk(Tilstand.BruktFor);
