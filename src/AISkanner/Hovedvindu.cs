@@ -53,7 +53,7 @@ public sealed class Hovedvindu : Form
         Text = (ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner") + (VisBeta ? " · Public beta" : "");
         using (var ikon = typeof(Hovedvindu).Assembly.GetManifestResourceStream("AISkanner.ikon.ico")) if (ikon != null) Icon = new Icon(ikon);
         ClientSize = new Size(980, 760);
-        MinimumSize = new Size(560, 600);
+        MinimumSize = new Size(826, 532);   // 70 % av 1180 × 760: minste zoom der alt får plass uten rulling (settes etter DPI i Skaler)
         StartPosition = FormStartPosition.CenterScreen;
         // Startet på nytt som administrator: samme plass og størrelse som vinduet før, så det ser ut som ett vindu
         var vi = Array.IndexOf(args, "--vindu");
@@ -600,19 +600,22 @@ public sealed class Hovedvindu : Form
 
     /// <summary>
     /// Zoom i WebView2 etter vinduets størrelse i skjermpunkter (Windows-skalering tatt med): under 1180 × 760 krymper alt likt
-    /// (minst 80 %), over 1600 × 1000 vokser alt likt (høyst 400 %, 8K). Sidens egne bruddpunkter ser den skalerte bredden.
+    /// (minst 70 %), over 1600 × 1000 vokser alt likt (høyst 400 %, 8K). Sidens egne bruddpunkter ser den skalerte bredden.
     /// </summary>
     internal static double Zoom(double bredde, double hoyde)
     {
         double liten = Math.Min(bredde / 1180, hoyde / 760);
-        return Math.Max(.8, Math.Min(4, liten < 1 ? liten : Math.Max(1, Math.Min(bredde / 1600, hoyde / 1000))));
+        return Math.Max(.7, Math.Min(4, liten < 1 ? liten : Math.Max(1, Math.Min(bredde / 1600, hoyde / 1000))));
     }
 
     private void Skaler()
     {
-        if (WindowState == FormWindowState.Minimized || _web.CoreWebView2 == null) return;
+        if (IsDisposed || WindowState == FormWindowState.Minimized || _web.CoreWebView2 == null) return;
         double skala = DeviceDpi / 96.0;
-        try { _web.ZoomFactor = Zoom(ClientSize.Width / skala, ClientSize.Height / skala); } catch (InvalidOperationException) { }
+        MinimumSize = new Size((int)(826 * skala), (int)(532 * skala));
+        double z = Zoom(ClientSize.Width / skala, ClientSize.Height / skala);
+        try { if (Math.Abs(_web.ZoomFactor - z) > .005) _web.ZoomFactor = z; }
+        catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException or System.Runtime.InteropServices.COMException) { }
     }
 
     // Kjører fra en MSIX-pakke (Microsoft Store)? 15700 = APPMODEL_ERROR_NO_PACKAGE.

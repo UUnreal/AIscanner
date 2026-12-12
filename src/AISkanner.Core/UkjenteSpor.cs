@@ -546,7 +546,7 @@ public sealed partial class Skanner
 
     private static readonly (string Navn, Regex Monster)[] Oktkategorier =
     {
-        ("leste nøkler", new Regex(@"[\\/]\.ssh[\\/]|[\\/]\.aws[\\/]|(?<![\w.])\.env(?![\w.])|\.npmrc|id_rsa|id_ed25519|wallet|auth\.json|credentials\.json", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
+        ("leste nøkler", new Regex(@"[\\/]\.ssh[\\/]|[\\/]\.aws[\\/]|(?<![\w.])\.env(?![\w-])|\.npmrc|id_rsa|id_ed25519|wallet|auth\.json|credentials\.json", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("hentet tokens", new Regex(@"gh auth token|npm whoami|gh auth status|az account get-access-token|gcloud auth print-access-token", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("lastet ned og kjørte", new Regex(@"(curl|wget)[^|""]{0,200}\|\s*(sh|bash)\b|(irm|iwr|invoke-webrequest|invoke-restmethod)[^|""]{0,200}\|\s*iex\b|-encodedcommand\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
         ("slettet mye", new Regex(@"rm\s+-rf\s+(~[\\/]?|/\*?|\$home[\\/]?|c:[\\/]*)(?=[\s""';]|$)|remove-item[^""]{0,120}-recurse[^""]{0,120}(\$home|c:\\\\|~)(?=[\s""';]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)),
@@ -611,7 +611,8 @@ public sealed partial class Skanner
             bool rod = okter.Any(o => o.Menneske <= 1 && o.Treff.Take(4).Any(t => t > 0));
             // Bare økter med treff er spor. Korte økter med én melding er vanlig bruk og vises allerede som AI-app.
             // Treff bare i økter der et menneske var med, er vanlig bruk av agenten (den vises allerede som AI-agent): ikke et ukjent spor.
-            if (medTreff.Count == 0 || (utenMenneske == 0 && !rod)) continue;
+            // Henting av tokens og nedlasting som kjøres, vises også når et menneske var med.
+            if (medTreff.Count == 0 || (utenMenneske == 0 && !rod && !okter.Any(o => o.Treff[1] > 0 || o.Treff[2] > 0))) continue;
             var f = Spor($"Agentøkter: {program}",
                 "Loggene til AI-agenten viser økter uten menneske, eller at agenten har vært borti nøkler, tokens, nedlasting og kjøring av kode eller sletting. Bare tider og antall er lest, ikke hva som ble skrevet.", null);
             if (rod) f.Advarsel("En agentøkt uten menneske har lest nøkler, hentet tokens, lastet ned og kjørt kode eller slettet mye.");

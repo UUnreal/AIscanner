@@ -26,7 +26,7 @@ Kategoriene er:
 ## [2.65.0] - 2026-12-12
 
 ### Endret
-- **Vinduet passer alle skjermer uten rulling.** Hele siden skaleres med vinduet: ned til 80 % på små skjermer og
+- **Vinduet passer alle skjermer uten rulling.** Hele siden skaleres med vinduet: ned til 70 % på små skjermer og
   opp til 400 % på store (8K). Ingen side ruller.
 - **Søket** viser én stor ring («6 av 15») og tre tall for Høy, Middels og Lav så langt. Sjekklisten er fjernet fra
   søket; sjekkene står fortsatt på resultatskjermen. Tallene underveis er funnene søket har nå; endelig risiko settes
