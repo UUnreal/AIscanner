@@ -633,7 +633,8 @@
   .tomOrb .orbGlod { background: radial-gradient(circle, rgba(40,167,69,.24) 0%, rgba(40,167,69,.04) 70%, transparent 100%); }
   @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
   @media (max-height: 760px) { #soker { padding-top: 16px; padding-bottom: 12px; gap: 12px; } }
-  .sjekkStripe { max-height: 30px; overflow: hidden; }
+  /* Sammenslått: én linje, «Vis alle» først, resten kuttes til høyre */
+  .sjekkStripe:not(.alle) { flex-wrap: nowrap; overflow: hidden; } .sjekkStripe .sjTittel, .sjekkStripe .sjAlle { flex: none; white-space: nowrap; } .sjekkStripe .sjTittel { order: -2; }
   /* Søket: én ring i midten og tre små tall under. Ingenting ruller. */
   #soker { overflow: hidden; justify-content: center; }
   .sokScene { max-width: 560px; margin: 0 auto; align-items: center; gap: 28px; }
@@ -658,11 +659,12 @@
   .flisHode i { font-style: normal; color: var(--bla); font-weight: 600; }
   .flis b { font: 700 40px/44px var(--visFont, inherit); color: var(--f, var(--tekst)); }
   .flis .flisTekst { color: var(--dempet); font-size: 13px; }
-  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; min-height: 0; overflow: hidden; }
-  .flis li { padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  /* Navn som ikke får plass i høyden, flyttes til en skjult kolonne til høyre i stedet for å klemmes */
+  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 6px; flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .flis li { flex: none; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
   .sider .tilbake { width: auto; padding: 0 10px; margin-right: auto; }
   .sjekkStripe.alle { max-height: none; }
-  .sjekkStripe .sjAlle { order: 1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
+  .sjekkStripe .sjAlle { order: -1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
 </style>
 </head>
 <body>
