@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.65.2] - 2026-12-12
+
+### Rettet
+- Resultatflisene: navnene ble klemt sammen og kunne ikke leses i små vinduer. Navn som ikke får plass, vises nå ikke i stedet for å kuttes.
+- «Sjekket»-raden i teknisk visning: holder seg på én linje med «Vis alle» først, i stedet for at neste rad ble halvveis skjult.
+
 ## [2.65.1] - 2026-12-12
 
 ### Lagt til
