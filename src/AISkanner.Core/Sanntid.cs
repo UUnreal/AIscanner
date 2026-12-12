@@ -77,7 +77,7 @@ public sealed partial class Skanner
 
     private static readonly CultureInfo2 Nb = new();
     private sealed class CultureInfo2 { public readonly System.Globalization.CultureInfo C = new("nb-NO"); }
-    private static string Gb(long b) => (b / 1073741824.0).ToString(b >= 10L * 1073741824 ? "0" : "0.0", Nb.C) + " GB";
+    private static string Gb(long b) => b < 1073741824 ? Rapport.Storrelse(b) : (b / 1073741824.0).ToString(b >= 10L * 1073741824 ? "0" : "0.0", Nb.C) + " GB";
 
     // ---------- AI-motorer ved siden av programmer som kjører ----------
     private void MotorerIProsesser()
@@ -941,7 +941,9 @@ public sealed partial class Skanner
         // GGUF uten lesbart navn i fila (general.name mangler eller er tull): filnavnet kan være endret, så det brukes ikke som navn
         var ekteNavn = Lesbar(m.Navn) ? m.Navn : null;
         bool uleselig = kilde == null && ekteNavn == null && !ollamaBlob && m.Format.Contains("GGUF");
-        var navn = kilde ?? ekteNavn
+        // Navnet modellen ble lastet ned under (config.json ved modellen, «org/navn»), når fila selv har et generelt navn
+        var configNavn = id.Kildenavn is { } kn && Regex.IsMatch(kn, @"^[A-Za-z0-9][\w.-]*/[\w.-]+$") ? kn : null;
+        var navn = kilde ?? ekteNavn ?? configNavn
                    ?? (uleselig ? "navn ikke lesbart" + (string.Join(", ", new[] { id.Familie?.Navn, Kortid(id.Sha256 ?? id.Fingeravtrykk) }.Where(x => x != null)) is { Length: > 0 } t ? $" ({t})" : "")   // familie bare fra innholdet; ID-en holder ulike modeller hver for seg
                    : id.FamilieTekst != null && (ollamaBlob || Regex.IsMatch(filnavn, @"^[0-9a-f]{16,}$|^(model|weights|out|output|checkpoint)", RegexOptions.IgnoreCase))
                        ? $"uten navn ({id.FamilieTekst})" : ollamaBlob ? "Ollama-modell" : filnavn);
@@ -967,11 +969,11 @@ public sealed partial class Skanner
         var info = new List<string>();
         var fam = id.Familie ?? id.NavneFamilie;
         // Kommer fra: navnet i filen (DeepSeek) veier tyngre enn arkitekturen den bygger på (Qwen)
-        if ((id.NavneFamilie ?? id.Familie) is { } opp) { f.Opprinnelse ??= opp.Utgiver; f.OpprinnelseLand ??= opp.Land; }
+        if ((id.NavneFamilie ?? id.Familie) is { } opp && opp.Utgiver.Length > 0) { f.Opprinnelse ??= opp.Utgiver; f.OpprinnelseLand ??= opp.Land; }
         if (id.Familie != null && id.NavneFamilie != null && id.Familie != id.NavneFamilie)
             info.Add($"{id.FamilieTekst} ({id.Sikkerhet})");
         else if (fam != null)
-            info.Add($"{id.FamilieTekst} fra {fam.Utgiver}{Land(fam.Land)} ({id.Sikkerhet})");
+            info.Add(fam.Utgiver.Length > 0 ? $"{id.FamilieTekst} fra {fam.Utgiver}{Land(fam.Land)} ({id.Sikkerhet})" : $"{id.FamilieTekst} ({id.Sikkerhet})");
         else if (m.Type != null) info.Add(char.ToUpper(m.Type[0]) + m.Type.Substring(1) + " av ukjent familie");
         info.Add(Gb(lengde));
         if (ModellFormat.ParametreTekst(m.Parametre) is { } p) info.Add(p);

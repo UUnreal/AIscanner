@@ -189,6 +189,7 @@ public sealed partial class Skanner
         VaktTilFunn();
         Moteopptak();
         Vbom();
+        MotorOgWindowsAi();
         SlaSammenSpor();
         Ordne();
         Risikoregler.Bruk(_funn.Values, _regler);

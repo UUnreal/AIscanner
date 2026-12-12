@@ -130,6 +130,10 @@ public sealed class Hovedvindu : Form
         w.Settings.AreBrowserAcceleratorKeysEnabled = false;
         w.Settings.IsStatusBarEnabled = false;
         w.Settings.IsZoomControlEnabled = false;
+        // Hele siden skaleres til vinduet, fra små skjermer til 8K, så ingen side må rulles
+        Skaler();
+        Resize += (_, _) => Skaler();
+        DpiChanged += (_, _) => Skaler();
         w.Settings.IsPasswordAutosaveEnabled = false;
         w.Settings.IsGeneralAutofillEnabled = false;
         w.Settings.AreHostObjectsAllowed = false;
@@ -591,6 +595,23 @@ public sealed class Hovedvindu : Form
                     ? (_engelsk ? "Windows does not let the Microsoft Store version start as admin. Scan as user." : "Windows lar ikke Store-utgaven starte som admin. Søk som bruker.")
                     : (_engelsk ? "Windows stopped the admin start: " : "Windows stoppet admin-starten: ") + x.Message });
         }
+    }
+
+    /// <summary>
+    /// Zoom i WebView2 etter vinduets størrelse i skjermpunkter (Windows-skalering tatt med): under 1180 × 760 krymper alt likt
+    /// (minst 80 %), over 1600 × 1000 vokser alt likt (høyst 400 %, 8K). Sidens egne bruddpunkter ser den skalerte bredden.
+    /// </summary>
+    internal static double Zoom(double bredde, double hoyde)
+    {
+        double liten = Math.Min(bredde / 1180, hoyde / 760);
+        return Math.Max(.8, Math.Min(4, liten < 1 ? liten : Math.Max(1, Math.Min(bredde / 1600, hoyde / 1000))));
+    }
+
+    private void Skaler()
+    {
+        if (WindowState == FormWindowState.Minimized || _web.CoreWebView2 == null) return;
+        double skala = DeviceDpi / 96.0;
+        try { _web.ZoomFactor = Zoom(ClientSize.Width / skala, ClientSize.Height / skala); } catch (InvalidOperationException) { }
     }
 
     // Kjører fra en MSIX-pakke (Microsoft Store)? 15700 = APPMODEL_ERROR_NO_PACKAGE.

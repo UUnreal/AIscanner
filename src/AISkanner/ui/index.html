@@ -641,6 +641,10 @@
   .tomOrb .orb svg { width: 56px; height: 56px; }
   .tomOrb .orbGlod { background: radial-gradient(circle, rgba(40,167,69,.24) 0%, rgba(40,167,69,.04) 70%, transparent 100%); }
   @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
+  @media (max-height: 760px) { #soker { padding-top: 16px; padding-bottom: 12px; gap: 12px; } }
+  .sjekkStripe { max-height: 30px; overflow: hidden; }
+  .sjekkStripe.alle { max-height: none; }
+  .sjekkStripe .sjAlle { order: 1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
 </style>
 </head>
 <body>
@@ -879,7 +883,7 @@ function tegnFordeling() {
   // Hver sjekk som ellers bare står i rapporten: hva den fant, eller at den ikke fant noe
   sjekkListe = info.sjekker || [];
   $("sjekkStripe").innerHTML = sjekkListe.length
-    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span>` + sjekkListe.map((s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn)}</b> ${esc(s.tekst)}</button>`).join("") : "";
+    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span><button type="button" class="sjAlle" aria-expanded="false">${L("Vis alle", "Show all")} (${sjekkListe.length})</button>` + sjekkListe.map((s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn)}</b> ${esc(s.tekst)}</button>`).join("") : "";
   visSjekk();
 }
 
@@ -1169,6 +1173,8 @@ function visSjekk() {
   if (s) d.innerHTML = `<b>${esc(s.navn)}: ${esc(s.tekst)}</b>` + ((s.linjer || []).length ? `<ul>${s.linjer.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span>${L("Ingen flere detaljer fra denne sjekken.", "No further details from this check.")}</span>`);
 }
 $("sjekkStripe").addEventListener("click", e => {
+  const alleKnapp = e.target.closest(".sjAlle");
+  if (alleKnapp) { const apen = $("sjekkStripe").classList.toggle("alle"); alleKnapp.setAttribute("aria-expanded", apen); alleKnapp.textContent = apen ? L("Vis færre", "Show fewer") : `${L("Vis alle", "Show all")} (${sjekkListe.length})`; return; }
   const b = e.target.closest("[data-sj]"); if (!b) return;
   const i = +b.dataset.sj; sjekkApen = sjekkApen === i ? -1 : i;
   document.querySelectorAll("#sjekkStripe [data-sj]").forEach(x => { const a = +x.dataset.sj === sjekkApen; x.classList.toggle("apen", a); x.setAttribute("aria-expanded", a); });
