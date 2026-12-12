@@ -311,6 +311,8 @@ static class Selvtest
         Sjekk("misbruk: farlig flagg i autostart", flagg.Any(x => x.Agent == "Claude Code" && x.Flagg == "--dangerously-skip-permissions"), true);
         Sjekk("misbruk: oppgaveteksten tas ikke med", flagg.Any(x => x.Flagg.Contains("slett")), false);
         Sjekk("misbruk: vanlig claude-kommando er ikke farlig", Skanner.FlaggITekst("claude --version").Count == 0, true);
+        Sjekk("misbruk: OpenCode med --auto i planlagt oppgave (ClickFix)", Skanner.FlaggITekst(@"C:\Users\k\AppData\Local\PDFViewer\opencode\opencode.exe run --auto").Any(x => x.Agent == "OpenCode" && x.Flagg == "--auto"), true);
+        Sjekk("misbruk: vanlig opencode-kommando er ikke farlig", Skanner.FlaggITekst("opencode --version").Count == 0 && Skanner.FlaggITekst("opencode --auto-update").Count == 0, true);
         var kontroll = Skanner.Kontroll(Regelsett.Last());
         Sjekk("kontroll: alle alarmer slår ut med kjente spor", !kontroll.Contains("FEIL") && kontroll.Contains("alarmer slo ut riktig"), true);
         foreach (var l in kontroll.Split('\n').Where(l => l.StartsWith("FEIL"))) Console.WriteLine("     " + l.Trim());
