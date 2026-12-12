@@ -526,7 +526,8 @@
   body:not(.admin) .fanerad, body:not(.admin) .sjekkStripe, body:not(.admin) .sjekkDetalj { display: none !important; }
   .hoved { gap: 0; position: relative; }
   #listePanel, .hoved.delt #listePanel { flex: 1; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-  .liste { overflow-y: auto; padding: 2px 4px 16px 2px; margin: 0 -4px 0 -2px; }
+  .liste { overflow: hidden; padding: 2px 4px 16px 2px; margin: 0 -4px 0 -2px; }
+  .kortNett > [hidden], .fordeling[hidden] { display: none !important; }
   .kortNett { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
   .liste .gruppe { grid-column: 1 / -1; height: auto; padding: 6px 2px 0; font: 600 var(--t12); }
   .funnKort { background: var(--kortglass); border: 1px solid var(--linje); border-radius: var(--r2); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; box-shadow: var(--skygge); transition: transform .18s, border-color .18s, background .18s; min-width: 0; }
@@ -643,6 +644,19 @@
   @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
   @media (max-height: 760px) { #soker { padding-top: 16px; padding-bottom: 12px; gap: 12px; } }
   .sjekkStripe { max-height: 30px; overflow: hidden; }
+  /* Resultatet som fliser: ingenting ruller. Trykk på en flis viser funnene i sider som passer vinduet. */
+  .fliser { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px; height: 100%; padding: 2px; }
+  .flis { grid-column: span var(--b, 2); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; text-align: left; padding: 16px 18px; border: 1px solid var(--linje); border-top: 4px solid var(--f, var(--dempet)); border-radius: 16px; background: var(--flate); color: var(--tekst); font: inherit; cursor: pointer; }
+  .flis:disabled { cursor: default; opacity: .7; }
+  .flis:not(:disabled):hover, .flis:focus-visible { box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+  .flis.rod { --f: var(--rod); } .flis.ukjent { --f: var(--rod); border-top-style: dashed; } .flis.gul { --f: var(--gul); } .flis.gronn { --f: var(--gronn); }
+  .flisHode { display: flex; justify-content: space-between; font: 600 var(--t14, 14px/20px) var(--visFont, inherit); }
+  .flisHode i { font-style: normal; color: var(--bla); font-weight: 600; }
+  .flis b { font: 700 40px/44px var(--visFont, inherit); color: var(--f, var(--tekst)); }
+  .flis .flisTekst { color: var(--dempet); font-size: 13px; }
+  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; min-height: 0; overflow: hidden; }
+  .flis li { padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .sider .tilbake { width: auto; padding: 0 10px; margin-right: auto; }
   .sjekkStripe.alle { max-height: none; }
   .sjekkStripe .sjAlle { order: 1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
 </style>
@@ -773,7 +787,9 @@ const STI = /[A-Za-z]:\\[^:*?"<>|()]+[^:*?"<>|()\s]/;
 let alle = [], info = {}, side = 0, valgt = null;
 // Risikofilter fra toppmenyen (Høy, Middels, Lav, Ukjent). null = alle.
 let risikoValg = null;
-const synlige = () => risikoValg ? alle.filter(f => f.risiko === risikoValg) : alle;
+// Flisen et funn hører til: Mulig spor for sig, ellers risikoen
+const flisAv = f => f.gruppe === "spor" ? "spor" : f.risiko;
+const synlige = () => risikoValg ? alle.filter(f => flisAv(f) === risikoValg) : alle;
 // Sortering: risiko (standard), land, A–Å eller type AI. Hvert funn står i nøyaktig én gruppe, så gruppene summerer til lista.
 let sortering = "risiko";
 const RISIKO_NR = r => Math.max(0, RISIKOGRUPPER.indexOf(r));
@@ -938,12 +954,29 @@ const sideFor = () => 0;
 const forsteSti = f => (f.steder || []).map(t => (String(t).match(STI) || [])[0]).find(Boolean) || "";
 const chipTekst = f => f.gruppe === "spor" ? L("Mulig spor", "Possible trace") : f.risiko === "ukjent" ? merke(f.risiko) : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`);
 
+// Fliser når ingen er valgt (sortert etter risiko): antall og de tre første navnene i hver
+function tegnFliser(l) {
+  const typer = RISIKOGRUPPER.filter(r => r !== "ukjent" || alle.some(f => flisAv(f) === r)).concat(alle.some(f => f.gruppe === "spor") ? ["spor"] : []);
+  const rad1 = typer.filter(r => r === "rod" || r === "ukjent"), rad2 = typer.filter(r => !rad1.includes(r));
+  const tekst = { rod: L("Bør sjekkes først", "Check these first"), ukjent: L("Vi vet ikke hva det er ennå", "We don't know what it is yet"), gul: L("AI i bruk som bør vurderes", "AI in use to review"), gronn: L("Kjent AI med lav risiko", "Known AI with low risk"), spor: L("Ikke bekreftet AI, telles ikke", "Not confirmed AI, not counted") };
+  l.innerHTML = `<div class="fliser">${typer.map(r => {
+    const funn = alle.filter(f => flisAv(f) === r), b = 6 / (rad1.includes(r) ? rad1.length : rad2.length);
+    return `<button type="button" class="flis ${r}" data-flis="${r}" style="--b:${b}" ${funn.length ? "" : "disabled"} aria-label="${esc(`${r === "spor" ? L("Mulig spor", "Possible trace") : chipTekst({ risiko: r })}: ${funn.length}`)}">
+      <span class="flisHode"><span>${esc(r === "spor" ? L("Mulig spor", "Possible trace") : chipTekst({ risiko: r }))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
+      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span>
+      <ul>${funn.slice(0, 3).map(f => `<li title="${esc(f.navn)}">${esc(f.kortnavn || f.navn)}</li>`).join("")}</ul></button>`;
+  }).join("")}</div>`;
+  l.querySelectorAll("[data-flis]").forEach(b => b.onclick = () => { risikoValg = b.dataset.flis; side = 0; lukkArk(); tegnFordeling(); tegnListe(); });
+}
+
 function tegnListe() {
   const l = $("liste");
   $("sider").innerHTML = "";
+  const fliser = alle.length && sortering === "risiko" && !risikoValg;
+  $("fordeling").hidden = !!fliser;
+  if (fliser) { side = 0; tegnFliser(l); return; }
   if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
-  side = 0;
   let forrige = null, html = "";
   rader.forEach((f, i) => {
     const gr = gruppe(f);
@@ -963,6 +996,27 @@ function tegnListe() {
     </article>`;
   });
   l.innerHTML = `<div class="kortNett">${html}</div>`;
+  // Sider i stedet for rulling: like mange kort som får plass i lista, resten på neste side
+  const kort = [...l.querySelectorAll(".kortNett > *")], nett = l.firstElementChild;
+  const sider = [];
+  let start = 0;
+  kort.forEach((k, i) => { k.hidden = false; });
+  while (start < kort.length) {
+    kort.forEach((k, i) => { k.hidden = i < start; });
+    let slutt = start;
+    while (slutt < kort.length && kort[slutt].offsetTop + kort[slutt].offsetHeight <= nett.offsetTop + l.clientHeight) slutt++;
+    if (slutt === start) slutt++;
+    if (slutt < kort.length && kort[slutt - 1].classList.contains("gruppe") && slutt - 1 > start) slutt--;
+    sider.push([start, slutt]);
+    start = slutt;
+  }
+  side = Math.min(side, Math.max(0, sider.length - 1));
+  const [fra, til] = sider[side] || [0, kort.length];
+  kort.forEach((k, i) => { k.hidden = i < fra || i >= til; });
+  const tilbake = sortering === "risiko" && risikoValg ? `<button class="tilbake" id="flisTilbake">‹ ${L("Alle", "All")}</button>` : "";
+  $("sider").innerHTML = tilbake + (sider.length > 1 ? `<button id="sForrige" ${side ? "" : "disabled"} aria-label="${L("Forrige side", "Previous page")}">‹</button>${side + 1} ${L("av", "of")} ${sider.length}<button id="sNeste" ${side < sider.length - 1 ? "" : "disabled"} aria-label="${L("Neste side", "Next page")}">›</button>` : "");
+  if ($("flisTilbake")) $("flisTilbake").onclick = () => { risikoValg = null; side = 0; lukkArk(); tegnFordeling(); tegnListe(); };
+  if ($("sForrige")) { $("sForrige").onclick = () => { side--; tegnListe(); }; $("sNeste").onclick = () => { side++; tegnListe(); }; }
   l.querySelectorAll(".funnKort").forEach(k => {
     const f = rader[+k.dataset.i];
     k.onclick = () => valgt === f ? lukkArk() : apneArk(f);
