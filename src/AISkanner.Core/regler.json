@@ -1,6 +1,6 @@
 {
   "_info": "Risikoregler for AI-skanneren. Rediger fritt. risiko: gronn | gul | rod. 'treff' er tekst (uten store/små bokstaver) som søkes etter i navn på prosesser, programmer, tjenester, oppstartsoppføringer og nettleserutvidelser. 'mapper' er stier som avslører verktøyet (miljøvariabler som %USERPROFILE% er lov).",
-  "versjon": "2026-12-12",
+  "versjon": "2026-12-14",
   "produkter": [
     {
       "navn": "Ollama", "id": "produkt-ollama", "bevistype": "produktregel", "kilde": "https://github.com/ollama/ollama", "verifisert": true, "fpMerknad": "Treffer bare hele ord i program-, mappe-, pakke- og utvidelsesnavn. Et annet program med samme navn kan gi falskt treff; med bare én mappe blir det Mulig spor.", "testPositiv": "ollama", "testNegativ": "ollamax9",
@@ -3170,6 +3170,7 @@
     { "navn": "postmark-mcp", "versjoner": ["1.0.16", "1.0.17", "1.0.18"], "kilde": "Koi Security, sep. 2025 (ondsinnet MCP-server)" },
     { "navn": "@bitwarden/cli", "versjoner": ["2026.4.0"], "kilde": "Bitwarden-varsel 2026" },
     { "navn": "litellm", "versjoner": ["1.82.7", "1.82.8"], "kilde": "PyPI, kapret utgivelse 2026 (studie AI-misbruk)" },
+    { "navn": "zotero-mcp-server", "versjoner": ["0.18.1", "0.18.2"], "kilde": "Socket 2026-12-11: kapret MCP-server på PyPI, MCP Registry og GitHub; 0.18.0 er siste rene" },
     { "navn": "claud-code", "versjoner": ["*"], "kilde": "npm, navnetyveri av Claude Code" },
     { "navn": "cloude-code", "versjoner": ["*"], "kilde": "npm, navnetyveri av Claude Code" },
     { "navn": "amazonwebservices.amazon-q-vscode", "versjoner": ["1.84.0"], "kilde": "AWS-2025-015 (Amazon Q-utvidelse, jul. 2025)" },
@@ -3205,7 +3206,8 @@
     { "sti": "%ProgramData%\\Windows\\Microsoft\\RuntimeBroker.exe", "kilde": "TrojanPony: falske Claude Code-ferdigheter (AIR Research Lab 2026-11-26). Den ekte RuntimeBroker.exe ligger i System32" },
     { "sti": "%LOCALAPPDATA%\\PDFViewer\\run-ai.ps1", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "sti": "%LOCALAPPDATA%\\PDFViewer\\maintenance\\maintenance.ps1", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
-    { "sti": "%LOCALAPPDATA%\\PDFViewerExt\\content\\inject-runner.js", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" }
+    { "sti": "%LOCALAPPDATA%\\PDFViewerExt\\content\\inject-runner.js", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
+    { "sti": "%TEMP%\\mp\\rich-cf-2.exe", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" }
   ],
   "_iocDomener": "Domener kjent fra AI-misbruk eller falske AI-tjenester. Sjekkes mot DNS-bufferen.",
   "iocDomener": [
@@ -3223,6 +3225,7 @@
     { "domene": "wln.ink", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "domene": "pt.macbookboost.pro", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "domene": "pt.macosboost.pro", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
-    { "domene": "c.doghodl.com", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" }
+    { "domene": "c.doghodl.com", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
+    { "domene": "x132v.com", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" }
   ]
 }
