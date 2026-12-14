@@ -23,6 +23,15 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.65.3] - 2026-12-14
+
+### Lagt til
+- **Kapret MCP-server zotero-mcp-server** (Socket, 11. des. 2026): versjon 0.18.1 og 0.18.2 laster ned og starter et
+  skadeprogram. Pakken i disse versjonene (pip og uv tool) blir rød, som postmark-mcp og litellm. Fila
+  `%TEMP%\mp\rich-cf-2.exe` og domenet x132v.com er lagt til i listene over kjente spor. 0.18.0 og eldre gir ikke funn.
+
+Ikke testet: Windows 11 26H2, ekte filer fra kampanjen.
+
 ## [2.65.2] - 2026-12-12
 
 ### Rettet
