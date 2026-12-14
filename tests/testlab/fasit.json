@@ -155,7 +155,7 @@
       "id": "Mulig typosquatting av AI-pakke",
       "navn": "^Mulig forfalsket Python-pakke: langchainn$",
       "farge": ["gul"],
-      "niva": ["Spor"]
+      "niva": ["Ikke bekreftet"]
     }
   ]
 }

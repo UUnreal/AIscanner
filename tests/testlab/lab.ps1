@@ -212,7 +212,7 @@ foreach ($x in $fasit.med) {
   L "| $(if ($ok) { '✅' } else { '❌' }) | $($x.id) | $($x.niva -join '/') | $($x.farge -join '/') | $(if ($hit) { "$($hit.F.risiko) · $($hit.F.bevisniva) · $($hit.F.navn)" } else { 'ikke funnet' }) |"
 }
 # Ren maskin: ingen bekreftede eller sannsynlige AI-funn som er gule, røde eller ukjente (grønn AI fra Windows/leverandør er lov)
-$renFeil = @($ren.funn | Where-Object { $_.bevisniva -ne 'Spor' -and ($_.risiko -in @($fasit.ren.forbudtFarge) -or $_.type -like 'Ukjent*') })
+$renFeil = @($ren.funn | Where-Object { $_.bevisniva -ne 'Ikke bekreftet' -and ($_.risiko -in @($fasit.ren.forbudtFarge) -or $_.type -like 'Ukjent*') })
 foreach ($f in $renFeil) { $feil.Add("Ren maskin: falskt funn $($f.risiko) $($f.navn) ($($f.type))") }
 L ""; L "Fasit: $(if ($feil.Count) { "❌ $($feil.Count) feil" } else { '✅ alt riktig' })"; $feil | ForEach-Object { L "- $_" }
 L ""; L "Ikke testet her (ærlig): LM Studio (installasjonen kan ikke skriptes trygt), Docker Desktop, GPU/NPU, Recall/Copilot, Windows 26H2, fart."
