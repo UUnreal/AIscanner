@@ -657,11 +657,12 @@
   .flis.rod { --f: var(--rod); } .flis.ukjent { --f: var(--rod); border-top-style: dashed; } .flis.gul { --f: var(--gul); } .flis.gronn { --f: var(--gronn); }
   .flisHode { display: flex; justify-content: space-between; font: 600 var(--t14, 14px/20px) var(--visFont, inherit); }
   .flisHode i { font-style: normal; color: var(--bla); font-weight: 600; }
-  .flis b { font: 700 40px/44px var(--visFont, inherit); color: var(--f, var(--tekst)); }
-  .flis .flisTekst { color: var(--dempet); font-size: 13px; }
-  /* Navn som ikke får plass i høyden, flyttes til en skjult kolonne til høyre i stedet for å klemmes */
-  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 6px; flex: 1 1 0; min-height: 0; overflow: hidden; }
-  .flis li { flex: none; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  /* Stort tall midt i flisen, forklaringen under. Begge vokser med vinduet, ingen rulling fra 826 px til 8K */
+  .flis { align-items: center; text-align: center; }
+  .flisHode { align-self: stretch; text-align: left; }
+  .flis b { margin-top: auto; font: 700 clamp(26px, min(6vh, 7vw), 120px)/1 var(--visFont, inherit); color: var(--f, var(--tekst)); }
+  .flis .flisTekst { margin-bottom: auto; max-width: 28ch; color: var(--tekst); font-size: clamp(15px, 2vh, 20px); line-height: 1.3; }
+  @media (max-height: 720px) { .flis { padding: 10px 14px; gap: 2px; } .flis b { font-size: 28px; } }
   .sider .tilbake { width: auto; padding: 0 10px; margin-right: auto; }
   .sjekkStripe.alle { max-height: none; }
   .sjekkStripe .sjAlle { order: -1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
@@ -795,7 +796,7 @@ const STI = /[A-Za-z]:\\[^:*?"<>|()]+[^:*?"<>|()\s]/;
 let alle = [], info = {}, side = 0, valgt = null;
 // Risikofilter fra toppmenyen (Høy, Middels, Lav, Ukjent). null = alle.
 let risikoValg = null;
-// Flisen et funn hører til: Mulig spor for sig, ellers risikoen
+// Flisen et funn hører til: Ikke bekreftet for seg, ellers risikoen
 const flisAv = f => f.gruppe === "spor" ? "spor" : f.risiko;
 const synlige = () => risikoValg ? alle.filter(f => flisAv(f) === risikoValg) : alle;
 // Sortering: risiko (standard), land, A–Å eller type AI. Hvert funn står i nøyaktig én gruppe, så gruppene summerer til lista.
@@ -852,7 +853,7 @@ function kart(f) {
   }).join("");
   return `<div class="kart"><svg viewBox="0 0 ${KART.w} ${KART.h}" preserveAspectRatio="xMidYMid meet">${stier}${nåler}</svg>${Object.keys(cdn).length ? `<div class="cdn">${L("Tjenesten skjuler IP-en", "The service hides the IP")}: ${esc(Object.entries(cdn).map(([n, a]) => `${a} ${L("bak", "behind")} ${n}`).join(", "))}</div>` : ""}</div>`;
 }
-const GRUPPER = [["lokal", () => L("Lokal", "Local")], ["nettleser", () => L("Nettleser", "Browser")], ["skjult", () => L("Skjult", "Hidden")], ["spor", () => L("Mulig spor, ikke bekreftet (telles ikke)", "Possible trace, not confirmed (not counted)")]];
+const GRUPPER = [["lokal", () => L("Lokal", "Local")], ["nettleser", () => L("Nettleser", "Browser")], ["skjult", () => L("Skjult", "Hidden")], ["spor", () => L("Ikke bekreftet", "Not confirmed")]];
 const gruppeNr = f => Math.max(0, GRUPPER.findIndex(g => g[0] === f.gruppe));
 
 // Overskriften er alle funn på PC-en (alt er funnet lokalt: filer, nettleserdata, programmer). Én rad i tabellen er
@@ -960,19 +961,19 @@ function delSider() { return sideDeling = [rekke()]; }
 const sideFor = () => 0;
 // Hele stien til funnet (den første som ligner en Windows-sti), for «Kopier»
 const forsteSti = f => (f.steder || []).map(t => (String(t).match(STI) || [])[0]).find(Boolean) || "";
-const chipTekst = f => f.gruppe === "spor" ? L("Mulig spor", "Possible trace") : f.risiko === "ukjent" ? merke(f.risiko) : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`);
+const chipTekst = f => f.gruppe === "spor" ? L("Ikke bekreftet", "Not confirmed") : f.risiko === "ukjent" ? merke(f.risiko) : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`);
 
-// Fliser når ingen er valgt (sortert etter risiko): antall og de tre første navnene i hver
+// Fliser når ingen er valgt (sortert etter risiko): bare antall. Funnene vises med ett trykk på flisen
 function tegnFliser(l) {
   const typer = RISIKOGRUPPER.filter(r => r !== "ukjent" || alle.some(f => flisAv(f) === r)).concat(alle.some(f => f.gruppe === "spor") ? ["spor"] : []);
   const rad1 = typer.filter(r => r === "rod" || r === "ukjent"), rad2 = typer.filter(r => !rad1.includes(r));
-  const tekst = { rod: L("Bør sjekkes først", "Check these first"), ukjent: L("Vi vet ikke hva det er ennå", "We don't know what it is yet"), gul: L("AI i bruk som bør vurderes", "AI in use to review"), gronn: L("Kjent AI med lav risiko", "Known AI with low risk"), spor: L("Ikke bekreftet AI, telles ikke", "Not confirmed AI, not counted") };
+  const tekst = { rod: L("Mulig fare for deg og filene dine. Sjekk denne først.", "Possible danger to you and your files. Check this first."), ukjent: L("Vi finner ikke ut hvem som har laget den.", "We can't find out who made it."), gul: L("Kjent AI. Sjekk at du har lov til å bruke den.", "Known AI. Check that you're allowed to use it."), gronn: L("Kjent AI fra en kjent produsent.", "Known AI from a known maker."), spor: L("Vi er ikke sikre på at dette er AI.", "We're not sure this is AI.") };
+  const tittel = r => r === "spor" ? chipTekst({ gruppe: "spor" }) : r === "ukjent" ? L("Ukjent AI", "Unknown AI") : chipTekst({ risiko: r });
   l.innerHTML = `<div class="fliser">${typer.map(r => {
     const funn = alle.filter(f => flisAv(f) === r), b = 6 / (rad1.includes(r) ? rad1.length : rad2.length);
     return `<button type="button" class="flis ${esc(r)}" data-flis="${esc(r)}" style="--b:${b}" ${funn.length ? "" : "disabled"}>
-      <span class="flisHode"><span>${esc(r === "spor" ? L("Mulig spor", "Possible trace") : chipTekst({ risiko: r }))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
-      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span>
-      <ul>${funn.slice(0, 3).map(f => `<li title="${esc(f.navn)}">${esc(f.kortnavn || f.navn)}</li>`).join("")}</ul></button>`;
+      <span class="flisHode"><span>${esc(tittel(r))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
+      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span></button>`;
   }).join("")}</div>`;
   l.querySelectorAll("[data-flis]").forEach(b => b.onclick = () => { risikoValg = b.dataset.flis; side = 0; lukkArk(); tegnFordeling(); tegnListe(); });
 }
@@ -1587,7 +1588,7 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
       ? `<div class="stor">${f.senderTil.slice(0, 3).map(l => `<span class="${l.farlig ? "fare" : ""}">${esc(l.land)}</span>`).join(", ")}</div>` + (f.senderTil.length > 3 ? `<div class="liten">${L(`og ${f.senderTil.length - 3} til`, `and ${f.senderTil.length - 3} more`)}</div>` : "")
       : f.lokalt || f.ingenLand === "Ingen · lokalt" ? `<div class="stor lokalt">${L("Ingen", "Nobody")}</div><div class="liten">${L("Kjører bare på PC-en", "Runs only on the PC")}</div>` : `<div class="stor">${L("Ikke sett", "Not seen")}</div><div class="liten">${L("Sendte ingenting under søket", "Sent nothing during the scan")}</div>`;
     d.innerHTML = `<button class="lukk hjorne" id="tilbake" title="${esc(L("Lukk (Esc)", "Close (Esc)"))}"><svg class="ik" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><div class="dTopp"><h2 title="${esc(f.navn)}">${esc(f.kortnavn || f.navn)}</h2>
-      <div class="dMeta"><span class="merke"><span class="prikk ${f.gruppe === "spor" ? "spor" : f.risiko}"></span>${f.gruppe === "spor" ? L("Mulig spor, ikke bekreftet AI", "Possible trace, not confirmed AI") : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`)}</span><span>${esc([f.type, f.versjon ? `${L("versjon", "version")} ${f.versjon}` : "", ...tider].filter(Boolean).join(" · "))}</span></div>
+      <div class="dMeta"><span class="merke"><span class="prikk ${f.gruppe === "spor" ? "spor" : f.risiko}"></span>${f.gruppe === "spor" ? L("Ikke bekreftet", "Not confirmed") : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`)}</span><span>${esc([f.type, f.versjon ? `${L("versjon", "version")} ${f.versjon}` : "", ...tider].filter(Boolean).join(" · "))}</span></div>
       <div class="dMeta"><span>${esc([f.rolle || "", (f.tilstander || []).join(", "), f.bevisniva ? `${L("Bevis", "Evidence")}: ${f.bevisniva}${f.eniva ? ", " + f.eniva : ""} (${f.bevistype})` : "", f.drift ? `${L("Kjører", "Runs")}: ${f.drift}` : "", f.godkjenning || ""].filter(Boolean).join(" · "))}</span></div>
       ${f.begrensning || f.igjen ? `<div class="dMeta"><span>${L("Begrensning", "Limitation")}: ${esc([f.begrensning, f.igjen].filter(Boolean).join(" "))}</span></div>` : ""}
       ${f.rammeverk ? `<div class="dMeta"><span title="${esc(f.rammeverk.alle.join("\n"))}">${L("Kjent risiko", "Known risk")}: ${esc(f.rammeverk.kort)}</span></div>` : ""}</div>

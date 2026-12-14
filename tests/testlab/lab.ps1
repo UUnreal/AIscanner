@@ -74,7 +74,7 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\prosjekt-krav" | Out-Null
 Set-Content "$env:USERPROFILE\prosjekt-krav\requirements.txt" "# torch står bare i en kommentar`nopenai==1.54.0`nrequests" -Encoding utf8
 New-Item -ItemType Directory -Force "$env:USERPROFILE\prosjekt-ai\.venv\Lib\site-packages\langchainn" | Out-Null
 Notér 'Avhengighetsfil (prosjekt-krav\requirements.txt: openai)' @('prosjekt-krav') 'bare pakkenavn'
-Notér 'Mulig typosquatting (langchainn)' @('langchainn') 'Mulig spor'
+Notér 'Mulig typosquatting (langchainn)' @('langchainn') 'Ikke bekreftet'
 python tests/testlab/hent-modeller.py $Hf $MaksMb "$Ut\hf-fasit.json"
 $hfFasit = Get-Content "$Ut\hf-fasit.json" -Raw | ConvertFrom-Json
 foreach ($h in $hfFasit) { Notér "HF $($h.repo)" @($h.repo) "Hugging Face ($($h.formater -join ', ')) $($h.arkitektur)" $h.kina $h.russland }
@@ -212,7 +212,7 @@ foreach ($x in $fasit.med) {
   L "| $(if ($ok) { '✅' } else { '❌' }) | $($x.id) | $($x.niva -join '/') | $($x.farge -join '/') | $(if ($hit) { "$($hit.F.risiko) · $($hit.F.bevisniva) · $($hit.F.navn)" } else { 'ikke funnet' }) |"
 }
 # Ren maskin: ingen bekreftede eller sannsynlige AI-funn som er gule, røde eller ukjente (grønn AI fra Windows/leverandør er lov)
-$renFeil = @($ren.funn | Where-Object { $_.bevisniva -ne 'Spor' -and ($_.risiko -in @($fasit.ren.forbudtFarge) -or $_.type -like 'Ukjent*') })
+$renFeil = @($ren.funn | Where-Object { $_.bevisniva -ne 'Ikke bekreftet' -and ($_.risiko -in @($fasit.ren.forbudtFarge) -or $_.type -like 'Ukjent*') })
 foreach ($f in $renFeil) { $feil.Add("Ren maskin: falskt funn $($f.risiko) $($f.navn) ($($f.type))") }
 L ""; L "Fasit: $(if ($feil.Count) { "❌ $($feil.Count) feil" } else { '✅ alt riktig' })"; $feil | ForEach-Object { L "- $_" }
 L ""; L "Ikke testet her (ærlig): LM Studio (installasjonen kan ikke skriptes trygt), Docker Desktop, GPU/NPU, Recall/Copilot, Windows 26H2, fart."

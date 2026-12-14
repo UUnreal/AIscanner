@@ -145,7 +145,7 @@ public static class Oversikt
     }
 
     /// <summary>Bevisnivået: Bekreftet, Sannsynlig eller Spor.</summary>
-    public static string Bevis(Funn f) => f.Bevisniva switch { Bevisniva.Bekreftet => "Bekreftet", Bevisniva.Sannsynlig => "Sannsynlig", _ => "Spor" };
+    public static string Bevis(Funn f) => f.Bevisniva switch { Bevisniva.Bekreftet => "Bekreftet", Bevisniva.Sannsynlig => "Sannsynlig", _ => "Ikke bekreftet" };
 
     /// <summary>Navnet uten forklarende forstavelse: "AI-modell: Llama" blir "Llama".</summary>
     public static string Navn(Funn f)
