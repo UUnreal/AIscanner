@@ -113,7 +113,7 @@ Hver sjekk kaller `LeggTil(navn, kategori, risiko, …)`. Funn med samme navn sl
 |---|---|---|---|
 | Bekreftet | Kjent igjen på innholdet eller målt oppførsel: modellhode, tensorer, kjent hash, AI-oppsett, svar fra AI-tjeneste, målt trafikk til AI | Ja | Ja, med faresignal |
 | Sannsynlig | To uavhengige spor av ulik type, eller en verifisert produktregel som traff noe annet enn bare en mappe | Ja | Ja, med faresignal |
-| Spor | Bare navn, sti, endelse, DNS, kjøremotor eller driver. To stier er fortsatt Spor | Nei, lista «Mulig spor» | Nei |
+| Spor | Bare navn, sti, endelse, DNS, kjøremotor eller driver. To stier er fortsatt Spor | Nei, lista «Ikke bekreftet» | Nei |
 
 Ukjent AI er rød bare når den er Bekreftet eller Sannsynlig. «Kommer fra» for ukjent AI leses bare fra bevis
 (signatur, `CompanyName` merket «ikke signert», nedlastingsmerket), ellers «Opphav ukjent»; kilden står i `opphavKilde`.

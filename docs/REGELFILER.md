@@ -63,7 +63,7 @@ Hvert funn har tre felt i vinduet og i rapporten:
 - **Bevisnivå:** Bekreftet når AI-en er kjent igjen på innholdet eller målt oppførsel (modellhode, import i kode, AI-oppsett,
   svar som AI-tjeneste, trafikk til en AI-tjeneste, YARA). Sannsynlig ved to uavhengige spor av ulik type, eller en
   verifisert produktregel som traff noe annet enn bare en mappe. Spor når bare et navn, en sti, en endelse, DNS eller en
-  kjøremotor peker dit: står under «Mulig spor», telles ikke og blir aldri rød. Se [Risikomodell](ARKITEKTUR.md#risikomodell).
+  kjøremotor peker dit: står under «Ikke bekreftet», telles ikke og blir aldri rød. Se [Risikomodell](ARKITEKTUR.md#risikomodell).
 - **Godkjenning:** Godkjent av IT, Blokkert av IT (blokkeringslista, eller en IT-regel som slår den av) eller Ikke vurdert.
 
 ## regler.json
