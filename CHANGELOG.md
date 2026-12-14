@@ -23,6 +23,11 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.65.4] - 2026-12-14
+
+### Endret
+- Resultatflisene viser ikke lenger eksempelnavn på funn. Flisen viser tittel, antall og forklaring; alle funnene vises med ett trykk på flisen.
+
 ## [2.65.3] - 2026-12-14
 
 ### Lagt til

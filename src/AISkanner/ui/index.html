@@ -659,9 +659,6 @@
   .flisHode i { font-style: normal; color: var(--bla); font-weight: 600; }
   .flis b { font: 700 40px/44px var(--visFont, inherit); color: var(--f, var(--tekst)); }
   .flis .flisTekst { color: var(--dempet); font-size: 13px; }
-  /* Navn som ikke får plass i høyden, flyttes til en skjult kolonne til høyre i stedet for å klemmes */
-  .flis ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-flow: column wrap; align-content: flex-start; gap: 6px; flex: 1 1 0; min-height: 0; overflow: hidden; }
-  .flis li { flex: none; width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 8px; background: var(--fyll); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
   .sider .tilbake { width: auto; padding: 0 10px; margin-right: auto; }
   .sjekkStripe.alle { max-height: none; }
   .sjekkStripe .sjAlle { order: -1; border: 0; background: none; color: var(--bla); font: 600 var(--t12); cursor: pointer; padding: 4px 6px; }
@@ -962,7 +959,7 @@ const sideFor = () => 0;
 const forsteSti = f => (f.steder || []).map(t => (String(t).match(STI) || [])[0]).find(Boolean) || "";
 const chipTekst = f => f.gruppe === "spor" ? L("Mulig spor", "Possible trace") : f.risiko === "ukjent" ? merke(f.risiko) : L(`${merke(f.risiko)} risiko`, `${merke(f.risiko)} risk`);
 
-// Fliser når ingen er valgt (sortert etter risiko): antall og de tre første navnene i hver
+// Fliser når ingen er valgt (sortert etter risiko): bare antall. Funnene vises med ett trykk på flisen
 function tegnFliser(l) {
   const typer = RISIKOGRUPPER.filter(r => r !== "ukjent" || alle.some(f => flisAv(f) === r)).concat(alle.some(f => f.gruppe === "spor") ? ["spor"] : []);
   const rad1 = typer.filter(r => r === "rod" || r === "ukjent"), rad2 = typer.filter(r => !rad1.includes(r));
@@ -971,8 +968,7 @@ function tegnFliser(l) {
     const funn = alle.filter(f => flisAv(f) === r), b = 6 / (rad1.includes(r) ? rad1.length : rad2.length);
     return `<button type="button" class="flis ${esc(r)}" data-flis="${esc(r)}" style="--b:${b}" ${funn.length ? "" : "disabled"}>
       <span class="flisHode"><span>${esc(r === "spor" ? L("Mulig spor", "Possible trace") : chipTekst({ risiko: r }))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
-      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span>
-      <ul>${funn.slice(0, 3).map(f => `<li title="${esc(f.navn)}">${esc(f.kortnavn || f.navn)}</li>`).join("")}</ul></button>`;
+      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span></button>`;
   }).join("")}</div>`;
   l.querySelectorAll("[data-flis]").forEach(b => b.onclick = () => { risikoValg = b.dataset.flis; side = 0; lukkArk(); tegnFordeling(); tegnListe(); });
 }
