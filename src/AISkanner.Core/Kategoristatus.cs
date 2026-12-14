@@ -15,9 +15,9 @@ public static class Kategoristatus
     private static readonly (string B, string Navn, string[] Steg, string? Hull)[] Kart =
     {
         ("A", "AI-modeller", new[] { "Leter gjennom filene" }, "Endret metadata sjekkes ikke mot tensorstrukturen."),
-        ("B", "Modellformater", new[] { "Leter gjennom filene" }, "MNN, RKNN og Caffe kjennes bare på endelsen (Mulig spor). Andre JAX-filer enn flax_model.msgpack kjennes ikke igjen."),
+        ("B", "Modellformater", new[] { "Leter gjennom filene" }, "MNN, RKNN og Caffe kjennes bare på endelsen (Ikke bekreftet). Andre JAX-filer enn flax_model.msgpack kjennes ikke igjen."),
         ("C", "Bilde, lyd og video", new[] { "Leter gjennom filene", "Ser etter AI som kjører nå" }, "Deepfake og stemmekloning kjennes på programmer, mapper og pakker, ikke på tensornavn. Videomodeller (Wan, HunyuanVideo, LTX) kjennes på arkitektur og pakker, ikke på tensorstruktur."),
-        ("D", "Kjøremotorer", new[] { "Ser etter AI som kjører nå", "Leter gjennom filene" }, "TensorFlow.js og WebNN kjennes ikke igjen. En motor alene er bare Mulig spor."),
+        ("D", "Kjøremotorer", new[] { "Ser etter AI som kjører nå", "Leter gjennom filene" }, "TensorFlow.js og WebNN kjennes ikke igjen. En motor alene er bare Ikke bekreftet."),
         ("E", "Utviklermiljø", new[] { "Leter gjennom filene", "Ser etter AI-verktøy" }, "Avhengighetsfiler leses for Python, Node og .NET (bare pakkenavn); Cargo, go.mod, Maven og Gradle leses ikke. Jupyter-kjerner og Conda-miljøer leses bare for pakkenavn."),
         ("F", "AI-apper og kodeagenter", new[] { "Sjekker installerte programmer", "Ser etter AI som kjører nå", "Ser etter AI-verktøy" }, "Kjennes igjen på navn og utvidelses-ID; agenter med nytt navn finnes bare via ukjente spor."),
         ("G", "Agenter og MCP", new[] { "Ser etter ukjente AI-spor", "Sjekker hva som starter av seg selv" }, null),
@@ -32,7 +32,7 @@ public static class Kategoristatus
         ("P", "Nettverk", new[] { "Ser hvor AI sender data", "Spør lokale programmer" }, null),
         ("Q", "Identitet og rettigheter", new[] { "Ser etter AI som kjører nå", "Ser i Windows' historikk" }, null),
         ("R", "Opprinnelse", new[] { "Leter gjennom filene" }, "Avstamning utover base_model og lisens for safetensors leses ikke."),
-        ("S", "Sikkerhet", new[] { "Ser etter ukjente AI-spor", "Leter gjennom filene" }, "Typosquatting bare som Mulig spor (én bokstav unna en kjent AI-pakke). Utgåtte versjoner (EOL) og kjente ondsinnede hasher sjekkes ikke: ingen verifisert liste ennå."),
+        ("S", "Sikkerhet", new[] { "Ser etter ukjente AI-spor", "Leter gjennom filene" }, "Typosquatting bare som Ikke bekreftet (én bokstav unna en kjent AI-pakke). Utgåtte versjoner (EOL) og kjente ondsinnede hasher sjekkes ikke: ingen verifisert liste ennå."),
         ("T", "Dekning", Array.Empty<string>(), null),
     };
 

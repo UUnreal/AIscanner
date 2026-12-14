@@ -115,7 +115,7 @@ public static class Risikoregler
             {
                 // Fare uten bevis for AI gir ikke rødt: Mulig spor, ikke bekreftet
                 if (f.Risiko == Risiko.Rod) f.Risiko = Risiko.Gul;
-                f.RisikoGrunn = "Mulig spor, ikke bekreftet AI: bare navn, sti eller ett spor. Telles ikke.";
+                f.RisikoGrunn = "Ikke bekreftet: bare navn, sti eller ett spor. Vi er ikke sikre på at dette er AI. Telles ikke.";
             }
         }
     }

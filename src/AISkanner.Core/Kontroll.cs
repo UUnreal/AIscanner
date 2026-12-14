@@ -848,7 +848,7 @@ public sealed partial class Skanner
         int telte = alleRader.Count(f => f.Gruppe != "spor");
         Sjekk(telte == 6 && ta.Totalt == telte && ta.Hoy + ta.Middels + ta.Lav + ta.Ukjent == telte && ta.Ukjent == 1,
             $"tallene stemmer ikke med radene (rader {alleRader.Length}, overskrift {ta.Totalt}, risiko {ta.Hoy + ta.Middels + ta.Lav + ta.Ukjent}, ukjent {ta.Ukjent})");
-        Sjekk(Rapport.Merke(ukjentApp) == "🔴 UKJENT" && Rapport.Merke(mulig) == "⚪ MULIG SPOR" && Rapport.Merke(nano) != "🔴 UKJENT", "rapporten merker ikke ukjente funn som UKJENT og mulige spor som MULIG SPOR");
+        Sjekk(Rapport.Merke(ukjentApp) == "🔴 UKJENT" && Rapport.Merke(mulig) == "⚪ IKKE BEKREFTET" && Rapport.Merke(nano) != "🔴 UKJENT", "rapporten merker ikke ukjente funn som UKJENT og mulige spor som MULIG SPOR");
         Sjekk(Oversikt.TellingTekst(new[] { lev, smaa, nano, gguf, motor }).StartsWith("4 lokale AI-funn på PC: 2 lokale AI-modeller", StringComparison.Ordinal),
             "overskriften er ikke summen av alle AI-funn med lokale AI-modeller først");
 

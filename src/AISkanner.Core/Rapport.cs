@@ -65,7 +65,7 @@ public static class Rapport
         }
         if (skanner != null && skanner.Sjekker.Count > 0) L("Sjekket: " + string.Join(" · ", skanner.Sjekker.Select(x => $"{x.Navn}: {x.Tekst}")) + ".");
         int spor = liste.Count(f => f.Gruppe == "spor");
-        L(spor > 0 ? $"Mulig spor (ikke bekreftet AI, telles ikke): {spor}." : "Mulig spor: ingen.");
+        L(spor > 0 ? $"Ikke bekreftet (vi er ikke sikre på at dette er AI, telles ikke): {spor}." : "Ikke bekreftet: ingen.");
         if (skanner != null) L(skanner.LyttetSekunder > 0
             ? $"Nettverk: lyttet i {skanner.LyttetSekunder:0} sekunder (TCP-tabellen hvert 250. ms). " + (skanner.UdpLest ? "UDP (QUIC/HTTP/3, WebRTC, DNS) lest fra Windows' nettverkshendelser: adresse, port og mengde, aldri innhold." : "UDP og QUIC (HTTP/3): bare lokale porter, adresse krever administrator.")
             : "Nettverk: ett øyeblikksbilde av TCP-tabellen. UDP og QUIC (HTTP/3) vises ikke.");
@@ -138,7 +138,7 @@ public static class Rapport
     public static readonly string[] IkkeBevis =
     {
         "HVA SKANNEREN IKKE KAN BEVISE",
-        "Bevisskala: E0 = Mulig spor. E1 = AI er funnet på PC-en (Bekreftet eller Sannsynlig). E2 = kjører nå, og trafikk til AI ble målt under søket.",
+        "Bevisskala: E0 = Ikke bekreftet. E1 = AI er funnet på PC-en (Bekreftet eller Sannsynlig). E2 = kjører nå, og trafikk til AI ble målt under søket.",
         "E3 (en agent handlet selv i flere steg) og E4 (handlingen er knyttet til en konto, ressurs eller følge) krever hendelser over tid. Skanneren tar ett øyeblikksbilde, sammenligner ikke med tidligere søk og leser aldri prompts, så den viser aldri E3 eller E4.",
         "Et funn er ikke en agent: en modell, en motor, en MCP-server eller trafikk til AI viser ikke at en agent har handlet.",
         "Stoppet er ikke borte: tokens, OAuth-samtykker, tjenestekontoer og arbeidere i skyen kan starte en agent igjen. Skanneren leser aldri tokens og ser ikke skyen.",
@@ -148,14 +148,14 @@ public static class Rapport
     public static readonly (string Id, string Tittel)[] Grupper =
     {
         ("lokal", "Lokal AI (kjører på PC-en)"), ("nettleser", "AI i nettleseren"), ("skjult", "Skjult på PC-en (apper, agenter og bakgrunnsprogrammer)"),
-        ("spor", "Mulig spor (bare navn, sti eller ett spor: ikke bekreftet AI, telles ikke)"),
+        ("spor", "Ikke bekreftet (bare navn, sti eller ett spor: vi er ikke sikre på at dette er AI, telles ikke)"),
     };
 
     private static string Klipp(string s, int maks) => s.Length <= maks ? s : s.Substring(0, maks - 1) + "…";
 
     internal static string Merke(Risiko r) => r switch { Risiko.Rod => "🔴 HØY", Risiko.Gul => "🟡 MIDDELS", _ => "🟢 LAV" };
     /// <summary>Som på skjermen: ukjent AI står som UKJENT (alltid rød), resten etter risiko.</summary>
-    internal static string Merke(Funn f) => f.Gruppe == "spor" ? "⚪ MULIG SPOR" : Oversikt.Risikogruppe(f) == "ukjent" ? "🔴 UKJENT" : Merke(f.Risiko);
+    internal static string Merke(Funn f) => f.Gruppe == "spor" ? "⚪ IKKE BEKREFTET" : Oversikt.Risikogruppe(f) == "ukjent" ? "🔴 UKJENT" : Merke(f.Risiko);
 
     public static string MalTekst(Mal m)
     {

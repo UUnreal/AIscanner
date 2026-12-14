@@ -300,7 +300,7 @@ static class Selvtest
         Risikoregler.Bruk(new[] { spor }, new Regelsett { GodkjentAi = new() { "MCP-servere: Test" } });
         Sjekk("spor: alltid rødt, også når IT har godkjent navnet", spor.Risiko == Risiko.Rod && spor.Type == "Ukjent AI-spor", true);
         Sjekk("spor: rapporten sier aldri «angrep»", (Rapport.Tekst(new[] { spor }) + Rapport.Tekst(Array.Empty<Funn>())).IndexOf("angrep", StringComparison.OrdinalIgnoreCase) >= 0, false);
-        Sjekk("spor: tom rapport sier «Mulig spor: ingen»", Rapport.Tekst(Array.Empty<Funn>()).Contains("Mulig spor: ingen"), true);
+        Sjekk("spor: tom rapport sier «Ikke bekreftet: ingen»", Rapport.Tekst(Array.Empty<Funn>()).Contains("Ikke bekreftet: ingen"), true);
 
         // Misbruksspor: tellere og uttrekk som aldri tar med innhold
         Sjekk("misbruk: skjulte tegn telles (null-bredde, tag-tegn)", Skanner.TellSkjulte("a\u200Bb\uDB40\uDC41c\uFEFF") == 3, true);
