@@ -27,6 +27,7 @@ Kategoriene er:
 
 ### Endret
 - Resultatflisene viser ikke lenger eksempelnavn på funn. Flisen viser tittel, antall og forklaring; alle funnene vises med ett trykk på flisen.
+- Resultatflisene: stort tall midt i flisen og større forklaring som alle forstår. «Ukjent» heter nå «Ukjent AI», og «Mulig spor» heter «Ikke bekreftet» i vinduet. Rapporten bruker fortsatt «Mulig spor».
 
 ## [2.65.3] - 2026-12-14
 
