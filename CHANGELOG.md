@@ -39,7 +39,8 @@ Kategoriene er:
 - Admin viser datamengde og overføring: fart per sekund og totalt målt siden vinduet åpnet, i B, kB, MB, GB og
   videre uten øvre grense. Bruker er merket «Datamengde: krever admin» med knappen «Vis som admin».
 - Koblingene har AI-ens risikofarge (rød, gul, grønn) og viser land og data på selve koblingen. På smal skjerm
-  vises flyten som en liste.
+  skaleres samme strømmer ned. Utvidet viser alle data direkte (fart opp og ned, totalt per AI og land, mottakerne);
+  ingen eget sidevindu.
 
 ### Endret
 - «Public beta» er fjernet fra tittel, topplinje og Om. Programmet er godkjent i Microsoft Store.
