@@ -48,6 +48,10 @@ Kategoriene er:
   landene, og knappen «Vis datamengde» starter som administrator. Store-utgaven kjører som vanlig bruker og viser
   datamengde bare når den kan måles.
 
+### Rettet
+- Tilgjengelighet (WCAG 2.1 AA): «Vis som admin» har nok kontrast, og flyt-flisen er ikke lenger en knapp med knapper
+  inni. «Utvid ›» er en egen knapp med aria-expanded; musetrykk på flisen utvider fortsatt.
+
 ### Ikke testet
 - Windows 11 26H2, ekte trafikk per mottaker på Jørunds PC, Store-pakken som vanlig bruker.
 
