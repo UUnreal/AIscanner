@@ -234,7 +234,7 @@
   .flytKart text.lbl.gul { fill: var(--gul-tekst); } .flytKart text.lbl.gronn { fill: var(--gronn-tekst); }
   .stort .tot b { font-size: 17px; margin-right: 8px; color: var(--tekst); }
   .kreverAdmin { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t12); color: var(--dempet); background: var(--flate); border: 1px dashed var(--linje); border-radius: 999px; padding: 3px 4px 3px 12px; align-self: center; }
-  .kreverAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 5px 12px; min-height: 28px; cursor: pointer; white-space: nowrap; }
+  .kreverAdmin button { font: 600 var(--t12); color: #fff; background: var(--bla-knapp); border: 0; border-radius: 999px; padding: 5px 12px; min-height: 28px; cursor: pointer; white-space: nowrap; }
   .flytKart svg.smal text { font-size: 17px; } .flytKart svg.smal text.land { font-size: 21px; } .flytKart svg.smal text.lbl { font-size: 15px; }
   .flytKart text.lbl.vert { fill: var(--dempet); font-weight: 400; }
   .oLokalt span { font: 500 var(--t12); border: 1px solid var(--linje); background: var(--kort, #fff); color: var(--tekst); border-radius: 999px; padding: 4px 10px; }
@@ -698,11 +698,11 @@
   .forside .flis { grid-column: span 1; }
   .forside .flisLive { bottom: 10px; white-space: normal; text-align: center; line-height: 1.3; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
   .flytFlis { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 14px 18px 12px; border: 1px solid var(--linje); border-top: 4px solid var(--bla); border-radius: 16px; background: var(--flate); color: var(--tekst); cursor: pointer; }
-  .flytFlis:hover, .flytFlis:focus-visible { box-shadow: 0 6px 18px rgba(0,0,0,.08); outline: none; }
+  .flytFlis:not(.stor):hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); outline: none; }
   .flytFlis.stor { position: absolute; inset: 2px; z-index: 5; cursor: default; box-shadow: var(--skygge); }
   .ffTopp { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
   .ffTopp > span { display: flex; align-items: center; gap: 8px; font: 600 var(--t13, 14px/1.3 var(--tekstFont)); }
-  .ffTopp i.hint { font-style: normal; color: var(--bla); font-weight: 600; font-size: 14px; }
+  .ffUtvid { font: 600 14px var(--tekstFont); color: var(--bla); background: none; border: 0; border-radius: 999px; padding: 6px 10px; min-height: 32px; cursor: pointer; }
   .ffTilbake { font: 600 var(--t12); border: 1px solid var(--linje); background: var(--kort, #fff); color: var(--tekst); border-radius: 999px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
   .ffInnhold { flex: 1; min-height: 0; }
   .flytFlis:not(.stor) .oFlyt { background: none; border: 0; padding: 0; }
@@ -1062,15 +1062,14 @@ function tegnFliser(l) {
 
 // Første skjerm: Flyt (hvem sender hvor, live) eller Risiko (flisene). Valget lagres ikke.
 let flytStor = false, flytOrden = { t: 0, ai: [], land: [] };
-const flytHode = () => `<span><i class="puls" aria-hidden="true"></i>${L("Hvor dataene går nå", "Where the data goes now")}</span>${flytStor ? `<button type="button" class="ffTilbake">‹ ${L("Tilbake", "Back")}</button>` : `<i class="hint" aria-hidden="true">${L("Utvid", "Expand")} ›</i>`}`;
+const flytHode = () => `<span><i class="puls" aria-hidden="true"></i>${L("Hvor dataene går nå", "Where the data goes now")}</span>${flytStor ? `<button type="button" class="ffTilbake" id="ffTilbake">‹ ${L("Tilbake", "Back")}</button>` : `<button type="button" class="ffUtvid" id="ffUtvid" aria-expanded="false">${L("Utvid", "Expand")} ›</button>`}`;
 // Liten: hele flisen er én knapp. Stor: en gruppe med Tilbake og hver AI som egne knapper.
-const flytRoller = () => flytStor ? `role="group"` : `role="button" tabindex="0" aria-expanded="false"`;
+const flytRoller = () => `role="group"`;
 // Utvider flisen fra der den står til hele flaten (og tilbake). Selve flisen vokser, ingen vindu oppå.
 function utvidFlyt(pa) {
   const e = $("flytFlis"); if (!e || flytStor === pa) return;
   const p = e.parentElement.getBoundingClientRect(), a = e.getBoundingClientRect();
   flytStor = pa; e.classList.toggle("stor", pa);
-  if (pa) { e.setAttribute("role", "group"); e.removeAttribute("tabindex"); e.removeAttribute("aria-expanded"); } else { e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-expanded", "false"); }
   e.querySelector(".ffTopp").innerHTML = flytHode(); kobleFlyt(); tegnFlyt($("flytInnhold"), !pa);
   // De andre funnene glir ut når flyten utvides, og tilbake (én og én) når den krymper
   const fl = e.parentElement.querySelector(".fliser"), rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1079,12 +1078,12 @@ function utvidFlyt(pa) {
   if (fl && !pa && !rolig) [...fl.children].forEach((t, k) => t.animate && t.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 120 + k * 50, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
   const b = e.getBoundingClientRect(), r = x => ({ top: x.top - p.top + "px", left: x.left - p.left + "px", width: x.width + "px", height: x.height + "px" });
   if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
-  const t = pa ? e.querySelector(".ffTilbake") : e; if (t) t.focus();
+  const t = e.querySelector(pa ? ".ffTilbake" : ".ffUtvid"); if (t) t.focus();
 }
 function kobleFlyt() {
   const e = $("flytFlis"); if (!e) return;
-  e.onclick = ev => { if (!flytStor) utvidFlyt(true); else if (ev.target.closest(".ffTilbake")) utvidFlyt(false); };
-  e.onkeydown = ev => { if (!flytStor && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); utvidFlyt(true); } };
+  // Utvid/Tilbake er egne knapper (tastatur og skjermleser). Musetrykk hvor som helst på den lille flisen utvider også.
+  e.onclick = ev => { if (!flytStor) { if (!ev.target.closest(".tilAdmin")) utvidFlyt(true); } else if (ev.target.closest(".ffTilbake")) utvidFlyt(false); };
 }
 function tegnFlyt(l, mini) {
   const sist = f => sisteP(f.id), adm = alle.some(f => folg[f.id] && folg[f.id].admin);
@@ -1188,7 +1187,7 @@ function tegnListe() {
     ramme.classList.toggle("stor", flytStor);
     ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
     l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor);
-    const x = fokus && (flytStor && fokus === "flytFlis" ? l.querySelector(".ffTilbake") : $(fokus)); if (x) x.focus();
+    const x = fokus && $(fokus); if (x) x.focus();
     return;
   }
   flytStor = false;
