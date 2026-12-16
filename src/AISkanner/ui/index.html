@@ -215,9 +215,49 @@
   .ident span b { font-weight: 600; }
   .ident.vis2 { justify-content: space-between; }
   .ident .apne { border: 0; background: none; color: var(--bla); font-weight: 600; cursor: pointer; flex: none; }
+  /* Live på hvert funn: hvem → hvilket land → hvor mye, målt hvert sekund mens vinduet er åpent. Lagres ikke. */
   .folg { margin-top: 10px; flex: none; }
-  .folg label { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
-  .folg input { width: 16px; height: 16px; accent-color: var(--bla); margin: 0; }
+  .folg h3 { display: flex; align-items: center; gap: 8px; }
+  .puls { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bla); animation: livePuls 1.2s ease-in-out infinite; flex: none; }
+  .stort { display: flex; gap: 6px 22px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+  .stort b { font: 600 26px/1.15 var(--tekstFont); letter-spacing: -.01em; } .stort .ut b { color: var(--rod-tekst); } .stort .inn b { color: var(--bla); }
+  .stort small { color: var(--dempet); font: var(--t12); margin: 0 6px; }
+  .stort .fare { color: var(--rod-tekst); }
+  .flytKart svg { display: block; width: 100%; }
+  .flytKart .band { fill: none; stroke: var(--rod); stroke-opacity: .22; stroke-linecap: round; }
+  .flytKart .strom { fill: none; stroke: var(--rod); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; animation: strom .9s linear infinite; }
+  .flytKart .stille { fill: none; stroke: var(--dempet); stroke-opacity: .5; stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .flytKart .node { fill: var(--kort, #fff); stroke: var(--linje); }
+  .flytKart path.band, .flytKart path.strom { fill: none; }
+  .flytKart .band.gul, .flytKart .strom.gul { stroke: var(--gul); } .flytKart .band.gronn, .flytKart .strom.gronn { stroke: var(--gronn); }
+  .flytKart text.lbl { font: 600 11px var(--tekstFont); paint-order: stroke; stroke: var(--kort, #fff); stroke-width: 4px; stroke-linejoin: round; fill: var(--rod-tekst); }
+  .flytKart text.lbl.gul { fill: var(--gul-tekst); } .flytKart text.lbl.gronn { fill: var(--gronn-tekst); }
+  .stort .tot b { font-size: 17px; margin-right: 8px; color: var(--tekst); }
+  .kreverAdmin { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t12); color: var(--dempet); background: var(--flate); border: 1px dashed var(--linje); border-radius: 999px; padding: 3px 4px 3px 12px; align-self: center; }
+  .kreverAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 5px 12px; min-height: 28px; cursor: pointer; white-space: nowrap; }
+  .flytKart svg.smal text { font-size: 17px; } .flytKart svg.smal text.land { font-size: 21px; } .flytKart svg.smal text.lbl { font-size: 15px; }
+  .flytKart text.lbl.vert { fill: var(--dempet); font-weight: 400; }
+  .oLokalt span { font: 500 var(--t12); border: 1px solid var(--linje); background: var(--kort, #fff); color: var(--tekst); border-radius: 999px; padding: 4px 10px; }
+  .oLokalt span.lok::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gronn); margin-right: 6px; vertical-align: 1px; }
+  .oLokalt b + span { margin-left: 0; } .oLokalt span + b { margin-left: 10px; }
+  .flytKart .lokal { fill: none; stroke: var(--gronn); stroke-opacity: .55; stroke-width: 2; }
+  .flytKart .node.lok { fill: var(--gronn-myk); stroke: var(--gronn); } .flytKart text.lok { fill: var(--gronn-tekst); }
+  .flytKart text { font: 600 12px var(--tekstFont); fill: var(--tekst); } .flytKart text.d { font-weight: 400; fill: var(--dempet); }
+  .flytKart text.land { font: 700 15px var(--tekstFont); } .flytKart text.fare { fill: var(--rod-tekst); } .flytKart text.ut { fill: var(--rod-tekst); }
+  @keyframes strom { to { stroke-dashoffset: -9; } }
+  @media (prefers-reduced-motion: reduce) { .puls, .flytKart .strom { animation: none; } }
+  .vNote { font: var(--t12); color: var(--dempet); margin-top: 4px; }
+  .folgAdmin { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; font: var(--t12); color: var(--dempet); }
+  .folgAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; cursor: pointer; white-space: nowrap; flex: none; }
+  .flis { position: relative; }
+  .flisLive { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 12px; font: 600 var(--t12); color: var(--tekst); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .flisLive span, .flisLive em { font: inherit; color: inherit; } .flisLive em { font-weight: 700; } .flisLive em .fare { color: var(--rod-tekst); }
+  .flisLive .ut { color: var(--rod-tekst); } .flisLive .inn { color: var(--bla); } .flisLive .d { color: var(--dempet); font-weight: 400; }
+  .kLive { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linje); font: var(--t12); font-variant-numeric: tabular-nums; color: var(--dempet); white-space: nowrap; overflow: hidden; }
+  .kLive b { font-weight: 600; color: var(--tekst); } .kLive .ut b { color: var(--rod-tekst); } .kLive .inn b { color: var(--bla); } .kLive .fare { color: var(--rod-tekst); }
+  .kLive .til { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+  .flis2 .live { display: flex; align-items: center; gap: 8px; color: var(--tekst); font-variant-numeric: tabular-nums; }
+  .flis2 .live .ut { color: var(--rod-tekst); font-weight: 600; } .flis2 .live .inn { color: var(--bla); font-weight: 600; }
   .folgGraf { margin-top: 6px; background: var(--flate); border-radius: var(--r1); padding: 8px 10px 6px; }
   .folgGraf svg { display: block; width: 100%; height: 64px; }
   .folgGraf .ut { stroke: var(--rod); } .folgGraf .inn { stroke: var(--bla); } .folgGraf .n { stroke: var(--dempet); }
@@ -439,7 +479,6 @@
   .merkenavn { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .merkenavn .logo { width: 26px; height: 26px; flex: none; }
   .merkenavn b { font: 600 17px/22px var(--visFont); letter-spacing: -.02em; }
-  .beta { flex: none; font: 600 11px/16px var(--tekstFont); padding: 2px 8px; border-radius: 999px; color: var(--bla); box-shadow: inset 0 0 0 1px var(--bla); white-space: nowrap; }
   .undertekst { font: var(--t12); color: var(--dempet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .toppHoyre { display: flex; align-items: center; gap: 12px; flex: none; }
   .segmentert { display: inline-flex; background: var(--fyll); padding: 3px; border-radius: 11px; border: 1px solid var(--linje); }
@@ -649,6 +688,48 @@
   .sokTal span { font-size: 12px; color: var(--dempet); font-weight: 600; }
   .sokTal.rod { --f: var(--rod); } .sokTal.gul { --f: var(--gul); } .sokTal.gronn { --f: var(--gronn); }
   /* Resultatet som fliser: ingenting ruller. Trykk på en flis viser funnene i sider som passer vinduet. */
+  /* Første skjerm etter søket: hvem sender hvor, live. Risiko-flisene er ett trykk unna. */
+  .oversikt { display: flex; flex-direction: column; height: 100%; gap: 10px; min-height: 0; }
+  .oTopp { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+  .oTopp .stort { margin: 0; }
+  /* Forsiden: flyt-flisen øverst, risiko-flisene under. Trykk på flyten utvider den til hele flaten; Tilbake/Esc krymper den tilbake. */
+  .forside { position: relative; display: grid; grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; height: 100%; padding: 2px; }
+  .forside > .fliser { grid-row: 2; height: auto; padding: 0; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .forside .flis { grid-column: span 1; }
+  .forside .flisLive { bottom: 10px; white-space: normal; text-align: center; line-height: 1.3; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
+  .flytFlis { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 14px 18px 12px; border: 1px solid var(--linje); border-top: 4px solid var(--bla); border-radius: 16px; background: var(--flate); color: var(--tekst); cursor: pointer; }
+  .flytFlis:hover, .flytFlis:focus-visible { box-shadow: 0 6px 18px rgba(0,0,0,.08); outline: none; }
+  .flytFlis.stor { position: absolute; inset: 2px; z-index: 5; cursor: default; box-shadow: var(--skygge); }
+  .ffTopp { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+  .ffTopp > span { display: flex; align-items: center; gap: 8px; font: 600 var(--t13, 14px/1.3 var(--tekstFont)); }
+  .ffTopp i.hint { font-style: normal; color: var(--bla); font-weight: 600; font-size: 14px; }
+  .ffTilbake { font: 600 var(--t12); border: 1px solid var(--linje); background: var(--kort, #fff); color: var(--tekst); border-radius: 999px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
+  .ffInnhold { flex: 1; min-height: 0; }
+  .flytFlis:not(.stor) .oFlyt { background: none; border: 0; padding: 0; }
+  .flytFlis:not(.stor) .oFlyt .node { pointer-events: none; }
+  .forside.stor > .fliser { visibility: hidden; }
+  @media (max-width: 720px) {
+    .liste { overflow: auto; }
+    .forside { height: auto; grid-template-rows: auto auto; }
+    .flytFlis { min-height: 0; } .flytFlis .oFlyt { min-height: 0; }
+    .forside > .fliser { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, auto); }
+    .forside .flisLive { display: none; }
+    .forside .flisHode { flex-wrap: wrap; gap: 2px 8px; }
+    .forside .flis b { font-size: 34px; margin-top: 4px; } .forside .flis .flisTekst { font-size: 14px; margin-bottom: 0; }
+    .forside .flytFlis .oFlyt { flex: none; height: 300px; } .forside .flytFlis.stor .oFlyt { height: 440px; }
+    .forside .flytFlis.stor { position: static; }
+    .forside.stor > .fliser { display: none; }
+  }
+  .oVelg { display: inline-flex; background: var(--flate); border-radius: 999px; padding: 3px; flex: none; }
+  .oVelg button { font: 600 var(--t12); border: 0; background: transparent; color: var(--dempet); border-radius: 999px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
+  .oVelg button[aria-pressed="true"] { background: var(--kort, #fff); color: var(--tekst); box-shadow: var(--skygge); }
+  .oFlyt { flex: 1; min-height: 0; background: var(--kortglass, var(--flate)); border: 1px solid var(--linje); border-radius: var(--r2); padding: 10px 14px; display: flex; }
+  .oFlyt svg { width: 100%; height: 100%; display: block; }
+  .oFlyt .node rect { fill: var(--kort, #fff); stroke: var(--linje); }
+  .oFlyt .prikk2 { r: 4; } .oFlyt .rod { fill: var(--rod); } .oFlyt .gul { fill: var(--gul); } .oFlyt .gronn { fill: var(--gronn); } .oFlyt .ukjent { fill: none; stroke: var(--rod); stroke-width: 1.5; }
+  .oFlyt .tomt { font: 400 14px var(--tekstFont); fill: var(--dempet); }
+  .oLokalt { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: var(--t12); color: var(--dempet); }
+  .oLokalt b { color: var(--tekst); font-weight: 600; margin-right: 2px; }
   .fliser { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 14px; height: 100%; padding: 2px; }
   .flis { grid-column: span var(--b, 2); display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; text-align: left; padding: 16px 18px; border: 1px solid var(--linje); border-top: 4px solid var(--f, var(--dempet)); border-radius: 16px; background: var(--flate); color: var(--tekst); font: inherit; cursor: pointer; }
   .flis:disabled { cursor: default; }
@@ -683,7 +764,7 @@
 </aside>
 <div class="flate">
 <header class="toppbar">
-  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="beta" id="beta" hidden>Public beta</span><span class="undertekst" id="modusTekst"></span></div>
+  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="undertekst" id="modusTekst"></span></div>
   <div class="toppHoyre">
     <div class="segmentert tema" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" class="aktiv" title="Lys / Light" aria-label="Lys / Light" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" title="Mørk / Dark" aria-label="Mørk / Dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="visning" role="group" aria-label="Visning / View"><button data-v="bruker" class="aktiv" data-en="User">Bruker</button><button data-v="admin" data-en="Admin">Admin</button></div>
@@ -784,7 +865,7 @@ function vis(id) {
   document.querySelectorAll(".navKnapp").forEach(b => { b.classList.toggle("aktiv", b.dataset.mal === id); b.setAttribute("aria-current", b.dataset.mal === id ? "page" : "false"); });
 }
 // Bruker eller Admin: Admin viser Nettverk, Datagrunnlag, sjekkene og tekniske detaljer, og søker som administrator
-let visning = "bruker", visningSatt = false, beta = false;
+let visning = "bruker", visningSatt = false;
 
 // Språk: følger Windows til brukeren trykker på et flagg. Valget lagres ikke.
 let språk = /^(nb|nn|no)\b/i.test(navigator.language || "") ? "no" : "en";
@@ -881,6 +962,7 @@ function visResultat(funn, inf) {
   tegnBunn();
   vis("resultat");
   lukkArk();
+  flytStor = false; flytOrden = { t: 0, ai: [], land: [] };
   tegnListe();
 }
 
@@ -973,9 +1055,124 @@ function tegnFliser(l) {
     const funn = alle.filter(f => flisAv(f) === r), b = 6 / (rad1.includes(r) ? rad1.length : rad2.length);
     return `<button type="button" class="flis ${esc(r)}" data-flis="${esc(r)}" style="--b:${b}" ${funn.length ? "" : "disabled"}>
       <span class="flisHode"><span>${esc(tittel(r))}</span>${funn.length ? `<i>${L("Åpne", "Open")} ›</i>` : ""}</span>
-      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span></button>`;
+      <b>${funn.length}</b><span class="flisTekst">${esc(tekst[r])}</span><span class="flisLive">${liveFlis(funn)}</span></button>`;
   }).join("")}</div>`;
   l.querySelectorAll("[data-flis]").forEach(b => b.onclick = () => { risikoValg = b.dataset.flis; side = 0; lukkArk(); tegnFordeling(); tegnListe(); });
+}
+
+// Første skjerm: Flyt (hvem sender hvor, live) eller Risiko (flisene). Valget lagres ikke.
+let flytStor = false, flytOrden = { t: 0, ai: [], land: [] };
+const flytHode = () => `<span><i class="puls" aria-hidden="true"></i>${L("Hvor dataene går nå", "Where the data goes now")}</span>${flytStor ? `<button type="button" class="ffTilbake">‹ ${L("Tilbake", "Back")}</button>` : `<i class="hint" aria-hidden="true">${L("Utvid", "Expand")} ›</i>`}`;
+// Liten: hele flisen er én knapp. Stor: en gruppe med Tilbake og hver AI som egne knapper.
+const flytRoller = () => flytStor ? `role="group"` : `role="button" tabindex="0" aria-expanded="false"`;
+// Utvider flisen fra der den står til hele flaten (og tilbake). Selve flisen vokser, ingen vindu oppå.
+function utvidFlyt(pa) {
+  const e = $("flytFlis"); if (!e || flytStor === pa) return;
+  const p = e.parentElement.getBoundingClientRect(), a = e.getBoundingClientRect();
+  flytStor = pa; e.classList.toggle("stor", pa);
+  if (pa) { e.setAttribute("role", "group"); e.removeAttribute("tabindex"); e.removeAttribute("aria-expanded"); } else { e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-expanded", "false"); }
+  e.querySelector(".ffTopp").innerHTML = flytHode(); kobleFlyt(); tegnFlyt($("flytInnhold"), !pa);
+  // De andre funnene glir ut når flyten utvides, og tilbake (én og én) når den krymper
+  const fl = e.parentElement.querySelector(".fliser"), rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (fl && pa && fl.animate && !rolig) { e.parentElement.classList.remove("stor"); fl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px) scale(.98)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = a => { a.target.cancel(); if (flytStor) e.parentElement.classList.add("stor"); }; }
+  else e.parentElement.classList.toggle("stor", pa);
+  if (fl && !pa && !rolig) [...fl.children].forEach((t, k) => t.animate && t.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 120 + k * 50, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
+  const b = e.getBoundingClientRect(), r = x => ({ top: x.top - p.top + "px", left: x.left - p.left + "px", width: x.width + "px", height: x.height + "px" });
+  if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
+  const t = pa ? e.querySelector(".ffTilbake") : e; if (t) t.focus();
+}
+function kobleFlyt() {
+  const e = $("flytFlis"); if (!e) return;
+  e.onclick = ev => { if (!flytStor) utvidFlyt(true); else if (ev.target.closest(".ffTilbake")) utvidFlyt(false); };
+  e.onkeydown = ev => { if (!flytStor && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); utvidFlyt(true); } };
+}
+function tegnFlyt(l, mini) {
+  const sist = f => sisteP(f.id), adm = alle.some(f => folg[f.id] && folg[f.id].admin);
+  // Den som sender mest står øverst: Admin etter målt mengde ut, Bruker etter antall forbindelser.
+  // Rekkefølgen sorteres på nytt høyst hvert 3. sekund, så radene ikke hopper; tallene er alltid siste måling.
+  const nySort = Date.now() - flytOrden.t > 3000; if (nySort) flytOrden.t = Date.now();
+  const stabil = (liste, nokkel, verdi, gml) => { const v = (a, b) => verdi(b) - verdi(a) || String(nokkel(a)).localeCompare(String(nokkel(b)));
+    if (nySort) liste.sort(v); else { const pos = x => { const i = flytOrden[gml].indexOf(nokkel(x)); return i < 0 ? 1e9 : i; }; liste.sort((a, b) => pos(a) - pos(b) || v(a, b)); }
+    flytOrden[gml] = liste.map(nokkel); return liste; };
+  const aktive = stabil(alle.filter(f => (sist(f) || {}).n > 0), f => f.id, f => adm ? (sist(f).ut || 0) * 1e3 + sist(f).n : sist(f).n, "ai").slice(0, 8);
+  // Land: summen av det som ble målt siste sekund, per land
+  const land = new Map();
+  aktive.forEach(f => (sist(f).mal || []).filter(m => m.n).forEach(m => { const x = land.get(m.land) || { land: m.land, farlig: m.farlig, ut: 0, n: 0 }; x.ut += m.ut || 0; x.n += m.n; land.set(m.land, x); }));
+  const lande = stabil([...land.values()], x => x.land, x => adm ? x.ut * 1e3 + x.n : x.n, "land").slice(0, 8);
+  const rk = f => flisAv(f) === "spor" ? "gul" : f.risiko === "ukjent" ? "rod" : f.risiko, tot = f => (folg[f.id] || {}).sumUt;
+  const totUt = alle.reduce((a, f) => a + ((folg[f.id] || {}).sumUt || 0), 0), totInn = alle.reduce((a, f) => a + ((folg[f.id] || {}).sumInn || 0), 0);
+  // Som bruker gir Windows ikke datamengden. Det sies der tallet ville stått, med ett trykk til administrator (ikke i Store-utgaven).
+  const kreverAdmin = `<span class="kreverAdmin">${L("Datamengde: krever admin", "Data volume: requires admin")}${pakke ? "" : `<button type="button" class="tilAdmin">${L("Vis som admin", "Show as admin")}</button>`}</span>`;
+  const sumUt = aktive.reduce((a, f) => a + (sist(f).ut || 0), 0), sumInn = aktive.reduce((a, f) => a + (sist(f).inn || 0), 0), sumN = aktive.reduce((a, f) => a + sist(f).n, 0);
+  const topp = !aktive.length ? `<div class="stort"><span><b>${L("Ingen AI sender data nå", "No AI is sending data now")}</b></span></div>`
+    : adm ? `<div class="stort"><span class="ut"><b>↑ ${fart(sumUt)}</b><small>${L("sendt", "sent")}</small></span><span class="inn"><b>↓ ${fart(sumInn)}</b><small>${L("mottatt", "received")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span>${alle.some(f => (folg[f.id] || {}).sumUt != null) ? `<span class="tot"><small>${L("totalt siden vinduet åpnet", "total since the window opened")}</small><b>↑ ${mengde(totUt)}</b><b>↓ ${mengde(totInn)}</b></span>` : ""}</div>`
+    : `<div class="stort"><span><b>${aktive.length}</b><small>${aktive.length === 1 ? L("AI sender data nå", "AI sending data now") : L("AI-er sender data nå", "AIs sending data now")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span>${kreverAdmin}</div>`;
+  // Rolige AI-er: lokale (sender aldri) og de som ikke har trafikk nå
+  const rolige = alle.filter(f => !aktive.includes(f)), lokale = rolige.filter(erLokal), stille = rolige.filter(f => !erLokal(f) && folg[f.id]), ikkeMalt = rolige.filter(f => !erLokal(f) && !folg[f.id]);
+  // Tegningen: AI-er til venstre, land til høyre. Strømmen er tykkere jo mer som ble målt. Ingen tall gjettes.
+  // Lokale AI-er tegnes også, med en grønn, stille linje til «Lokalt»: de sender aldri data
+  const lokVis = mini ? [] : lokale.slice(0, Math.max(0, 8 - aktive.length)), lokSum = mini && lokale.length, venstre = aktive.concat(lokVis), vAnt = venstre.length + (lokSum ? 1 : 0), hoyre = lande.length + (lokVis.length || lokSum ? 1 : 0);
+  const perLand = f => { const g = new Map(), sl = (folg[f.id] || {}).sumL || {}; (sist(f).mal || []).filter(m => m.n).forEach(m => { const x = g.get(m.land) || { land: m.land, ut: 0, n: 0, tot: sl[m.land] }; x.ut += m.ut || 0; x.n += m.n; g.set(m.land, x); }); return [...g.values()]; };
+  // Smalt vindu: samme strømmer, skalert ned med større tekst (W mindre). Ingen egen liste.
+  const boksB = l.clientWidth, smal = boksB > 0 && boksB < 700, W = smal ? 560 : 1000, nw = smal ? 190 : 298, xR = W - nw - 1, x1 = nw + 2, mid = (x1 + xR) / 2;
+  const rader = Math.max(vAnt, hoyre, 1), sumLand = {};
+  aktive.forEach(f => { const sl = (folg[f.id] || {}).sumL || {}; Object.keys(sl).forEach(k => sumLand[k] = (sumLand[k] || 0) + sl[k]); });
+  const harTot = alle.some(f => (folg[f.id] || {}).sumUt != null);
+  const kutt = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+  const kurve = (a, b) => `M${x1} ${a} C ${mid} ${a}, ${mid} ${b}, ${xR} ${b}`;
+  // Høyden følger boksen, så tegningen fyller flaten uten å rulle
+  const lag = H => {
+  const rh = Math.min(84, (H - 20) / rader), nh = Math.max(22, Math.min(smal ? 48 : 44, rh - 6)), to = !smal && !mini && nh >= 40;
+  const yA = i => H / 2 + (i - (vAnt - 1) / 2) * rh, yL = i => H / 2 + (i - (hoyre - 1) / 2) * rh;
+  const tykk = (ut, n) => adm ? Math.min(24, 2 + Math.log2(1 + ut / 512) * 3.2) : Math.min(24, 2 + n * 3);
+  let svg = "", merker = "";
+  // Én kobling per AI og land, i AI-ens risikofarge. Land og data står på koblingen; mottakerne under (utvidet).
+  aktive.forEach((f, i) => {
+    const r = esc(rk(f)), deler = [], verter = [];
+    perLand(f).forEach(m => {
+      const j = lande.findIndex(x => x.land === m.land); if (j < 0) return;
+      const d = kurve(yA(i), yL(j));
+      svg += `<path class="band ${r}" d="${d}" stroke-width="${tykk(m.ut || 0, m.n).toFixed(1)}"/><path class="strom ${r}" d="${d}"/>`;
+      deler.push(adm ? `${m.land} ↑ ${fart(m.ut)}${m.tot != null && !smal ? " (" + mengde(m.tot) + ")" : ""}` : `${m.land} ${m.n} ${L("forb.", "conn.")}`);
+    });
+    (sist(f).mal || []).filter(m => m.n).forEach(m => verter.push(m.vert));
+    if (deler.length) merker += `<text class="lbl ${r}" x="${x1 + 10}" y="${yA(i) - 7}">${esc(kutt(deler.join(" · "), smal ? 34 : 60))}</text>`;
+    if (to && rh >= 46 && verter.length) merker += `<text class="lbl vert" x="${x1 + 10}" y="${yA(i) + 17}">${esc(kutt(verter.join(", "), 60))}</text>`;
+  });
+  const node = (x, y, w, kl = "") => `<rect class="${kl}" x="${x}" y="${y - nh / 2}" width="${w}" height="${nh}" rx="10"/>`;
+  aktive.forEach((f, i) => {
+    const p = sist(f), y = yA(i), r = esc(rk(f)), t = tot(f);
+    const tall = adm ? (smal ? `↑ ${fart(p.ut)}` : `${t != null ? mengde(t) + " · " : ""}↑ ${fart(p.ut)}`) : `${p.n} ${L("forb.", "conn.")}`;
+    svg += `<g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${tall}`)}">${node(1, y, nw)}<circle class="prikk2 ${r}" cx="18" cy="${y}" r="4"/>`
+      + (to && adm ? `<text x="32" y="${y - 3}">${esc(kutt(f.kortnavn || f.navn, 26))}</text><text class="d" x="32" y="${y + 13}">↑ ${esc(fart(p.ut))}  ↓ ${esc(fart(p.inn))}</text><text class="ut" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(t != null ? mengde(t) : "")}</text>`
+        : smal ? `<text x="32" y="${y + 6}">${esc(kutt(f.kortnavn || f.navn, 14))}</text>`
+        : `<text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, adm ? 17 : 22))}</text><text class="${adm ? "ut" : "d"}" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(tall)}</text>`) + `</g>`;
+  });
+  svg += merker;
+  lande.forEach((x, j) => {
+    const y = yL(j), t = sumLand[x.land];
+    const tall = adm ? (smal || t == null ? `↑ ${fart(x.ut)}` : `↑ ${fart(x.ut)} · ${mengde(t)}`) : `${x.n} ${L("forb.", "conn.")}`;
+    svg += `<g>${node(xR, y, nw, "node")}<text class="land${x.farlig ? " fare" : ""}" x="${xR + 16}" y="${y + 6}">${esc(kutt(x.land, smal ? 11 : 18))}</text>${smal ? "" : `<text class="${adm ? "ut" : "d"}" x="${W - 12}" y="${y + 5}" text-anchor="end">${esc(tall)}</text>`}</g>`;
+  });
+  lokVis.forEach((f, k) => {
+    const y = yA(aktive.length + k);
+    svg += `<path class="lokal" d="${kurve(y, yL(lande.length))}"/><g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}">${node(1, y, nw)}<circle class="prikk2 ${esc(rk(f))}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, smal ? 14 : 26))}</text></g>`;
+  });
+  if (lokSum) { const y = yA(aktive.length); svg += `<path class="lokal" d="${kurve(y, yL(lande.length))}"/><g class="node">${node(1, y, nw)}<circle class="prikk2 gronn" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${lokale.length === 1 ? esc(kutt(lokale[0].kortnavn || lokale[0].navn, smal ? 14 : 26)) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</text></g>`; }
+  if (lokVis.length || lokSum) { const y = yL(lande.length); svg += `<g>${node(xR, y, nw, "node lok")}<text class="land lok" x="${xR + 16}" y="${y + 6}">${L("Lokalt", "Local")}</text>${smal ? "" : `<text class="d" x="${W - 12}" y="${y + 5}" text-anchor="end">${L("sender ikke data", "sends no data")}</text>`}</g>`; }
+  if (!vAnt) svg = `<text class="tomt" x="${W / 2}" y="${H / 2}" text-anchor="middle">${esc(vert ? L("Ingen AI-program har åpne forbindelser akkurat nå.", "No AI program has open connections right now.") : L("Måles mens programmet er åpent.", "Measured while the program is open."))}</text>`;
+  return svg; };
+  const merk = adm ? L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")
+    : L("Bruker: Windows viser bare forbindelsene. Datamengde og overføring vises i Admin · lagres ikke", "User: Windows only shows the connections. Data volume and transfer are shown in Admin · not saved");
+  const navn = liste => liste.slice(0, 6).map(f => `<span class="${erLokal(f) ? "lok" : ""}" title="${esc(f.navn)}">${esc((f.kortnavn || f.navn).slice(0, 28))}</span>`).join("") + (liste.length > 6 ? `<span>${L(`og ${liste.length - 6} til`, `and ${liste.length - 6} more`)}</span>` : "");
+  const rad = (tittel, liste) => liste.length ? `<b>${tittel}</b>${navn(liste)}` : "";
+  l.innerHTML = `<div class="oversikt"><div class="oTopp">${topp}</div>
+    <div class="oFlyt flytKart"><svg class="${smal ? "smal" : ""}" viewBox="0 0 ${W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
+    ${mini ? "" : `<div class="oLokalt">${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length))}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille)}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt)}</div>
+    <div class="vNote">${merk}</div>`}</div>`;
+  const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), bw = boks.clientWidth - (mini ? 0 : 28), bh = boks.clientHeight - (mini ? 0 : 20);
+  const H = bw > 0 && bh > 0 ? Math.max(smal ? 200 : 140, Math.round(W * bh / bw)) : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(H);
+  const ta = l.querySelector(".tilAdmin"); if (ta) ta.onclick = ev => { ev.stopPropagation(); send({ type: "admin" }); };
 }
 
 function tegnListe() {
@@ -984,7 +1181,17 @@ function tegnListe() {
   antSider = 1;
   const fliser = alle.length && sortering === "risiko" && !risikoValg;
   $("fordeling").hidden = !!fliser;
-  if (fliser) { side = 0; tegnFliser(l); return; }
+  if (fliser) {
+    side = 0; tegnFliser(l);
+    const fl = l.querySelector(".fliser"), ramme = document.createElement("div"); ramme.className = "forside";
+    fl.style.setProperty("--n", fl.children.length);
+    ramme.classList.toggle("stor", flytStor);
+    ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
+    l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor);
+    const x = fokus && (flytStor && fokus === "flytFlis" ? l.querySelector(".ffTilbake") : $(fokus)); if (x) x.focus();
+    return;
+  }
+  flytStor = false;
   if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
   let forrige = null, html = "";
@@ -1002,6 +1209,7 @@ function tegnListe() {
       <p class="kTekst">${esc(tekst)}</p>
       <div class="kFot"><span class="kSted" title="${esc(f.lokasjon || "")}">${esc(f.lokasjon || f.type || "")}</span><span class="land${!(f.senderTil || []).length && erLokal(f) ? " lokalt" : ""}">${!settLand(f).length && (f.senderTil || []).length ? `<span class="ingen" title="${esc(L("Land fra leverandør, ingen tilkobling sett under søket", "Country from vendor, no connection seen during the scan"))}">${esc(f.senderTil.map(l => l.land).join(", "))} · ${L("ikke målt", "not measured")}</span>` : landListe(f)}</span></div>
       ${sti ? `<div class="stiBoks"><span title="${esc(sti)}">${esc(sti)}</span><button class="kopier" data-sti="${esc(sti)}">${L("Kopier", "Copy")}</button></div>` : ""}
+      ${f.folgbar && folg[f.id] ? `<div class="kLive" data-live="${f.id}">${liveTekst(f.id)}</div>` : ""}
       ${teknisk.length ? `<div class="kAdmin">${teknisk.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
     </article>`;
   });
@@ -1037,26 +1245,75 @@ function tegnListe() {
 
 // ---------- Følg med: datamengden live, bare mens vinduet er åpent. Ingenting lagres. ----------
 let folg = {};
-const fart = b => b == null ? "–" : b < 1024 ? `${b} B/s` : b < 1048576 ? `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} kB/s` : `${(b / 1048576).toFixed(1)} MB/s`;
+// Datamengde: B, kB, MB, GB, TB … uten øvre grense. Bare målte byte.
+const mengde = b => { if (b == null) return "–"; const e = ["B", "kB", "MB", "GB", "TB", "PB", "EB"]; let v = b, i = 0; while (v >= 1024 && i < e.length - 1) { v /= 1024; i++; } return `${i ? v.toLocaleString(språk === "en" ? "en-GB" : "nb-NO", { maximumFractionDigits: v < 10 ? 1 : 0 }) : v} ${e[i]}`; };
+const fart = b => b == null ? "–" : mengde(b) + "/s";
+const sisteP = id => folg[id] && folg[id].p.length ? folg[id].p[folg[id].p.length - 1] : null;
+// Landene som får data nå (bare mottakere med åpen forbindelse), størst først
+const landNa = p => [...new Map((p.mal || []).filter(m => m.n).map(m => [m.land, m])).values()];
+const landHtml = l => l.map(m => `<span class="${m.farlig ? "fare" : ""}">${esc(m.land)}</span>`).join(", ");
+function liveTekst(id, kort) {
+  const p = sisteP(id);
+  if (!p) return `<span>${L("Måler…", "Measuring…")}</span>`;
+  if (!p.n) return `<span>${L("Ingen trafikk nå", "No traffic now")}</span>`;
+  const l = landNa(p), til = !kort && l.length ? `<span class="til">→ <b>${landHtml(l)}</b></span>` : "";
+  return folg[id].admin
+    ? `<i class="puls"></i><span class="ut">↑ <b>${fart(p.ut)}</b></span><span class="inn">↓ <b>${fart(p.inn)}</b></span>${til}`
+    : `<i class="puls"></i><span><b>${p.n}</b> ${p.n === 1 ? L("forbindelse nå", "connection now") : L("forbindelser nå", "connections now")}</span>${til}`;
+}
+function liveFlis(funn) {
+  const aktive = funn.filter(f => (sisteP(f.id) || {}).n > 0);
+  if (!aktive.length) return "";
+  const adm = aktive.every(f => folg[f.id].admin), sum = k => aktive.reduce((a, f) => a + (sisteP(f.id)[k] || 0), 0);
+  const l = [...new Map(aktive.flatMap(f => landNa(sisteP(f.id))).map(m => [m.land, m])).values()];
+  return `<i class="puls"></i><span>${aktive.length} ${L("sender data nå til", "sending data now to")} <em>${landHtml(l)}</em></span>${adm ? `<span class="d">·</span><span class="ut">↑ ${fart(sum("ut"))}</span><span class="inn">↓ ${fart(sum("inn"))}</span>` : ""}`;
+}
+// Bare tallene byttes når en ny måling kommer, så fokus og hover står i ro
+let oppdVenter = false;
+function oppdLive() {
+  // Målingene for alle funn samles i én oppdatering (høyst fire i sekundet), uansett hvor mange som følges
+  if (oppdVenter) return;
+  oppdVenter = true;
+  setTimeout(() => { oppdVenter = false; oppdLiveNa(); }, 250);
+}
+function oppdLiveNa() {
+  const fi = $("flytInnhold");
+  // Ikke tegn på nytt mens musa holdes nede (klikket skal komme fram) eller når resultatet ikke vises. Fokus beholdes.
+  if (fi && !document.hidden && $("resultat").classList.contains("aktiv") && !fi.querySelector(":active")) {
+    const a = document.activeElement, i = a && fi.contains(a) && a.dataset ? a.dataset.i : null;
+    tegnFlyt(fi, !flytStor); if (i != null) { const n = fi.querySelector(`[data-i="${+i}"]`); if (n) n.focus(); }
+  }
+  document.querySelectorAll("[data-live]").forEach(e => e.innerHTML = liveTekst(+e.dataset.live, !!e.dataset.kort));
+  document.querySelectorAll(".flis[data-flis]").forEach(b => { const e = b.querySelector(".flisLive"); if (e) e.innerHTML = liveFlis(alle.filter(f => flisAv(f) === b.dataset.flis)); });
+}
+// Flyt: programmet → hvert land, strømmen er tykkere jo mer som ble målt siste sekund. Ingen tall gjettes mellom målingene.
 function folgGraf(id) {
-  const g = folg[id];
-  if (!g || !g.p.length) return `<div class="folgTekst">${L("Venter på første måling…", "Waiting for the first measurement…")}</div>`;
-  const p = g.p, admin = g.admin, sist = p[p.length - 1], N = 120;
-  const verdi = admin ? p.flatMap(x => [x.ut || 0, x.inn || 0]) : p.map(x => x.n);
-  const maks = Math.max(1, ...verdi);
-  const linje = (velg, kl) => `<polyline class="${kl}" points="${p.map((x, i) => `${((N - p.length + i) / (N - 1) * 300).toFixed(1)},${(62 - (velg(x) || 0) / maks * 58).toFixed(1)}`).join(" ")}"/>`;
-  const svg = `<svg viewBox="0 0 300 64" preserveAspectRatio="none">${admin ? linje(x => x.ut, "ut") + linje(x => x.inn, "inn") : linje(x => x.n, "n")}</svg>`;
-  const tekst = admin
-    ? `<span class="ut">${L("Sendt", "Sent")} <b>${fart(sist.ut)}</b></span><span class="inn">${L("Mottatt", "Received")} <b>${fart(sist.inn)}</b></span><span>${L("Topp", "Peak")} ${fart(maks)}</span>`
-    : `<span>${L("Datamengde krever administrator. Viser antall forbindelser.", "Data volume requires administrator. Showing number of connections.")}</span>`;
-  const til = sist.n ? `${sist.n} ${sist.n === 1 ? L("forbindelse", "connection") : L("forbindelser", "connections")}${sist.til.length ? " · " + sist.til.map(esc).join(", ") : ""}` : L("Ingen åpne forbindelser nå", "No open connections now");
-  return `<div class="folgGraf">${svg}<div class="folgTekst">${tekst}<span>${til}</span><span>${nett.etw ? L("TCP og UDP · siste 2 min · lagres ikke", "TCP and UDP · last 2 min · not saved") : L("Bare TCP · siste 2 min · lagres ikke", "TCP only · last 2 min · not saved")}</span></div></div>`;
+  const g = folg[id], f = alle.find(x => x.id === id);
+  if (!g || !g.p.length || !f) return `<div class="vNote">${L("Venter på første måling…", "Waiting for the first measurement…")}</div>`;
+  const p = g.p[g.p.length - 1], adm = g.admin, mal = (p.mal || []).slice(0, 4), l = landNa(p);
+  const topp = adm
+    ? `<span class="ut"><b>↑ ${fart(p.ut)}</b><small>${L("sendt", "sent")}</small></span><span class="inn"><b>↓ ${fart(p.inn)}</b><small>${L("mottatt", "received")}</small></span>`
+    : `<span><b>${p.n}</b><small>${p.n === 1 ? L("forbindelse nå", "connection now") : L("forbindelser nå", "connections now")}</small></span>`;
+  const tilLand = l.length ? `<span><small>${L("til", "to")}</small><b>${landHtml(l)}</b></span>` : "";
+  if (!mal.length) return `<div class="stort">${topp}</div><div class="vNote">${L("Ingen åpne forbindelser nå", "No open connections now")} · ${L("lagres ikke", "not saved")}</div>`;
+  const rad = 50, H = Math.max(76, mal.length * rad + 16), cy = H / 2, kutt = (t, n) => t.length > n ? "…" + t.slice(-(n - 1)) : t;
+  const bredde = m => adm ? Math.min(22, 2 + Math.log2(1 + ((m.ut || 0) + (m.inn || 0)) / 512) * 3.2) : Math.min(22, 2 + m.n * 3);
+  let svg = `<rect class="node" x="1" y="${cy - 22}" width="128" height="44" rx="10"/><text x="14" y="${cy - 3}">${esc(kutt(f.kortnavn || f.navn, 16))}</text><text class="d" x="14" y="${cy + 13}">${L("på denne PC-en", "on this PC")}</text>`;
+  mal.forEach((m, i) => {
+    const y = 8 + i * rad + rad / 2, d = `M130 ${cy} C 215 ${cy}, 215 ${y}, 296 ${y}`, aktiv = m.n > 0;
+    svg += aktiv ? `<path class="band" d="${d}" stroke-width="${bredde(m).toFixed(1)}"/><path class="strom" d="${d}"/>` : `<path class="stille" d="${d}"/>`;
+    svg += `<rect class="node" x="298" y="${y - 21}" width="160" height="42" rx="9"/><text class="land${m.farlig ? " fare" : ""}" x="310" y="${y - 2}">${esc(kutt(m.land, 13))}</text>`;
+    svg += `<text class="${aktiv && adm ? "ut" : "d"}" x="448" y="${y - 2}" text-anchor="end">${aktiv ? (adm ? "↑ " + fart(m.ut) : `${m.n} ${L("forb.", "conn.")}`) : L("stille nå", "quiet now")}</text>`;
+    svg += `<text class="d" x="310" y="${y + 13}">${esc(kutt(m.vert, 24))}</text>`;
+  });
+  // Som bruker står forklaringen ved knappen under, så detaljene får plass uten rulling
+  const note = adm ? `<div class="vNote">${L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")}</div>` : "";
+  return `<div class="stort">${topp}${tilLand}</div><div class="flytKart"><svg viewBox="0 0 460 ${H}" role="img" aria-label="${esc(`${f.kortnavn || f.navn} → ${l.map(m => m.land).join(", ")}`)}">${svg}</svg></div>${note}`;
 }
-function settFolg(f, pa) {
-  if (pa) folg[f.id] = folg[f.id] || { p: [], admin: false }; else delete folg[f.id];
-  send({ type: "folg", id: f.id, pa });
-  tegnDetalj(true);
-}
+// Følges automatisk når søket er ferdig: alle funn som har programmer på PC-en. Bare mens vinduet er åpent.
+// Bare funn som kjører eller har vært på nettet under søket, høyest risiko først, høyst 20 (hver følger leser Windows' tabeller hvert sekund)
+const MAKS_FOLG = 20;
+function folgAlle() { if (!vert) return; alle.filter(f => f.folgbar && (f.naa || (f.trafikk || []).length) && !folg[f.id]).slice(0, Math.max(0, MAKS_FOLG - Object.keys(folg).length)).forEach(f => { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); }); }
 
 // ---------- Nettverk: hvem som snakker med AI-tjenester akkurat nå (live, bare mens visningen er åpen) ----------
 let nettApen = false, nett = { p: [], rader: [], admin: false, andre: 0, hist: {} }, nettValgt = null, nettProsess = {}, nettFane = "forb", nettDg = null, nettDgSide = 0;
@@ -1225,7 +1482,7 @@ function tegnNett() {
 }
 // Detalj: lista blir stående smal til venstre. Nettverk og Datagrunnlag: arket tar hele bredden.
 function visArk(modus) { $("hoved").className = "hoved" + (modus ? " " + modus : ""); $("resultat").classList.toggle("fullVisning", modus === "full"); }
-function apneArk(f) { stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
+function apneArk(f) { if (vert && f.folgbar && !folg[f.id]) { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); } stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
 function lukkArk() { stoppNett(); const var_ = valgt; valgt = null; dataApen = false; merkMeny(); visArk(""); if (var_ && $("resultat").classList.contains("aktiv")) tegnListe(); }
 
 // ---------- Utviklermodus: hva søket leste, hvorfor, og hva som stoppet det ----------
@@ -1595,10 +1852,10 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
       <div class="flyt">
         <div class="flis2"><small>${L("Kommer fra", "Comes from")}</small><div class="stor">${esc(f.kommerFra || L("Ukjent", "Unknown"))}</div><div class="liten">${esc(f.selskap || L("Opphav ukjent", "Origin unknown"))}${f.opphavKilde ? ` · ${L("kilde", "source")}: ${esc(f.opphavKilde)}` : ""}</div></div>
         <div class="pil2">${PIL}</div>
-        <div class="flis2"><small>${L("Sender data til", "Sends data to")}</small>${sendt}</div>
+        <div class="flis2"><small>${L("Sender data til", "Sends data to")}</small>${sendt}${f.folgbar && folg[f.id] ? `<div class="liten live" data-live="${f.id}" data-kort="1">${liveTekst(f.id, true)}</div>` : ""}</div>
       </div>
       ${f.grunn || f.kort ? `<h3>${L(`Hvorfor ${merke(f.risiko).toLowerCase()}`, `Why ${merke(f.risiko).toLowerCase()}`)}</h3><div class="grunn">${esc(f.grunn || f.kort)}</div>` : ""}
-      ${f.folgbar ? `<div class="folg"><label><input type="checkbox" id="folgBoks" ${folg[f.id] ? "checked" : ""}>${L("Følg med på datamengden", "Watch the data volume")}</label>${folg[f.id] ? `<div id="folgGraf">${folgGraf(f.id)}</div>` : ""}</div>` : ""}
+      ${f.folgbar && folg[f.id] ? `<div class="folg"><h3><i class="puls"></i>${L("Live nå", "Live now")}</h3><div id="folgGraf">${folgGraf(f.id)}</div>${folg[f.id].p.length && !folg[f.id].admin ? `<div class="folgAdmin"><span>${L("Som bruker viser Windows bare forbindelsene. Mengden, og regelen «mye data ut», krever administrator. Lagres ikke.", "As a normal user Windows only shows the connections. The volume, and the «a lot of data out» rule, require administrator. Not saved.")}</span>${pakke ? "" : `<button type="button" id="folgAdmin">${L("Vis datamengde", "Show data volume")}</button>`}</div>` : ""}</div>` : ""}
       ${ident.length ? `<h3>${identTittel}</h3><ul>${(visIdent ? ident : ident.slice(0, 1)).map(identLinje).join("")}${ident.length > 1 ? `<li class="ident vis2"><button class="apne" id="identKnapp">${visIdent ? L("Færre detaljer", "Fewer details") : `${L("Detaljer", "Details")} (${ident.length - 1})`}</button></li>` : ""}</ul>` : ""}
       ${api.length ? `<h3>${L("AI-funksjoner for nettsider", "AI features for websites")}</h3>${kompakt ? apiKompakt() : `<ul class="apiListe">${api.map(apiLinje).join("")}</ul>`}` : ""}
       ${mal.length || (f.senderTil || []).length ? `<h3>${L("Hvor dataene går", "Where the data goes")}</h3><div class="kartRad">${kart(f)}${mal.length ? `<ul id="malListe">${mal.map(malLinje).join("")}</ul>` : `<div class="kartInfo">${esc(L(`Tjenesten hører hjemme i ${f.senderTil.map(l => l.land).join(", ")}. IP-adressene vises når den er i bruk under søket.`, `The service is based in ${f.senderTil.map(l => l.land).join(", ")}. IP addresses show when it is in use during the scan.`))}</div>`}</div>` : ""}
@@ -1624,12 +1881,13 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
   if (fs) fs.onclick = () => { stedSide--; tegnDetalj(true); };
   if (ns) ns.onclick = () => { stedSide++; tegnDetalj(true); };
   d.querySelectorAll(".vis").forEach(b => b.onclick = () => send({ type: "vis", sti: b.dataset.sti }));
-  const fb = $("folgBoks"); if (fb) fb.onchange = () => settFolg(f, fb.checked);
+  const fa = $("folgAdmin"); if (fa) fa.onclick = () => send({ type: "admin" });
   const t = $("tilbake"); if (t) t.onclick = lukkArk;
 }
 
 // Tastatur: piler blar i lista. I detaljene: opp/ned bytter funn, venstre/høyre blar i stedene, Esc lukker.
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && flytStor && !valgt && !dataApen && !nettApen && !$("om").classList.contains("apen") && $("flytFlis")) { e.preventDefault(); utvidFlyt(false); return; }
   if (!$("resultat").classList.contains("aktiv")) return;
   if (e.key === "Escape" && (nettApen || dataApen) && !$("skVindu")?.offsetParent) { lukkArk(); return; }
   if (valgt) {
@@ -1660,6 +1918,7 @@ function motta(m) {
     if (!m.behold) stoppNett();
     const r0 = risikoValg;
     visResultat(m.funn, m.info);
+    folgAlle();
     // Samme filter etter oppdatering, så lenge det fortsatt finnes funn med den risikoen
     if (m.behold && r0 && alle.some(f => f.risiko === r0)) { risikoValg = r0; tegnFordeling(); tegnListe(); }
     if (m.behold && varNett) { side = s0; tegnListe(); nettApen = true; visArk("full"); send({ type: "nettverk", pa: true }); tegnNett(); return; }
@@ -1668,9 +1927,13 @@ function motta(m) {
   }
   else if (m.type === "folgdata") {
     const g = folg[m.id]; if (!g) return;
-    g.admin = m.admin; g.p.push({ ut: m.ut, inn: m.inn, n: m.n, til: m.til || [] });
+    // Totalt siden følgingen startet: summen av målte byte (ikke fart × tid), per AI og per land. Bare i minnet.
+    if (m.utb != null) { g.sumUt = (g.sumUt || 0) + m.utb; g.sumInn = (g.sumInn || 0) + (m.innb || 0); g.sumL = g.sumL || {}; (m.mal || []).forEach(x => { if (x.utb != null) g.sumL[x.land] = (g.sumL[x.land] || 0) + x.utb; }); }
+    g.admin = m.admin; g.p.push({ ut: m.ut, inn: m.inn, n: m.n, til: m.til || [], mal: m.mal || [] });
     if (g.p.length > 120) g.p.shift();
-    if (valgt && valgt.id === m.id && $("folgGraf")) $("folgGraf").innerHTML = folgGraf(m.id);
+    const forste = g.p.length === 1;
+    if (valgt && valgt.id === m.id && $("folgGraf")) { if (forste) tegnDetalj(true); else $("folgGraf").innerHTML = folgGraf(m.id); }
+    oppdLive();
   }
   else if (m.type === "nettdata") mottaNett(m);
   else if (m.type === "prosessinfo") { nettProsess[m.pid] = m; if (nettApen) tegnNett(); }
@@ -1705,7 +1968,6 @@ function motta(m) {
     if (m.fullt != null) fullt = !!m.fullt;
     if (m.mork) settTema(true);
     if (m.oppstartMs != null) oppstartMs = m.oppstartMs;
-    beta = !!m.beta; $("beta").hidden = !beta;
     pakke = !!m.pakke;
     tegnModus();
     klar();
@@ -1756,9 +2018,7 @@ document.querySelectorAll("#omfang button").forEach(b => b.onclick = () => { ful
 function omTekst() {
   const kilde = u => `<br><small>${esc(u)}</small>`;
   const del = (tittel, rader) => `<h3>${tittel}</h3><ul>${rader.map(r => `<li>${r}</li>`).join("")}</ul>`;
-  return (beta ? `<p><b>Public beta.</b> ${L("Programmet er ikke signert av Microsoft ennå, så Windows kan advare når du åpner det. Merket tas bort når programmet er godkjent og signert i Microsoft Store.",
-      "The program is not signed by Microsoft yet, so Windows may warn you when you open it. The label goes away once the program is approved and signed in the Microsoft Store.")}</p>` : "")
-    + `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
+  return `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
       "AI Scanner finds AI on this PC with fixed rules. There is no AI in the program. It only reads, changes nothing and saves nothing unless you ask.")}</p>`
     + del(L("Bygget på", "Built on"), [
       L("C# og .NET Framework 4.8 (følger med Windows), én exe under 10 MB.", "C# and .NET Framework 4.8 (ships with Windows), one exe under 10 MB."),
@@ -1807,6 +2067,7 @@ $("omKnapp2").onclick = () => apneOm(true);
 $("omLukk").onclick = () => apneOm(false);
 $("om").onclick = e => { if (e.target === $("om")) apneOm(false); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("om").classList.contains("apen")) apneOm(false); });
+
 
 // Bytter all tekst med en gang, også et resultat som vises. Programmet sender funnene på nytt på riktig språk (uten nytt søk).
 function settSpråk(l, fraProgram) {

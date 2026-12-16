@@ -221,7 +221,14 @@ internal sealed class Lyttevindu : IDisposable
 /// </summary>
 public sealed class Folger : IDisposable
 {
-    public sealed record Punkt(DateTime Tid, long? UtPerSek, long? InnPerSek, int Forbindelser, List<string> Mottakere);
+    /// <remarks>UtByte/InnByte: målte byte siden forrige avlesning (ikke per sekund), så vinduet kan summere nøyaktig.</remarks>
+    public sealed record Punkt(DateTime Tid, long? UtPerSek, long? InnPerSek, int Forbindelser, List<string> Mottakere, List<Mottaker> Mal, long? UtByte = null, long? InnByte = null);
+
+    /// <summary>
+    /// Én mottaker akkurat nå: vertsnavn fra DNS-bufferen (eller IP-en), land fra innebygd IP-tabell (ingen oppslag på nett),
+    /// eller CDN-en den ligger bak. Byte per sekund bare som administrator.
+    /// </summary>
+    public sealed record Mottaker(string Vert, string? Land, string? Cdn, long? Ut, long? Inn, int Forbindelser, long? UtByte = null);
 
     private readonly Skanner _skanner;
     private readonly Funn _funn;
@@ -250,27 +257,49 @@ public sealed class Folger : IDisposable
         }
         var mine = Nettverk.Tilkoblinger(logg: false)
             .Where(t => _pider.Contains(t.Pid) && (_ipFilter == null || _ipFilter.Contains(t.Fjern.ToString()))).ToList();
-        long? ut = null, inn = null;
+        long? ut = null, inn = null, utb = null, innb = null;
+        // Byte siden forrige avlesning, per forbindelse. Bare målte tall: forbindelser Windows ikke ga tall for, telles ikke med.
+        var per = new Dictionary<string, (long Ut, long Inn)>();
+        var sek = Math.Max(0.2, (naa - _forrigeTid).TotalSeconds);
         if (_maling != null)
         {
             foreach (var t in mine) _maling.Legg(t);
             var bytes = _maling.Les();
-            var sek = Math.Max(0.2, (naa - _forrigeTid).TotalSeconds);
             long du = 0, di = 0;
             foreach (var t in mine)
             {
                 if (!bytes.TryGetValue(t.Nokkel, out var b)) continue;
-                var f = _forrige.TryGetValue(t.Nokkel, out var x) ? x : (0, 0);
-                du += Math.Max(0, b.Ut - f.Ut);
-                di += Math.Max(0, b.Inn - f.Inn);
+                // Første avlesning av en forbindelse er bare et utgangspunkt: telleren kan ha gått lenge før, så
+                // den gir ingen fart. Fart vises fra neste sekund.
+                if (!_forrige.TryGetValue(t.Nokkel, out var f)) { _forrige[t.Nokkel] = b; continue; }
+                var d = (Math.Max(0, b.Ut - f.Ut), Math.Max(0, b.Inn - f.Inn));
+                per[t.Nokkel] = d;
+                du += d.Item1;
+                di += d.Item2;
                 _forrige[t.Nokkel] = b;
             }
-            ut = (long)(du / sek);
-            inn = (long)(di / sek);
+            if (per.Count > 0) { ut = (long)(du / sek); inn = (long)(di / sek); utb = du; innb = di; }
         }
         _forrigeTid = naa;
         var mottakere = mine.Select(t => _skanner.Vert(t.Fjern) ?? t.Fjern.ToString()).Distinct().Take(6).ToList();
-        return new Punkt(naa, ut, inn, mine.Count, mottakere);
+        var mal = mine.GroupBy(t => _skanner.Vert(t.Fjern) ?? t.Fjern.ToString(), StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                var ip = g.First().Fjern;
+                var cdn = IpLand.Cdn(ip, new[] { g.Key });
+                long? gu = null, gi = null, gb = null;
+                // Bare målte tall: ingen avlesning for mottakeren gir ingen fart (null), ikke 0
+                var malt = g.Where(t => per.ContainsKey(t.Nokkel)).ToList();
+                if (malt.Count > 0)
+                {
+                    gb = malt.Sum(t => per[t.Nokkel].Ut);
+                    gu = (long)(gb.Value / sek);
+                    gi = (long)(malt.Sum(t => per[t.Nokkel].Inn) / sek);
+                }
+                return new Mottaker(g.Key, cdn == null ? IpLand.Finn(ip) : null, cdn, gu, gi, g.Count(), gb);
+            })
+            .OrderByDescending(m => (m.Ut ?? 0) + (m.Inn ?? 0)).ThenByDescending(m => m.Forbindelser).Take(6).ToList();
+        return new Punkt(naa, ut, inn, mine.Count, mottakere, mal, utb, innb);
     }
 
     public void Dispose() => _maling?.Dispose();

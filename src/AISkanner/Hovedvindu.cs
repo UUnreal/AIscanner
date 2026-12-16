@@ -12,10 +12,7 @@ namespace AISkanner.App;
 /// </summary>
 public sealed class Hovedvindu : Form
 {
-    // «Public beta» i tittel, topplinje og Om til Microsoft har signert programmet. Store-utgaven er signert av Microsoft og får ikke merket.
     // Sett til false for å fjerne merket overalt.
-    internal const bool PublicBeta = true;
-    private static bool VisBeta => PublicBeta && !ErPakke();
 
     private readonly WebView2 _web = new() { Dock = DockStyle.Fill };
     // Reglene lastes i bakgrunnen mens vinduet og WebView2 starter, så de ikke forsinker oppstarten
@@ -50,7 +47,7 @@ public sealed class Hovedvindu : Form
         if (args.Contains("--en")) _engelsk = true;
         else if (args.Contains("--no")) _engelsk = false;
         // Store-utgaven heter findhiddenai i Start og i Store. Samme navn i tittellinjen, så navnet stemmer overalt.
-        Text = (ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner") + (VisBeta ? " · Public beta" : "");
+        Text = (ErPakke() ? "findhiddenai · AI-skanner" : "AI-skanner");
         using (var ikon = typeof(Hovedvindu).Assembly.GetManifestResourceStream("AISkanner.ikon.ico")) if (ikon != null) Icon = new Icon(ikon);
         ClientSize = new Size(980, 760);
         MinimumSize = new Size(826, 532);   // 70 % av 1180 × 760: minste zoom der alt får plass uten rulling (settes etter DPI i Skaler)
@@ -156,7 +153,7 @@ public sealed class Hovedvindu : Form
             // Fra Windows startet prosessen (også lasting av .NET) til vinduet er klart
             Program.OppstartMs ??= Program.FraStart();
             Program.Fase("side lastet");
-            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, beta = VisBeta, pakke = ErPakke(), oppstartMs = Program.OppstartMs });
+            Send(new { type = "modus", admin = Nettverk.ErAdmin(), sprak = _engelsk ? "en" : "no", revisjon = _revisjon, fullt = _fullt, mork = _mork, pakke = ErPakke(), oppstartMs = Program.OppstartMs });
             if (_args.Contains("--sok")) Send(new { type = "start" });
         };
 
@@ -663,6 +660,7 @@ public sealed class Hovedvindu : Form
     {
         if (_skanner == null || _soker || id < 0 || id >= _resultat.Count || _folg.ContainsKey(id)) return;
         var folger = new Folger(_skanner, _resultat[id]);
+        var farlige = new HashSet<string>(_regler.HoyrisikoLand, StringComparer.OrdinalIgnoreCase);
         var klokke = new System.Windows.Forms.Timer { Interval = 1000 };
         bool opptatt = false;
         klokke.Tick += async (_, _) =>
@@ -672,11 +670,19 @@ public sealed class Hovedvindu : Form
             try
             {
                 var p = await Task.Run(folger.Les);
-                if (!_folg.ContainsKey(id)) return;
+                // Et søk på nytt kan ha gitt id-en til en ny følger: gamle målinger sendes ikke
+                if (!_folg.TryGetValue(id, out var naa) || naa.Folger != folger) return;
                 Send(new
                 {
                     type = "folgdata", id, admin = folger.MalerData,
-                    tid = p.Tid.ToString("HH:mm:ss"), ut = p.UtPerSek, inn = p.InnPerSek, n = p.Forbindelser, til = p.Mottakere,
+                    tid = p.Tid.ToString("HH:mm:ss"), ut = p.UtPerSek, inn = p.InnPerSek, utb = p.UtByte, innb = p.InnByte, n = p.Forbindelser, til = p.Mottakere,
+                    // Land fra innebygd IP-tabell. Bak en CDN er landet ukjent, og det sies rett ut.
+                    mal = p.Mal.Select(x => new
+                    {
+                        vert = x.Vert, ut = x.Ut, inn = x.Inn, utb = x.UtByte, n = x.Forbindelser,
+                        land = x.Cdn != null ? (_engelsk ? $"Behind {x.Cdn}" : $"Bak {x.Cdn}") : _engelsk ? Engelsk.Til(IpLand.Navn(x.Land)) : IpLand.Navn(x.Land),
+                        farlig = x.Land != null && farlige.Contains(x.Land),
+                    }),
                 });
             }
             catch (Exception e) { System.Diagnostics.Debug.WriteLine($"Følg med: {e.Message}"); }

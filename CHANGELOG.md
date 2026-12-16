@@ -23,6 +23,34 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.66.0] - 2026-12-16
+
+### Lagt til
+- Live datatrafikk på hver AI, uten avkrysning. Når søket er ferdig, følges hvert funn som har programmer på PC-en
+  hvert sekund mens vinduet er åpent. Detaljene viser en flyt fra programmet til hvert land det sender til, med
+  vertsnavn og (som administrator) målt sendt og mottatt per sekund. Lista og flisene viser «sender data nå til»
+  og landene. Land kommer fra den innebygde IP-tabellen, uten oppslag på nett. Ingenting lagres.
+- Mye data ut er rødt: minst 5 MB sendt ut fra én AI i lyttevinduet (målt av Windows) gir høy risiko, uansett
+  opphav eller IT-godkjenning. Krever administrator; som vanlig bruker sier vinduet og rapporten at regelen ikke
+  kunne sjekkes.
+- «Hvor dataene går nå» øverst på resultatsiden i både Bruker og Admin: AI-ene som sender data nå, med linje til
+  hvert land, og lokale AI-er samlet med grønn linje til «Lokalt» (sender ikke data). Trykk på flisen, så utvides
+  den til hele flaten med hver AI for seg. Tilbake eller Esc krymper den igjen. Risiko-flisene står under.
+- Admin viser datamengde og overføring: fart per sekund og totalt målt siden vinduet åpnet, i B, kB, MB, GB og
+  videre uten øvre grense. Bruker er merket «Datamengde: krever admin» med knappen «Vis som admin».
+- Koblingene har AI-ens risikofarge (rød, gul, grønn) og viser land og data på selve koblingen. På smal skjerm
+  skaleres samme strømmer ned. Utvidet viser alle data direkte (fart opp og ned, totalt per AI og land, mottakerne);
+  ingen eget sidevindu.
+
+### Endret
+- «Public beta» er fjernet fra tittel, topplinje og Om. Programmet er godkjent i Microsoft Store.
+- Avkrysningsboksen «Følg med på datamengden» er borte. Som vanlig bruker viser vinduet antall forbindelser og
+  landene, og knappen «Vis datamengde» starter som administrator. Store-utgaven kjører som vanlig bruker og viser
+  datamengde bare når den kan måles.
+
+### Ikke testet
+- Windows 11 26H2, ekte trafikk per mottaker på Jørunds PC, Store-pakken som vanlig bruker.
+
 ## [2.65.5] - 2026-12-16
 
 ### Endret

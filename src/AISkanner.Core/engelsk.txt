@@ -4,6 +4,9 @@
 
 # ---------- Mønstre: datoer og tall ----------
 ~^(\d+) land$|$1 countries
+~Minst (\d+) MB ut fra én AI gir høy risiko\.|At least $1 MB out from one AI gives high risk.
+~Regelen «minst (\d+) MB ut gir høy risiko» kunne derfor ikke sjekkes\.|The rule «at least $1 MB out gives high risk» could therefore not be checked.
+~Sender mye data ut: ([\d,.]+) MB på (\d+) s \(målt av Windows, grense (\d+) MB\)\.|Sends a lot of data out: $1 MB in $2 s (measured by Windows, limit $3 MB).
 ~(\d{1,2})\. jan\.? (\d{4})|$1 Jan $2
 ~(\d{1,2})\. feb\.? (\d{4})|$1 Feb $2
 ~(\d{1,2})\. mars? ?\.? (\d{4})|$1 Mar $2

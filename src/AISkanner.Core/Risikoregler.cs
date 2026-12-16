@@ -62,7 +62,7 @@ public static class Risikoregler
             var type = Type(f);
             bool ukjent = type.StartsWith("Ukjent", StringComparison.Ordinal);
             bool farlig = f.Navn.StartsWith("Farlig AI-modellfil", StringComparison.Ordinal)
-                          || f.Advarsler.Any(a => a.StartsWith("Sender data til", StringComparison.Ordinal));
+                          || f.Advarsler.Any(a => a.StartsWith("Sender data til", StringComparison.Ordinal) || a.StartsWith(Skanner.MyeDataTekst, StringComparison.Ordinal));
             var niva = f.Bevisniva;
             OpprinnelseFraNavn(f, regler, ukjent);
             if (ukjent) OpphavBlokk(f);
@@ -110,7 +110,7 @@ public static class Risikoregler
             else f.RisikoGrunn ??= f.Kort;
             // Data til et høyrisikoland er alltid rødt, uansett type
             if (farlig && f.Risiko != Risiko.Rod) f.Risiko = Risiko.Rod;
-            if (farlig && f.Advarsler.FirstOrDefault(a => a.StartsWith("Sender data til")) is { } adv) f.RisikoGrunn = adv;
+            if (farlig && f.Advarsler.FirstOrDefault(a => a.StartsWith("Sender data til", StringComparison.Ordinal) || a.StartsWith(Skanner.MyeDataTekst, StringComparison.Ordinal)) is { } adv) f.RisikoGrunn = adv;
             if (blokkert) { f.Risiko = Risiko.Rod; f.RisikoGrunn = "Blokkert av IT, men finnes på PC-en."; }
             else if (niva == Bevisniva.Spor)
             {

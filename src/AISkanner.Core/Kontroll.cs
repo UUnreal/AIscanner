@@ -901,6 +901,9 @@ public sealed partial class Skanner
             nb.Tilkoblinger.Add(kina);
             nb.Dns[kina.Fjern] = new List<string> { "api.deepseek.com" };
             nb.Lokale.Add(new Tilkobling(9003, IPAddress.Loopback, 51002, IPAddress.Loopback, 11434));
+            // Målt datamengde (som administrator): notesync sender 6 MB ut, Ollama bare litt
+            nb.Bytes = new() { [ut.Nokkel] = (6L * 1024 * 1024, 20_000), [kina.Nokkel] = (40_000, 90_000) };
+            nb.Sekunder = 20;
             s.Trafikk(nb);
             s.InnTilAiServer(nb);
             s.TestNett = () => nb;
@@ -933,6 +936,12 @@ public sealed partial class Skanner
             bool tilKina = ollama != null && ollama.Risiko == Risiko.Rod && ollama.Advarsler.Any(a => a.StartsWith("Sender data til", StringComparison.Ordinal) && a.Contains("Kina"));
             if (tilKina) ok++;
             sb.AppendLine($"{(tilKina ? "OK  " : "FEIL")}  Nett: AI-program som sender til DeepSeek blir rødt med «Sender data til … Kina»");
+            // Mye data ut: rødt med målt mengde. Lite data ut gir ikke denne grunnen.
+            var mye = funn.FirstOrDefault(y => y.Trafikk.Any(m => m.Adresse == "api.openai.com"));
+            bool myeOk = mye != null && mye.Risiko == Risiko.Rod && mye.Advarsler.Any(a => a.StartsWith(Skanner.MyeDataTekst, StringComparison.Ordinal))
+                && ollama != null && !ollama.Advarsler.Any(a => a.StartsWith(Skanner.MyeDataTekst, StringComparison.Ordinal));
+            if (myeOk) ok++;
+            sb.AppendLine($"{(myeOk ? "OK  " : "FEIL")}  Nett: AI som sender {Skanner.MyeDataUt / 1048576} MB eller mer ut blir rødt med «Sender mye data ut», lite data gjør det ikke");
             var (kinaOk, kinaAlle) = KinaKontroll(s, regler, sb);
             ok += kinaOk;
             sb.AppendLine($"{(kinaOk == kinaAlle ? "OK  " : "FEIL")}  Kinesisk og russisk AI: {kinaOk} av {kinaAlle} regler riktige (nettsteder, API-er, programmer, modellfamilier, innhold uten navn, kilder og navn som ikke skal treffe)");
@@ -981,7 +990,7 @@ public sealed partial class Skanner
             var (kgOk, kgAlle) = KatalogKontroll(regler, sb);
             ok += kgOk;
             sb.AppendLine($"{(kgOk == kgAlle ? "OK  " : "FEIL")}  Regelkatalog (§9): {kgOk} av {kgAlle} riktige (id, bevistype, kilde, verifisert, falsk-positiv-merknad, positiv og negativ test per regel; status per kategori A–T; regelalder)");
-            int alle = kgAlle + mhAlle + Kontrollspor.Length + 4 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
+            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
             sb.AppendLine(new string('-', 60));
             sb.AppendLine($"{ok} av {alle} alarmer slo ut riktig på {klokke.Elapsed.TotalSeconds:0.0} sekunder.");
             sb.AppendLine("Ikke kontrollert her: symlinker (krever rettigheter), Prefetch, BAM og hendelseslogger (Windows og admin), Run-nøkkelen og ekte nettverkstabeller. Amcache-lesingen er prøvd med --amcache på en ekte Amcache.hve.");
