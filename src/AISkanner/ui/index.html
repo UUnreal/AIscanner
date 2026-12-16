@@ -228,6 +228,20 @@
   .flytKart .strom { fill: none; stroke: var(--rod); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; animation: strom .9s linear infinite; }
   .flytKart .stille { fill: none; stroke: var(--dempet); stroke-opacity: .5; stroke-width: 1.2; stroke-dasharray: 3 4; }
   .flytKart .node { fill: var(--kort, #fff); stroke: var(--linje); }
+  .flytKart path.band, .flytKart path.strom { fill: none; }
+  .flytKart .band.gul, .flytKart .strom.gul { stroke: var(--gul); } .flytKart .band.gronn, .flytKart .strom.gronn { stroke: var(--gronn); }
+  .flytKart text.lbl { font: 600 11px var(--tekstFont); paint-order: stroke; stroke: var(--kort, #fff); stroke-width: 4px; stroke-linejoin: round; fill: var(--rod-tekst); }
+  .flytKart text.lbl.gul { fill: var(--gul-tekst); } .flytKart text.lbl.gronn { fill: var(--gronn-tekst); }
+  .stort .tot b { font-size: 17px; margin-right: 8px; color: var(--tekst); }
+  .kreverAdmin { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t12); color: var(--dempet); background: var(--flate); border: 1px dashed var(--linje); border-radius: 999px; padding: 3px 4px 3px 12px; align-self: center; }
+  .kreverAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 5px 12px; min-height: 28px; cursor: pointer; white-space: nowrap; }
+  .fListe { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .fRad { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; font: inherit; color: var(--tekst); background: var(--kort, #fff); border: 1px solid var(--linje); border-left: 4px solid var(--rod); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+  .fRad.gul { border-left-color: var(--gul); } .fRad.gronn, .fRad.lokRad { border-left-color: var(--gronn); } .fRad.lokRad { background: var(--gronn-myk); } div.fRad.lokRad { cursor: default; }
+  .fNavn { font-weight: 600; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fTil { grid-column: 1; font-weight: 700; font-size: 15px; } .fV { grid-column: 2; grid-row: 1 / 3; align-self: center; font: 600 var(--t12); color: var(--rod-tekst); white-space: nowrap; } .fRad.gul .fV { color: var(--gul-tekst); } .fRad.gronn .fV, .lokRad .fV { color: var(--gronn-tekst); }
+  .prikk2b { width: 8px; height: 8px; border-radius: 50%; background: var(--rod); flex: none; } .prikk2b.gul { background: var(--gul); } .prikk2b.gronn { background: var(--gronn); }
+  .fMer { font: var(--t12); color: var(--dempet); }
   .flytKart .lokal { fill: none; stroke: var(--gronn); stroke-opacity: .55; stroke-width: 2; }
   .flytKart .node.lok { fill: var(--gronn-myk); stroke: var(--gronn); } .flytKart text.lok { fill: var(--gronn-tekst); }
   .flytKart text { font: 600 12px var(--tekstFont); fill: var(--tekst); } .flytKart text.d { font-weight: 400; fill: var(--dempet); }
@@ -695,6 +709,19 @@
   .ffInnhold { flex: 1; min-height: 0; }
   .flytFlis:not(.stor) .oFlyt { background: none; border: 0; padding: 0; }
   .flytFlis:not(.stor) .oFlyt .node { pointer-events: none; }
+  .forside.stor > .fliser { visibility: hidden; }
+  @media (max-width: 720px) {
+    .liste { overflow: auto; }
+    .forside { height: auto; grid-template-rows: auto auto; }
+    .flytFlis { min-height: 0; } .flytFlis .oFlyt { min-height: 0; }
+    .forside > .fliser { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, auto); }
+    .forside .flisLive { display: none; }
+    .forside .flisHode { flex-wrap: wrap; gap: 2px 8px; }
+    .forside .flis b { font-size: 34px; margin-top: 4px; } .forside .flis .flisTekst { font-size: 14px; margin-bottom: 0; }
+    .forside .flytFlis .oFlyt { flex: none; }
+    .forside .flytFlis.stor { position: static; }
+    .forside.stor > .fliser { display: none; }
+  }
   .oVelg { display: inline-flex; background: var(--flate); border-radius: 999px; padding: 3px; flex: none; }
   .oVelg button { font: 600 var(--t12); border: 0; background: transparent; color: var(--dempet); border-radius: 999px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
   .oVelg button[aria-pressed="true"] { background: var(--kort, #fff); color: var(--tekst); box-shadow: var(--skygge); }
@@ -1051,6 +1078,11 @@ function utvidFlyt(pa) {
   flytStor = pa; e.classList.toggle("stor", pa);
   if (pa) { e.setAttribute("role", "group"); e.removeAttribute("tabindex"); e.removeAttribute("aria-expanded"); } else { e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-expanded", "false"); }
   e.querySelector(".ffTopp").innerHTML = flytHode(); kobleFlyt(); tegnFlyt($("flytInnhold"), !pa);
+  // De andre funnene glir ut når flyten utvides, og tilbake (én og én) når den krymper
+  const fl = e.parentElement.querySelector(".fliser"), rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (fl && pa && fl.animate && !rolig) { e.parentElement.classList.remove("stor"); fl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px) scale(.98)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = a => { a.target.cancel(); if (flytStor) e.parentElement.classList.add("stor"); }; }
+  else e.parentElement.classList.toggle("stor", pa);
+  if (fl && !pa && !rolig) [...fl.children].forEach((t, k) => t.animate && t.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 120 + k * 50, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
   const b = e.getBoundingClientRect(), r = x => ({ top: x.top - p.top + "px", left: x.left - p.left + "px", width: x.width + "px", height: x.height + "px" });
   if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
   const t = pa ? e.querySelector(".ffTilbake") : e; if (t) t.focus();
@@ -1073,10 +1105,14 @@ function tegnFlyt(l, mini) {
   const land = new Map();
   aktive.forEach(f => (sist(f).mal || []).filter(m => m.n).forEach(m => { const x = land.get(m.land) || { land: m.land, farlig: m.farlig, ut: 0, n: 0 }; x.ut += m.ut || 0; x.n += m.n; land.set(m.land, x); }));
   const lande = stabil([...land.values()], x => x.land, x => adm ? x.ut * 1e3 + x.n : x.n, "land").slice(0, 8);
+  const rk = f => flisAv(f) === "spor" ? "gul" : f.risiko === "ukjent" ? "rod" : f.risiko, tot = f => (folg[f.id] || {}).sumUt;
+  const totUt = alle.reduce((a, f) => a + ((folg[f.id] || {}).sumUt || 0), 0), totInn = alle.reduce((a, f) => a + ((folg[f.id] || {}).sumInn || 0), 0);
+  // Som bruker gir Windows ikke datamengden. Det sies der tallet ville stått, med ett trykk til administrator (ikke i Store-utgaven).
+  const kreverAdmin = `<span class="kreverAdmin">${L("Datamengde: krever admin", "Data volume: requires admin")}${pakke ? "" : `<button type="button" class="tilAdmin">${L("Vis som admin", "Show as admin")}</button>`}</span>`;
   const sumUt = aktive.reduce((a, f) => a + (sist(f).ut || 0), 0), sumInn = aktive.reduce((a, f) => a + (sist(f).inn || 0), 0), sumN = aktive.reduce((a, f) => a + sist(f).n, 0);
   const topp = !aktive.length ? `<div class="stort"><span><b>${L("Ingen AI sender data nå", "No AI is sending data now")}</b></span></div>`
-    : adm ? `<div class="stort"><span class="ut"><b>↑ ${fart(sumUt)}</b><small>${L("sendt", "sent")}</small></span><span class="inn"><b>↓ ${fart(sumInn)}</b><small>${L("mottatt", "received")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span></div>`
-    : `<div class="stort"><span><b>${aktive.length}</b><small>${aktive.length === 1 ? L("AI sender data nå", "AI sending data now") : L("AI-er sender data nå", "AIs sending data now")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span></div>`;
+    : adm ? `<div class="stort"><span class="ut"><b>↑ ${fart(sumUt)}</b><small>${L("sendt", "sent")}</small></span><span class="inn"><b>↓ ${fart(sumInn)}</b><small>${L("mottatt", "received")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span>${alle.some(f => (folg[f.id] || {}).sumUt != null) ? `<span class="tot"><small>${L("totalt siden vinduet åpnet", "total since the window opened")}</small><b>↑ ${mengde(totUt)}</b><b>↓ ${mengde(totInn)}</b></span>` : ""}</div>`
+    : `<div class="stort"><span><b>${aktive.length}</b><small>${aktive.length === 1 ? L("AI sender data nå", "AI sending data now") : L("AI-er sender data nå", "AIs sending data now")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span>${kreverAdmin}</div>`;
   // Rolige AI-er: lokale (sender aldri) og de som ikke har trafikk nå
   const rolige = alle.filter(f => !aktive.includes(f)), lokale = rolige.filter(erLokal), stille = rolige.filter(f => !erLokal(f) && folg[f.id]), ikkeMalt = rolige.filter(f => !erLokal(f) && !folg[f.id]);
   const knapp = (f, kl) => `<button type="button" class="${kl}" data-i="${alle.indexOf(f)}" title="${esc(f.navn)}">${esc((f.kortnavn || f.navn).slice(0, 28))}</button>`;
@@ -1084,6 +1120,7 @@ function tegnFlyt(l, mini) {
   // Tegningen: AI-er til venstre, land til høyre. Strømmen er tykkere jo mer som ble målt. Ingen tall gjettes.
   // Lokale AI-er tegnes også, med en grønn, stille linje til «Lokalt»: de sender aldri data
   const lokVis = mini ? [] : lokale.slice(0, Math.max(0, 8 - aktive.length)), lokSum = mini && lokale.length, venstre = aktive.concat(lokVis), vAnt = venstre.length + (lokSum ? 1 : 0), hoyre = lande.length + (lokVis.length || lokSum ? 1 : 0);
+  const perLand = f => { const g = new Map(), sl = (folg[f.id] || {}).sumL || {}; (sist(f).mal || []).filter(m => m.n).forEach(m => { const x = g.get(m.land) || { land: m.land, ut: 0, n: 0, tot: sl[m.land] }; x.ut += m.ut || 0; x.n += m.n; g.set(m.land, x); }); return [...g.values()]; };
   const W = 1000, rader = Math.max(vAnt, hoyre, 1);
   // Høyden følger boksen, så tegningen fyller skjermen uten å rulle
   const lag = H => {
@@ -1092,17 +1129,26 @@ function tegnFlyt(l, mini) {
   const tykk = (ut, n) => adm ? Math.min(24, 2 + Math.log2(1 + ut / 512) * 3.2) : Math.min(24, 2 + n * 3);
   const kutt = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
   let svg = "";
-  aktive.forEach((f, i) => (sist(f).mal || []).filter(m => m.n).forEach(m => {
-    const j = lande.findIndex(x => x.land === m.land); if (j < 0) return;
-    const d = `M300 ${yA(i)} C 500 ${yA(i)}, 500 ${yL(j)}, 700 ${yL(j)}`;
-    svg += `<path class="band" d="${d}" stroke-width="${tykk(m.ut || 0, m.n).toFixed(1)}"/><path class="strom" d="${d}"/>`;
-  }));
+  // Én kobling per AI og land, i AI-ens risikofarge, med land og data på selve koblingen
+  let merker = "";
+  aktive.forEach((f, i) => {
+    const r = esc(rk(f)), deler = [];
+    perLand(f).forEach(m => {
+      const j = lande.findIndex(x => x.land === m.land); if (j < 0) return;
+      const a = yA(i), b = yL(j), d = `M300 ${a} C 500 ${a}, 500 ${b}, 700 ${b}`;
+      svg += `<path class="band ${r}" d="${d}" stroke-width="${tykk(m.ut || 0, m.n).toFixed(1)}"/><path class="strom ${r}" d="${d}"/>`;
+      deler.push(adm ? `${m.land} ↑ ${fart(m.ut)}${m.tot != null ? " (" + mengde(m.tot) + ")" : ""}` : `${m.land} ${m.n} ${L("forb.", "conn.")}`);
+    });
+    // Land og data skrives på koblingen, rett etter AI-en, i AI-ens risikofarge
+    if (deler.length) merker += `<text class="lbl ${r}" x="312" y="${yA(i) - 6}">${esc(kutt(deler.join(" · "), 64))}</text>`;
+  });
   aktive.forEach((f, i) => {
     const p = sist(f), y = yA(i), r = flisAv(f) === "spor" ? "gul" : f.risiko;
     svg += `<g class="node" ${mini ? "" : `tabindex="0" role="button"`} data-i="${alle.indexOf(f)}" aria-label="${esc(`${f.kortnavn || f.navn}: ${adm ? fart(p.ut) : p.n + " " + L("forbindelser", "connections")}`)}"><rect x="1" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/>
-      <circle class="prikk2 ${esc(r)}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, 22))}</text>
-      <text class="${adm ? "ut" : "d"}" x="288" y="${y + 5}" text-anchor="end">${adm ? "↑ " + fart(p.ut) : `${p.n} ${L("forb.", "conn.")}`}</text></g>`;
+      <circle class="prikk2 ${esc(r)}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, adm ? 17 : 22))}</text>
+      <text class="${adm ? "ut" : "d"}" x="288" y="${y + 5}" text-anchor="end">${adm ? `${tot(f) != null ? mengde(tot(f)) + " · " : ""}↑ ${fart(p.ut)}` : `${p.n} ${L("forb.", "conn.")}`}</text></g>`;
   });
+  svg += merker;
   lande.forEach((x, j) => {
     const y = yL(j);
     svg += `<g><rect class="node" x="701" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/><text class="land${x.farlig ? " fare" : ""}" x="718" y="${y + 6}">${esc(kutt(x.land, 20))}</text>
@@ -1118,13 +1164,21 @@ function tegnFlyt(l, mini) {
   if (!vAnt) svg = `<text class="tomt" x="500" y="${H / 2}" text-anchor="middle">${esc(vert ? L("Ingen AI-program har åpne forbindelser akkurat nå.", "No AI program has open connections right now.") : L("Måles mens programmet er åpent.", "Measured while the program is open."))}</text>`;
   return svg; };
   const merk = adm ? L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")
-    : L("Som bruker viser Windows bare forbindelsene. Mengden krever administrator · lagres ikke", "As a normal user Windows only shows the connections. The volume requires administrator · not saved");
+    : L("Bruker: Windows viser bare forbindelsene. Datamengde og overføring vises i Admin · lagres ikke", "User: Windows only shows the connections. Data volume and transfer are shown in Admin · not saved");
   l.innerHTML = `<div class="oversikt"><div class="oTopp">${topp}</div>
     <div class="oFlyt flytKart"><svg viewBox="0 0 ${W} 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
     ${mini ? "" : `<div class="oLokalt">${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length), "lok")}${lokale.length > lokVis.length && stille.length ? "<span>·</span>" : ""}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille, "")}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt, "")}</div>
     <div class="vNote">${merk}</div>`}</div>`;
-  const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), bw = boks.clientWidth - (mini ? 0 : 28), bh = boks.clientHeight - (mini ? 0 : 20);
+  const boks = l.querySelector(".oFlyt");
+  // Smal skjerm: samme innhold som en liste, så teksten kan leses
+  if (boks.clientWidth < 560) {
+    const n = mini ? 3 : 8;
+    boks.innerHTML = `<div class="fListe">${aktive.slice(0, n).map(f => { const p = sist(f); return `<button type="button" class="fRad ${esc(rk(f))}" data-i="${alle.indexOf(f)}" ${mini ? `tabindex="-1"` : ""}><span class="fNavn"><i class="prikk2b ${esc(rk(f))}"></i>${esc(f.kortnavn || f.navn)}</span><span class="fTil">→ ${landHtml(landNa(p))}</span><span class="fV">${adm ? `↑ ${fart(p.ut)}${tot(f) != null ? " · " + mengde(tot(f)) : ""}` : `${p.n} ${L("forb.", "conn.")}`}</span></button>`; }).join("")}${aktive.length > n ? `<span class="fMer">${L(`og ${aktive.length - n} til`, `and ${aktive.length - n} more`)}</span>` : ""}${!mini ? lokale.map(f => `<button type="button" class="fRad lokRad" data-i="${alle.indexOf(f)}"><span class="fNavn"><i class="prikk2b ${esc(rk(f))}"></i>${esc(f.kortnavn || f.navn)}</span><span class="fTil">→ ${L("Lokalt", "Local")}</span><span class="fV">${L("sender ikke data", "sends no data")}</span></button>`).join("") : lokale.length ? `<div class="fRad lokRad"><span class="fNavn"><i class="prikk2b gronn"></i>${lokale.length === 1 ? esc(lokale[0].kortnavn || lokale[0].navn) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</span><span class="fTil">→ ${L("Lokalt", "Local")}</span><span class="fV">${L("sender ikke data", "sends no data")}</span></div>` : ""}${!aktive.length && !lokale.length ? `<p class="vNote">${L("Ingen AI-program har åpne forbindelser akkurat nå.", "No AI program has open connections right now.")}</p>` : ""}</div>`;
+  } else {
+  const sv = boks.querySelector("svg"), bw = boks.clientWidth - (mini ? 0 : 28), bh = boks.clientHeight - (mini ? 0 : 20);
   const H = bw > 0 && bh > 0 ? Math.max(140, Math.round(W * bh / bw)) : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(H);
+  }
+  const ta = l.querySelector(".tilAdmin"); if (ta) ta.onclick = ev => { ev.stopPropagation(); send({ type: "admin" }); };
   if (mini) return;
   const apne = f => apneArk(f);
   l.querySelectorAll("[data-i]").forEach(e => { const f = alle[+e.dataset.i]; e.onclick = () => apne(f); e.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); apne(f); } }; });
@@ -1140,6 +1194,7 @@ function tegnListe() {
     side = 0; tegnFliser(l);
     const fl = l.querySelector(".fliser"), ramme = document.createElement("div"); ramme.className = "forside";
     fl.style.setProperty("--n", fl.children.length);
+    ramme.classList.toggle("stor", flytStor);
     ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
     l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor);
     const x = fokus && (flytStor && fokus === "flytFlis" ? l.querySelector(".ffTilbake") : $(fokus)); if (x) x.focus();
@@ -1199,7 +1254,9 @@ function tegnListe() {
 
 // ---------- Følg med: datamengden live, bare mens vinduet er åpent. Ingenting lagres. ----------
 let folg = {};
-const fart = b => b == null ? "–" : b < 1024 ? `${b} B/s` : b < 1048576 ? `${(b / 1024).toFixed(b < 10240 ? 1 : 0)} kB/s` : `${(b / 1048576).toFixed(1)} MB/s`;
+// Datamengde: B, kB, MB, GB, TB … uten øvre grense. Bare målte byte.
+const mengde = b => { if (b == null) return "–"; const e = ["B", "kB", "MB", "GB", "TB", "PB", "EB"]; let v = b, i = 0; while (v >= 1024 && i < e.length - 1) { v /= 1024; i++; } return `${i ? v.toLocaleString(språk === "en" ? "en-GB" : "nb-NO", { maximumFractionDigits: v < 10 ? 1 : 0 }) : v} ${e[i]}`; };
+const fart = b => b == null ? "–" : mengde(b) + "/s";
 const sisteP = id => folg[id] && folg[id].p.length ? folg[id].p[folg[id].p.length - 1] : null;
 // Landene som får data nå (bare mottakere med åpen forbindelse), størst først
 const landNa = p => [...new Map((p.mal || []).filter(m => m.n).map(m => [m.land, m])).values()];
@@ -1879,6 +1936,8 @@ function motta(m) {
   }
   else if (m.type === "folgdata") {
     const g = folg[m.id]; if (!g) return;
+    // Totalt siden følgingen startet: summen av målte byte (ikke fart × tid), per AI og per land. Bare i minnet.
+    if (m.utb != null) { g.sumUt = (g.sumUt || 0) + m.utb; g.sumInn = (g.sumInn || 0) + (m.innb || 0); g.sumL = g.sumL || {}; (m.mal || []).forEach(x => { if (x.utb != null) g.sumL[x.land] = (g.sumL[x.land] || 0) + x.utb; }); }
     g.admin = m.admin; g.p.push({ ut: m.ut, inn: m.inn, n: m.n, til: m.til || [], mal: m.mal || [] });
     if (g.p.length > 120) g.p.shift();
     const forste = g.p.length === 1;

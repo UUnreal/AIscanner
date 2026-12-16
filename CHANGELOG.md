@@ -36,6 +36,10 @@ Kategoriene er:
 - «Hvor dataene går nå» øverst på resultatsiden i både Bruker og Admin: AI-ene som sender data nå, med linje til
   hvert land, og lokale AI-er samlet med grønn linje til «Lokalt» (sender ikke data). Trykk på flisen, så utvides
   den til hele flaten med hver AI for seg. Tilbake eller Esc krymper den igjen. Risiko-flisene står under.
+- Admin viser datamengde og overføring: fart per sekund og totalt målt siden vinduet åpnet, i B, kB, MB, GB og
+  videre uten øvre grense. Bruker er merket «Datamengde: krever admin» med knappen «Vis som admin».
+- Koblingene har AI-ens risikofarge (rød, gul, grønn) og viser land og data på selve koblingen. På smal skjerm
+  vises flyten som en liste.
 
 ### Endret
 - «Public beta» er fjernet fra tittel, topplinje og Om. Programmet er godkjent i Microsoft Store.

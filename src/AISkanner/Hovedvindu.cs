@@ -675,11 +675,11 @@ public sealed class Hovedvindu : Form
                 Send(new
                 {
                     type = "folgdata", id, admin = folger.MalerData,
-                    tid = p.Tid.ToString("HH:mm:ss"), ut = p.UtPerSek, inn = p.InnPerSek, n = p.Forbindelser, til = p.Mottakere,
+                    tid = p.Tid.ToString("HH:mm:ss"), ut = p.UtPerSek, inn = p.InnPerSek, utb = p.UtByte, innb = p.InnByte, n = p.Forbindelser, til = p.Mottakere,
                     // Land fra innebygd IP-tabell. Bak en CDN er landet ukjent, og det sies rett ut.
                     mal = p.Mal.Select(x => new
                     {
-                        vert = x.Vert, ut = x.Ut, inn = x.Inn, n = x.Forbindelser,
+                        vert = x.Vert, ut = x.Ut, inn = x.Inn, utb = x.UtByte, n = x.Forbindelser,
                         land = x.Cdn != null ? (_engelsk ? $"Behind {x.Cdn}" : $"Bak {x.Cdn}") : _engelsk ? Engelsk.Til(IpLand.Navn(x.Land)) : IpLand.Navn(x.Land),
                         farlig = x.Land != null && farlige.Contains(x.Land),
                     }),
