@@ -11,7 +11,7 @@ Dette dokumentet styrer alt arbeid med prosjektet. Her står det som gjelder nå
 - **Ekte navn** når de kan bestemmes (fra modellfila, signaturen eller produktets offisielle navn). Ellers «Navn: ukjent».
 - **Hver regel** har ID, kilde, en positiv test, en negativ test og en merknad om falske funn (`regler.json`, `--kontroll`).
 - **Hver sjekk** synes i grensesnittet (Tilgangslogg). Null funn betyr aldri null AI. Det som ikke er målt, står som «ikke bekreftet». Ble det bare gjort et DNS-oppslag, står det «Bare slått opp».
-- **Kina, Russland, Iran og Nord-Korea:** modellfamilier herfra blir røde, men bare med bekreftet innhold. Et godkjent produkt overstyrer aldri en alvorlig fare.
+- **Opphav er et faktum, ikke en risiko (16.12.2026):** en lokal modell fra Kina, Russland, Iran eller Nord-Korea blir ikke rød på landet alene. Detaljene og rapporten viser «Utviklet av: X (Land)». Data sendt til disse landene er fortsatt rødt. Et godkjent produkt overstyrer aldri en alvorlig fare.
 - **Minst mulig kode og færrest mulig tokens**, men aldri på bekostning av sikkerhet, korrekthet eller sjekker.
 - **Sikkerhet ved hver endring:** Semgrep, gitleaks og avhengigheter, i tillegg til egen gjennomgang.
 - **Påstå aldri at noe er testet på Windows** når det ikke er det. CHANGELOG skiller «testet på virtuell Windows» fra «ikke testet».

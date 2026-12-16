@@ -976,7 +976,7 @@ public sealed partial class Skanner
         if ((id.NavneFamilie ?? id.Familie) is { } opp && opp.Utgiver.Length > 0)
         {
             f.Opprinnelse ??= opp.Utgiver; f.OpprinnelseLand ??= opp.Land;
-            f.Detalj($"Utviklet av: {opp.Utgiver}{(string.IsNullOrEmpty(opp.Land) ? "" : $" ({IpLand.Navn(opp.Land!)})")} (modellfamilie i regler.json)");
+            f.Detalj($"Utviklet av: {opp.Utgiver}{(string.IsNullOrEmpty(opp.Land) ? "" : $" ({IpLand.Navn(opp.Land!)})")}");
         }
         if (id.Familie != null && id.NavneFamilie != null && id.Familie != id.NavneFamilie)
             info.Add($"{id.FamilieTekst} ({id.Sikkerhet})");

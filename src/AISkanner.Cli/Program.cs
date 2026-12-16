@@ -256,7 +256,7 @@ static class Selvtest
         Sjekk("skygge: rød fra søket forblir rød", sr.Risiko == Risiko.Rod, true);
         // Opphav alene gir ikke rødt (16.12.2026): lokal modell fra Kina følger samme regler som andre modeller
         var kina = new Funn { Navn = "Ollama", Kategori = "Lokal AI", Risiko = Risiko.Gul, Hvorfor = "x", Regel = new Produkt { Navn = "Ollama", Kategori = "Lokal AI", Risiko = "gul", Hvorfor = "y" } };
-        kina.Detalj("Utviklet av: Alibaba (Kina) (modellfamilie i regler.json)");
+        kina.Detalj("Utviklet av: Alibaba (Kina)");
         Risikoregler.Bruk(new[] { kina }, regelsett);
         Sjekk("opphav: godkjent lokal modell fra Kina er ikke rød på opphav alene", kina.Risiko != Risiko.Rod, true);
 

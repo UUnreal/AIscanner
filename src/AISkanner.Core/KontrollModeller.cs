@@ -79,7 +79,7 @@ public sealed partial class Skanner
         var qw = Path.Combine(Directory.CreateDirectory(Path.Combine(mappe, "lmstudio")).FullName, "opphav-kontroll.gguf");
         File.WriteAllBytes(qw, LagGguf(("general.name", "Opphavkontroll"), ("general.architecture", "qwen2")));
         sk.LeggTilModell(qw, 64, ModellFormat.Gjenkjenn(qw)!);
-        Sjekk(F("Opphavkontroll") is { } oq && oq.Risiko != Risiko.Rod && oq.OpprinnelseLand == "CN" && oq.Detaljer.Contains("Utviklet av: Alibaba (Kina) (modellfamilie i regler.json)"),
+        Sjekk(F("Opphavkontroll") is { } oq && oq.Risiko != Risiko.Rod && oq.OpprinnelseLand == "CN" && oq.Detaljer.Contains("Utviklet av: Alibaba (Kina)"),
             "lokal Qwen-modell ble rød på opphav alene, eller mangler «Utviklet av: Alibaba (Kina)»");
         // GGUF uten lesbart navn i fila: filnavnet kan være endret og brukes ikke som navn
         var gjemt = Path.Combine(mappe, "gjemt");

@@ -342,7 +342,6 @@ Farlig AI-modellfil:|Dangerous AI model file:
 Kan kjøre skjult kode, og ligger i en nedlastingsmappe.|Can run hidden code, and is in a download folder.
 Laget av|Made by
 Utviklet av:|Developed by:
-(modellfamilie i regler.json)|(model family in regler.json)
 Kobler til en AI-tjeneste i Kina:|Connects to an AI service in China:
 pakken|package
 Kilde for gjenkjenningen:|Source for the identification:
