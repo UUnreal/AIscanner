@@ -55,6 +55,9 @@ h1 { font: 600 52px/60px var(--vis); letter-spacing: -.035em; text-wrap: balance
 .knapper { display: flex; flex-wrap: wrap; gap: 12px; }
 .knapp { display: inline-flex; align-items: center; min-height: 48px; background: var(--bla-knapp); color: #fff; text-decoration: none; font-weight: 600; padding: 0 24px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,102,224,.25); transition: transform .2s, filter .2s; }
 .knapp.rolig { background: var(--kortglass); color: var(--tekst); border: 1px solid var(--linje); box-shadow: var(--skygge); }
+.storemerke { display: inline-flex; border-radius: 8px; } .storemerke img { display: block; height: 48px; width: auto; }
+.storemerke:focus-visible { outline: 3px solid var(--bla); outline-offset: 3px; }
+.exelenke { margin-top: 12px; font-size: 14px; line-height: 21px; color: var(--dempet); } .exelenke a { color: var(--bla); }
 .knapp:hover { filter: brightness(1.06); transform: translateY(-1px); } .knapp:active { transform: scale(.97); }
 .fakta { margin-top: 16px; font-size: 14px; line-height: 21px; color: var(--dempet); }
 .orbBoks { position: relative; width: min(280px, 70vw); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; }
@@ -95,6 +98,7 @@ h3.niva.s::before { background: none; box-shadow: inset 0 0 0 2px var(--dempet);
 h2.tek { margin-top: 40px; font-size: 22px; line-height: 30px; }
 section[id] { scroll-margin-top: 88px; }
 .gratis { text-align: center; padding: 48px 24px; margin-top: 64px; }
+.gratis .knapper { justify-content: center; }
 .gratis p { color: var(--dempet); max-width: 560px; margin: 8px auto 24px; }
 footer { padding: 48px 0; font-size: 13px; line-height: 21px; color: var(--dempet); text-align: center; }
 .dok { display: none; max-width: 760px; margin: 0 auto; padding: 24px 0 48px; overflow-wrap: anywhere; }
@@ -131,13 +135,15 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     <p class="under no">Finner AI-agenter, lokale modeller og skygge-AI på en Windows-PC, og sorterer dem etter risiko. Én knapp.</p>
     <p class="under en">Finds AI agents, local models and shadow AI on a Windows PC, and sorts them by risk. One button.</p>
     <div class="knapper">
-      <a class="knapp" href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe"><span class="no">Last ned gratis for Windows</span><span class="en">Download free for Windows</span></a>
+      <a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/no-lys.svg" width="176" height="48" alt="Last ned fra Microsoft Store"><img class="morkbilde" src="store/no-mork.svg" width="176" height="48" alt="Last ned fra Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a>
       <a class="knapp rolig" href="demo.html"><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a>
     </div>
-    <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Én fil, ingen installasjon · Åpen kildekode (MIT)</p>
-    <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>One file, no install · Open source (MIT)</p>
-    <p class="fakta betalinje no"><strong>Public beta.</strong> Programmet er ikke signert av Microsoft ennå, så Windows kan advare når du åpner det. Merket tas bort når det er godkjent i Microsoft Store.</p>
-    <p class="fakta betalinje en"><strong>Public beta.</strong> The program is not signed by Microsoft yet, so Windows may warn you when you open it. The label goes away once it is approved in the Microsoft Store.</p>
+    <p class="exelenke no">Uten Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Last ned exe-fila direkte</a> (ikke signert).</p>
+    <p class="exelenke en">No Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Download the exe file directly</a> (not signed).</p>
+    <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Gratis i Microsoft Store · Åpen kildekode (MIT)</p>
+    <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>Free in the Microsoft Store · Open source (MIT)</p>
+    <p class="fakta betalinje no"><strong>Public beta.</strong> Versjonen i Microsoft Store er godkjent og signert av Microsoft. Exe-fila direkte fra GitHub er ikke signert, så Windows kan advare når du åpner den.</p>
+    <p class="fakta betalinje en"><strong>Public beta.</strong> The version in the Microsoft Store is approved and signed by Microsoft. The exe file directly from GitHub is not signed, so Windows may warn you when you open it.</p>
     <div class="piller"><span class="gronn no">100 % lokalt</span><span class="gronn en">100 % local</span><span class="no">Leser bare</span><span class="en">Read-only</span><span class="no">Lagrer ingenting</span><span class="en">Stores nothing</span><span class="no">Ingen konto</span><span class="en">No account</span></div>
   </div>
   <div class="orbBoks" aria-hidden="true"><div class="orbGlod"></div><a class="orb" href="demo.html" tabindex="-1"><b class="no">Søk</b><b class="en">Scan</b><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a></div>
@@ -168,8 +174,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <h2 class="no">Slik virker det</h2>
 <h2 class="en">How it works</h2>
 <div class="rutenett fire">
-  <div class="kort no"><div class="nr" aria-hidden="true">1</div><h3>Last ned og åpne</h3><p>Én fil, ingen installasjon. Den kjører som deg, uten å be om administrator.</p></div>
-  <div class="kort en"><div class="nr" aria-hidden="true">1</div><h3>Download and open</h3><p>One file, no install. It runs as you, without asking for administrator.</p></div>
+  <div class="kort no"><div class="nr" aria-hidden="true">1</div><h3>Hent fra Microsoft Store</h3><p>Gratis og godkjent av Microsoft. Den kjører som deg, uten å be om administrator.</p></div>
+  <div class="kort en"><div class="nr" aria-hidden="true">1</div><h3>Get it from Microsoft Store</h3><p>Free and approved by Microsoft. It runs as you, without asking for administrator.</p></div>
   <div class="kort no"><div class="nr" aria-hidden="true">2</div><h3>Trykk Søk</h3><p>Programmet ser gjennom filer, programmer som kjører, nettlesere, innstillinger i Windows og hvem AI-programmene snakker med. Det leser bare og endrer ingenting.</p></div>
   <div class="kort en"><div class="nr" aria-hidden="true">2</div><h3>Press Scan</h3><p>The program looks through files, running programs, browsers, Windows settings and who AI programs talk to. It only reads and changes nothing.</p></div>
   <div class="kort no"><div class="nr" aria-hidden="true">3</div><h3>Se hva den fant</h3><p>Hvert funn er rødt, gult eller grønt etter risiko, med hva det er, hvor det ligger og hvorfor det er merket slik.</p></div>
@@ -315,14 +321,14 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <h2 class="en" style="margin:0">Free for everyone</h2>
   <p class="no">For privatpersoner, skoler, kommuner og bedrifter. Ingen konto, ingen lisens å kjøpe. Kildekoden er åpen under MIT.</p>
   <p class="en">For individuals, schools, municipalities and businesses. No account, no licence to buy. The source code is open under MIT.</p>
-  <a class="knapp" href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe"><span class="no">Last ned for Windows</span><span class="en">Download for Windows</span></a>
+  <div class="knapper"><a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/no-lys.svg" width="176" height="48" alt="Last ned fra Microsoft Store"><img class="morkbilde" src="store/no-mork.svg" width="176" height="48" alt="Last ned fra Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a></div>
 </div>
 
 </div>
 </main>
 <footer>
-  <p class="no">Ikke signert ennå: Windows kan vise en advarsel. Velg «Mer info» og «Kjør likevel». På jobb-PC, spør IT først.<br>Et tomt resultat betyr ikke at PC-en er fri for AI. · <a href="https://github.com/UUnreal/AIscanner">Kildekode</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Signeringspolicy</a> · <a href="personvern.html">Personvern</a><br>Laget av Jørund, skrevet med hjelp av AI (Claude). Selve programmet har ingen AI inni, og koden er åpen og testes automatisk ved hver endring.<br>Nettsiden samler ikke inn noe om deg: ingen informasjonskapsler, ingen analyse, ingen skjemaer og ingen sporing. Språk og lys/mørk huskes bare i din egen nettleser. Siden ligger på GitHub Pages, som kan føre vanlige serverlogger.<br>Kontakt: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
-  <p class="en">Not signed yet: Windows may show a warning. Choose «More info» and «Run anyway». On a work PC, ask IT first.<br>An empty result does not mean the PC is free of AI. · <a href="https://github.com/UUnreal/AIscanner">Source code</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Code signing policy</a> · <a href="personvern.html#en">Privacy</a><br>Made by Jørund, written with help from AI (Claude). The program itself has no AI inside, and the code is open and tested automatically on every change.<br>This website collects nothing about you: no cookies, no analytics, no forms and no tracking. Language and light/dark are remembered only in your own browser. The site is hosted on GitHub Pages, which may keep standard server logs.<br>Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
+  <p class="no">Exe-fila fra GitHub er ikke signert: Windows kan vise en advarsel. Velg «Mer info» og «Kjør likevel». På jobb-PC, spør IT først.<br>Et tomt resultat betyr ikke at PC-en er fri for AI. · <a href="https://github.com/UUnreal/AIscanner">Kildekode</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Signeringspolicy</a> · <a href="personvern.html">Personvern</a><br>Laget av Jørund, skrevet med hjelp av AI (Claude). Selve programmet har ingen AI inni, og koden er åpen og testes automatisk ved hver endring.<br>Nettsiden samler ikke inn noe om deg: ingen informasjonskapsler, ingen analyse, ingen skjemaer og ingen sporing. Språk og lys/mørk huskes bare i din egen nettleser. Siden ligger på GitHub Pages, som kan føre vanlige serverlogger.<br>Kontakt: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
+  <p class="en">The exe file from GitHub is not signed: Windows may show a warning. Choose «More info» and «Run anyway». On a work PC, ask IT first.<br>An empty result does not mean the PC is free of AI. · <a href="https://github.com/UUnreal/AIscanner">Source code</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Code signing policy</a> · <a href="personvern.html#en">Privacy</a><br>Made by Jørund, written with help from AI (Claude). The program itself has no AI inside, and the code is open and tested automatically on every change.<br>This website collects nothing about you: no cookies, no analytics, no forms and no tracking. Language and light/dark are remembered only in your own browser. The site is hosted on GitHub Pages, which may keep standard server logs.<br>Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
 </footer>
 </div>
 <script>
