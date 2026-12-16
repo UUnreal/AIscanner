@@ -138,6 +138,7 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     </div>
     <p class="exelenke no">Uten Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Last ned exe-fila direkte</a> (ikke signert).</p>
     <p class="exelenke en">No Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Download the exe file directly</a> (not signed).</p>
+    <p class="exelenke" id="versjon" hidden><span class="no">Versjon</span><span class="en">Version</span> <span id="versjonsnr"></span></p>
     <p class="fakta no"><strong>Bare for Windows 10 og 11.</strong> Virker ikke på Mac, Linux, iPhone eller Android.<br>Gratis i Microsoft Store · Åpen kildekode (MIT)</p>
     <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>Free in the Microsoft Store · Open source (MIT)</p>
     <div class="piller"><span class="gronn no">100 % lokalt</span><span class="gronn en">100 % local</span><span class="no">Leser bare</span><span class="en">Read-only</span><span class="no">Lagrer ingenting</span><span class="en">Stores nothing</span><span class="no">Ingen konto</span><span class="en">No account</span></div>
@@ -359,6 +360,11 @@ function vis() {
   }).catch(function () { el.innerHTML = '<p>Kunne ikke hente <a href="https://github.com/UUnreal/AIscanner/blob/main/' + d[0] + '">' + d[0] + '</a>.</p>'; });
 }
 addEventListener('hashchange', vis); vis();
+// Versjonen som står i main (utgivelsen krever samme nummer), vises bare hvis den kan leses
+fetch(kilde + 'src/Directory.Build.props').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+  var m = /<Version>(\d+\.\d+\.\d+)<\/Version>/.exec(t);
+  if (m) { document.getElementById('versjonsnr').textContent = m[1]; document.getElementById('versjon').hidden = false; }
+}).catch(function () {});
 </script>
 </body>
 </html>
