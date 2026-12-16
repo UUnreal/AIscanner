@@ -265,6 +265,9 @@ land. Som vanlig bruker gir Windows bare forbindelsene, ikke mengden. Store-utga
 MSIX-pakke kan ikke starte seg selv som administrator uten den begrensede rettigheten `allowElevation`, som Microsoft
 sjelden godkjenner i Store. Det lagres ikke, logges ikke og forsvinner når vinduet lukkes. Bare TCP: UDP og QUIC
 (HTTP/3) vises ikke. En nettleser vises per forbindelse til en AI-tjeneste, ikke per fane.
+Resultatsiden åpner med flisen «Hvor dataene går nå» øverst: AI-ene som har forbindelser nå, linjer til hvert land, og
+lokale AI-er samlet med grønn linje til «Lokalt» (en lokal modell sender aldri data). Trykk utvider flisen til hele
+flaten; Tilbake eller Esc krymper den. Bare målte tall vises, ingenting mellom målingene gjettes.
 
 **Mye data ut er rødt** (fra 2.66.0). Sender ett AI-funn minst 5 MB ut i lyttevinduet under søket, målt av Windows,
 blir det høy risiko med grunnen «Sender mye data ut: X MB på Y s». Mengden er nøytral: den gjelder uansett hvem som

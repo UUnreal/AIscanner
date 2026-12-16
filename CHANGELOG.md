@@ -33,6 +33,9 @@ Kategoriene er:
 - Mye data ut er rødt: minst 5 MB sendt ut fra én AI i lyttevinduet (målt av Windows) gir høy risiko, uansett
   opphav eller IT-godkjenning. Krever administrator; som vanlig bruker sier vinduet og rapporten at regelen ikke
   kunne sjekkes.
+- «Hvor dataene går nå» øverst på resultatsiden i både Bruker og Admin: AI-ene som sender data nå, med linje til
+  hvert land, og lokale AI-er samlet med grønn linje til «Lokalt» (sender ikke data). Trykk på flisen, så utvides
+  den til hele flaten med hver AI for seg. Tilbake eller Esc krymper den igjen. Risiko-flisene står under.
 
 ### Endret
 - Avkrysningsboksen «Følg med på datamengden» er borte. Som vanlig bruker viser vinduet antall forbindelser og
