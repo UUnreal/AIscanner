@@ -16,7 +16,7 @@
 (function () {
 // Demo: henter programmets eget vindu fra main og kjører det med oppdiktede funn. Ingenting leses fra din PC.
 var D = [
- ["DeepSeek-R1 (GGUF-modell)","DeepSeek-R1","rod","lokal","Lokal modell","Local model","Nedlastinger","Downloads",null,"Kinesisk modell lastet ned av brukeren.","Chinese model downloaded by the user."],
+ ["DeepSeek-R1 (GGUF-modell)","DeepSeek-R1","gul","lokal","Lokal modell","Local model","Nedlastinger","Downloads",null,"Lokal modell lastet ned av brukeren.","Local model downloaded by the user."],
  ["Claude Code","","rod","skjult","AI-agent","AI agent","Brukermappe","User folder",[{land:"USA",sett:true}],"Agent med «godkjenn alt» slått på.","Agent with “approve everything” turned on."],
  ["chatgpt.com","","rod","nettleser","AI-nettsted","AI website","Chrome","Chrome",[{land:"USA"}]],
  ["Ollama","","rod","lokal","Lokal AI-server","Local AI server","Programfiler","Program Files",null],
@@ -35,7 +35,7 @@ function lag(en) {
     if (i == 2) f.sist = en ? "today" : "i dag";
     if (d[8]) f.senderTil = d[8].map(function (s) { return { land: en && s.en ? s.en : s.land, farlig: s.farlig, sett: s.sett }; }); else f.lokalt = true;
     if (d[9]) f.kort = d[en ? 10 : 9];
-    if (K[i]) { f.kommerFra = K[i][en ? 1 : 0]; f.selskap = K[i][2]; f.kommerFraFarlig = !i; }
+    if (K[i]) { f.kommerFra = K[i][en ? 1 : 0]; f.selskap = K[i][2]; }
     return f;
   });
 }

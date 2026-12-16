@@ -585,10 +585,13 @@ public sealed partial class Skanner
             f.Advarsel($"{p.Fare}: pakken {p.Navn}.");
         }
         foreach (var r in pakker.Where(RedTeamPakker.Contains)) f.Merknad($"Verktøy for å teste AI mot angrep (red team): {r}.");
+        // Opphav er et faktum, ikke en risiko. Rødt bare for klientpakker som sender forespørsler til en AI-tjeneste i Kina.
         foreach (var k in pakker.Where(KinesiskePakker.ContainsKey))
         {
+            f.Detalj($"Utviklet av: {KinesiskePakker[k]} (Kina): pakken {k}");
+            if (k is not ("dashscope" or "zhipuai" or "qianfan")) continue;
             f.Risiko = Risiko.Rod;
-            f.Advarsel($"Laget av {KinesiskePakker[k]} i Kina (høyrisikoland): pakken {k}{(k is "dashscope" or "zhipuai" or "qianfan" ? " kobler til en AI-tjeneste i Kina" : "")}.");
+            f.Advarsel($"Kobler til en AI-tjeneste i Kina: pakken {k} fra {KinesiskePakker[k]}.");
         }
         return f;
     }
@@ -969,7 +972,12 @@ public sealed partial class Skanner
         var info = new List<string>();
         var fam = id.Familie ?? id.NavneFamilie;
         // Kommer fra: navnet i filen (DeepSeek) veier tyngre enn arkitekturen den bygger på (Qwen)
-        if ((id.NavneFamilie ?? id.Familie) is { } opp && opp.Utgiver.Length > 0) { f.Opprinnelse ??= opp.Utgiver; f.OpprinnelseLand ??= opp.Land; }
+        // Opphav er et faktum, ikke en risiko (Jørund 16.12.2026): «Utviklet av» vises i detaljene og rapporten, fargen kommer fra målt atferd og bevis
+        if ((id.NavneFamilie ?? id.Familie) is { } opp && opp.Utgiver.Length > 0)
+        {
+            f.Opprinnelse ??= opp.Utgiver; f.OpprinnelseLand ??= opp.Land;
+            f.Detalj($"Utviklet av: {opp.Utgiver}{(string.IsNullOrEmpty(opp.Land) ? "" : $" ({IpLand.Navn(opp.Land!)})")} (modellfamilie i regler.json)");
+        }
         if (id.Familie != null && id.NavneFamilie != null && id.Familie != id.NavneFamilie)
             info.Add($"{id.FamilieTekst} ({id.Sikkerhet})");
         else if (fam != null)
@@ -1036,12 +1044,6 @@ public sealed partial class Skanner
             if (fm.Kilde != null) f.Detalj($"Kilde for formålet: {fm.Kilde}");
         }
         YaraPaModell(sti, f);
-        // Modeller fra høyrisikoland (Kina, Russland …) er røde, også lokalt: navnet (finjusteringen) teller før innholdet (grunnmodellen)
-        if (new[] { id.NavneFamilie, id.Familie }.FirstOrDefault(x => x?.Land is { } l && _regler.HoyrisikoLand.Contains(l)) is { } hf)
-        {
-            f.Risiko = Risiko.Rod;
-            f.Advarsel($"Laget av {hf.Utgiver} i {IpLand.Navn(hf.Land!)} (høyrisikoland). Kjører lokalt, så data sendes ikke dit, men sjekk om bedriften tillater modellen.");
-        }
     }
 
     private static string? Kortid(string? id) => id == null ? null : "ID " + id.Substring(0, Math.Min(8, id.Length)).ToLowerInvariant();

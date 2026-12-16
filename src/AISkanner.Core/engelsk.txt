@@ -341,8 +341,10 @@ AI-modell:|AI model:
 Farlig AI-modellfil:|Dangerous AI model file:
 Kan kjøre skjult kode, og ligger i en nedlastingsmappe.|Can run hidden code, and is in a download folder.
 Laget av|Made by
-i Kina. Kjører lokalt, så data sendes ikke dit, men sjekk om bedriften tillater modellen.|in China. Runs locally, so data is not sent there, but check whether the company allows the model.
-i Russland. Kjører lokalt, så data sendes ikke dit, men sjekk om bedriften tillater modellen.|in Russia. Runs locally, so data is not sent there, but check whether the company allows the model.
+Utviklet av:|Developed by:
+(modellfamilie i regler.json)|(model family in regler.json)
+Kobler til en AI-tjeneste i Kina:|Connects to an AI service in China:
+pakken|package
 Kilde for gjenkjenningen:|Source for the identification:
 i Kina.|in China.
 søkemodell (embedding)|search model (embedding)

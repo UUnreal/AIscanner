@@ -23,6 +23,20 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.65.5] - 2026-12-16
+
+### Endret
+- Opphav er et faktum, ikke en risiko. En lokal AI-modell blir ikke lenger rød bare fordi den er utviklet i Kina,
+  Russland, Iran eller Nord-Korea. Fargen kommer fra målt atferd og bevis, med de samme reglene som for andre
+  modeller: data sendt til et høyrisikoland, ukjent opphav, farlig format, forkledd fil, nedlastingsmappe og de andre
+  faresignalene. Brukeren gjør sin egen risikovurdering av opphavet.
+- Detaljene og den lagrede rapporten viser «Utviklet av: DeepSeek (Kina)» for modeller med kjent familie i
+  `regler.json`, for alle land. «Kommer fra» i detaljene er ikke lenger rød på grunn av landet.
+- Python-pakker fra selskaper i Kina viser «Utviklet av» som faktum. Bare pakker som sender forespørsler til en
+  AI-tjeneste i Kina (dashscope, zhipuai, qianfan) er røde, med grunnen «Kobler til en AI-tjeneste i Kina».
+- Uendret: AI-tjenester og målt trafikk til et høyrisikoland er fortsatt røde. Det samme gjelder ukjent AI,
+  deepfake og stemmekloning, agenter som kjører kommandoer uten å spørre, og farlige modellfiler.
+
 ## [2.65.4] - 2026-12-14
 
 ### Endret

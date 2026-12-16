@@ -76,7 +76,7 @@ På en jobb-PC må du spørre IT først (se [IT-INFO.md](IT-INFO.md)).
 
 | Farge | Betyr | Eksempler |
 |---|---|---|
-| 🔴 Høy | Ukjent AI, skygge-AI, farlig modellfil, data til høyrisikoland, AI åpen mot nettverket | Modell uten kjent familie, ChatGPT i nettleseren uten godkjenning, pickle med `os.system` |
+| 🔴 Høy | Ukjent AI, skygge-AI med faresignal, farlig modellfil, data til høyrisikoland, AI åpen mot nettverket | Modell uten kjent familie, ChatGPT i nettleseren uten godkjenning, pickle med `os.system` |
 | 🟡 Middels | Kjent AI fra Windows, nettleseren eller en signert leverandør, med noe å følge med på | Gemini Nano i Chrome, leverandørmodeller over 500 MB |
 | 🟢 Lav | Kjent og bekreftet, eller godkjent av IT | AI på `godkjent-ai.txt`, signert leverandør-AI under 500 MB |
 
