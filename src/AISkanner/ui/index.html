@@ -221,7 +221,7 @@
   .puls { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bla); animation: livePuls 1.2s ease-in-out infinite; flex: none; }
   .stort { display: flex; gap: 6px 22px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
   .stort b { font: 600 26px/1.15 var(--tekstFont); letter-spacing: -.01em; } .stort .ut b { color: var(--rod-tekst); } .stort .inn b { color: var(--bla); }
-  .stort small { color: var(--dempet); font: var(--t12); margin-right: 6px; } .stort .ut small, .stort .inn small { margin: 0 0 0 6px; }
+  .stort small { color: var(--dempet); font: var(--t12); margin: 0 6px; }
   .stort .fare { color: var(--rod-tekst); }
   .flytKart svg { display: block; width: 100%; }
   .flytKart .band { fill: none; stroke: var(--rod); stroke-opacity: .22; stroke-linecap: round; }
@@ -234,7 +234,7 @@
   @media (prefers-reduced-motion: reduce) { .puls, .flytKart .strom { animation: none; } }
   .vNote { font: var(--t12); color: var(--dempet); margin-top: 4px; }
   .folgAdmin { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; font: var(--t12); color: var(--dempet); }
-  .folgAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; cursor: pointer; }
+  .folgAdmin button { font: 600 var(--t12); color: var(--bla); background: var(--bla-myk); border: 0; border-radius: 999px; padding: 6px 12px; min-height: 32px; cursor: pointer; white-space: nowrap; flex: none; }
   .flis { position: relative; }
   .flisLive { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 0 12px; font: 600 var(--t12); color: var(--tekst); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
   .flisLive span, .flisLive em { font: inherit; color: inherit; } .flisLive em { font-weight: 700; } .flisLive em .fare { color: var(--rod-tekst); }
@@ -1086,7 +1086,14 @@ function liveFlis(funn) {
   return `<i class="puls"></i><span>${aktive.length} ${L("sender data nå til", "sending data now to")} <em>${landHtml(l)}</em></span>${adm ? `<span class="d">·</span><span class="ut">↑ ${fart(sum("ut"))}</span><span class="inn">↓ ${fart(sum("inn"))}</span>` : ""}`;
 }
 // Bare tallene byttes når en ny måling kommer, så fokus og hover står i ro
+let oppdVenter = false;
 function oppdLive() {
+  // Målingene for alle funn samles i én oppdatering (høyst fire i sekundet), uansett hvor mange som følges
+  if (oppdVenter) return;
+  oppdVenter = true;
+  setTimeout(() => { oppdVenter = false; oppdLiveNa(); }, 250);
+}
+function oppdLiveNa() {
   document.querySelectorAll("[data-live]").forEach(e => e.innerHTML = liveTekst(+e.dataset.live, !!e.dataset.kort));
   document.querySelectorAll(".flis[data-flis]").forEach(b => { const e = b.querySelector(".flisLive"); if (e) e.innerHTML = liveFlis(alle.filter(f => flisAv(f) === b.dataset.flis)); });
 }
@@ -1110,12 +1117,14 @@ function folgGraf(id) {
     svg += `<text class="${aktiv && adm ? "ut" : "d"}" x="448" y="${y - 2}" text-anchor="end">${aktiv ? (adm ? "↑ " + fart(m.ut) : `${m.n} ${L("forb.", "conn.")}`) : L("stille nå", "quiet now")}</text>`;
     svg += `<text class="d" x="310" y="${y + 13}">${esc(kutt(m.vert, 24))}</text>`;
   });
-  const note = adm ? L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")
-    : L("Som bruker viser Windows bare forbindelsene, ikke mengden. «Mye data ut» kan derfor ikke sjekkes · lagres ikke", "As a normal user Windows only shows the connections, not the volume. «A lot of data out» can't be checked · not saved");
-  return `<div class="stort">${topp}${tilLand}</div><div class="flytKart"><svg viewBox="0 0 460 ${H}" role="img" aria-label="${esc(`${f.kortnavn || f.navn} → ${l.map(m => m.land).join(", ")}`)}">${svg}</svg></div><div class="vNote">${note}</div>`;
+  // Som bruker står forklaringen ved knappen under, så detaljene får plass uten rulling
+  const note = adm ? `<div class="vNote">${L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")}</div>` : "";
+  return `<div class="stort">${topp}${tilLand}</div><div class="flytKart"><svg viewBox="0 0 460 ${H}" role="img" aria-label="${esc(`${f.kortnavn || f.navn} → ${l.map(m => m.land).join(", ")}`)}">${svg}</svg></div>${note}`;
 }
 // Følges automatisk når søket er ferdig: alle funn som har programmer på PC-en. Bare mens vinduet er åpent.
-function folgAlle() { if (!vert) return; alle.filter(f => f.folgbar && !folg[f.id]).forEach(f => { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); }); }
+// Bare funn som kjører eller har vært på nettet under søket, høyest risiko først, høyst 20 (hver følger leser Windows' tabeller hvert sekund)
+const MAKS_FOLG = 20;
+function folgAlle() { if (!vert) return; alle.filter(f => f.folgbar && (f.naa || (f.trafikk || []).length) && !folg[f.id]).slice(0, Math.max(0, MAKS_FOLG - Object.keys(folg).length)).forEach(f => { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); }); }
 
 // ---------- Nettverk: hvem som snakker med AI-tjenester akkurat nå (live, bare mens visningen er åpen) ----------
 let nettApen = false, nett = { p: [], rader: [], admin: false, andre: 0, hist: {} }, nettValgt = null, nettProsess = {}, nettFane = "forb", nettDg = null, nettDgSide = 0;
@@ -1284,7 +1293,7 @@ function tegnNett() {
 }
 // Detalj: lista blir stående smal til venstre. Nettverk og Datagrunnlag: arket tar hele bredden.
 function visArk(modus) { $("hoved").className = "hoved" + (modus ? " " + modus : ""); $("resultat").classList.toggle("fullVisning", modus === "full"); }
-function apneArk(f) { stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
+function apneArk(f) { if (vert && f.folgbar && !folg[f.id]) { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); } stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
 function lukkArk() { stoppNett(); const var_ = valgt; valgt = null; dataApen = false; merkMeny(); visArk(""); if (var_ && $("resultat").classList.contains("aktiv")) tegnListe(); }
 
 // ---------- Utviklermodus: hva søket leste, hvorfor, og hva som stoppet det ----------
@@ -1657,7 +1666,7 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
         <div class="flis2"><small>${L("Sender data til", "Sends data to")}</small>${sendt}${f.folgbar && folg[f.id] ? `<div class="liten live" data-live="${f.id}" data-kort="1">${liveTekst(f.id, true)}</div>` : ""}</div>
       </div>
       ${f.grunn || f.kort ? `<h3>${L(`Hvorfor ${merke(f.risiko).toLowerCase()}`, `Why ${merke(f.risiko).toLowerCase()}`)}</h3><div class="grunn">${esc(f.grunn || f.kort)}</div>` : ""}
-      ${f.folgbar && folg[f.id] ? `<div class="folg"><h3><i class="puls"></i>${L("Live nå", "Live now")}</h3><div id="folgGraf">${folgGraf(f.id)}</div>${folg[f.id].p.length && !folg[f.id].admin ? `<div class="folgAdmin"><span>${pakke ? L("Hvor mye data som sendes, krever administrator.", "How much data is sent requires administrator.") : L("Vil du se hvor mye data som sendes?", "Want to see how much data is sent?")}</span>${pakke ? "" : `<button type="button" id="folgAdmin">${L("Vis datamengde", "Show data volume")}</button>`}</div>` : ""}</div>` : ""}
+      ${f.folgbar && folg[f.id] ? `<div class="folg"><h3><i class="puls"></i>${L("Live nå", "Live now")}</h3><div id="folgGraf">${folgGraf(f.id)}</div>${folg[f.id].p.length && !folg[f.id].admin ? `<div class="folgAdmin"><span>${L("Som bruker viser Windows bare forbindelsene. Mengden, og regelen «mye data ut», krever administrator. Lagres ikke.", "As a normal user Windows only shows the connections. The volume, and the «a lot of data out» rule, require administrator. Not saved.")}</span>${pakke ? "" : `<button type="button" id="folgAdmin">${L("Vis datamengde", "Show data volume")}</button>`}</div>` : ""}</div>` : ""}
       ${ident.length ? `<h3>${identTittel}</h3><ul>${(visIdent ? ident : ident.slice(0, 1)).map(identLinje).join("")}${ident.length > 1 ? `<li class="ident vis2"><button class="apne" id="identKnapp">${visIdent ? L("Færre detaljer", "Fewer details") : `${L("Detaljer", "Details")} (${ident.length - 1})`}</button></li>` : ""}</ul>` : ""}
       ${api.length ? `<h3>${L("AI-funksjoner for nettsider", "AI features for websites")}</h3>${kompakt ? apiKompakt() : `<ul class="apiListe">${api.map(apiLinje).join("")}</ul>`}` : ""}
       ${mal.length || (f.senderTil || []).length ? `<h3>${L("Hvor dataene går", "Where the data goes")}</h3><div class="kartRad">${kart(f)}${mal.length ? `<ul id="malListe">${mal.map(malLinje).join("")}</ul>` : `<div class="kartInfo">${esc(L(`Tjenesten hører hjemme i ${f.senderTil.map(l => l.land).join(", ")}. IP-adressene vises når den er i bruk under søket.`, `The service is based in ${f.senderTil.map(l => l.land).join(", ")}. IP addresses show when it is in use during the scan.`))}</div>`}</div>` : ""}

@@ -268,15 +268,16 @@ public sealed class Folger : IDisposable
             foreach (var t in mine)
             {
                 if (!bytes.TryGetValue(t.Nokkel, out var b)) continue;
-                var f = _forrige.TryGetValue(t.Nokkel, out var x) ? x : (0, 0);
+                // Første avlesning av en forbindelse er bare et utgangspunkt: telleren kan ha gått lenge før, så
+                // den gir ingen fart. Fart vises fra neste sekund.
+                if (!_forrige.TryGetValue(t.Nokkel, out var f)) { _forrige[t.Nokkel] = b; continue; }
                 var d = (Math.Max(0, b.Ut - f.Ut), Math.Max(0, b.Inn - f.Inn));
                 per[t.Nokkel] = d;
                 du += d.Item1;
                 di += d.Item2;
                 _forrige[t.Nokkel] = b;
             }
-            ut = (long)(du / sek);
-            inn = (long)(di / sek);
+            if (per.Count > 0) { ut = (long)(du / sek); inn = (long)(di / sek); }
         }
         _forrigeTid = naa;
         var mottakere = mine.Select(t => _skanner.Vert(t.Fjern) ?? t.Fjern.ToString()).Distinct().Take(6).ToList();
@@ -286,12 +287,12 @@ public sealed class Folger : IDisposable
                 var ip = g.First().Fjern;
                 var cdn = IpLand.Cdn(ip, new[] { g.Key });
                 long? gu = null, gi = null;
-                if (_maling != null)
+                // Bare målte tall: ingen avlesning for mottakeren gir ingen fart (null), ikke 0
+                var malt = g.Where(t => per.ContainsKey(t.Nokkel)).ToList();
+                if (malt.Count > 0)
                 {
-                    long su = 0, si = 0;
-                    foreach (var t in g) if (per.TryGetValue(t.Nokkel, out var d)) { su += d.Ut; si += d.Inn; }
-                    gu = (long)(su / sek);
-                    gi = (long)(si / sek);
+                    gu = (long)(malt.Sum(t => per[t.Nokkel].Ut) / sek);
+                    gi = (long)(malt.Sum(t => per[t.Nokkel].Inn) / sek);
                 }
                 return new Mottaker(g.Key, cdn == null ? IpLand.Finn(ip) : null, cdn, gu, gi, g.Count());
             })

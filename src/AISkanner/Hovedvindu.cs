@@ -673,7 +673,8 @@ public sealed class Hovedvindu : Form
             try
             {
                 var p = await Task.Run(folger.Les);
-                if (!_folg.ContainsKey(id)) return;
+                // Et søk på nytt kan ha gitt id-en til en ny følger: gamle målinger sendes ikke
+                if (!_folg.TryGetValue(id, out var naa) || naa.Folger != folger) return;
                 Send(new
                 {
                     type = "folgdata", id, admin = folger.MalerData,
