@@ -75,6 +75,12 @@ public sealed partial class Skanner
         Sjekk(F("WhiteRabbitNeo") is { Risiko: Risiko.Rod } wr && wr.Advarsler.Any(a => a.StartsWith("Angrepsmodell:")), "angrepsmodell ble ikke rød med advarsel");
         Sjekk(F("uncensored") is { Risiko: Risiko.Gul } un && un.Advarsler.Any(a => a.StartsWith("Sensurfri:")), "sensurfri modell i Ollama fikk ikke advarsel, eller fikk feil farge");
         Sjekk(F("ShieldGemma") is { } sg && sg.Merknader.Any(a => a.StartsWith("Sikkerhetsmodell:")), "sikkerhetsmodell fikk ikke merknad");
+        // Opphav er et faktum, ikke en risiko (16.12.2026): lokal modell fra en kinesisk familie blir ikke rød på opphav alene
+        var qw = Path.Combine(Directory.CreateDirectory(Path.Combine(mappe, "lmstudio")).FullName, "opphav-kontroll.gguf");
+        File.WriteAllBytes(qw, LagGguf(("general.name", "Opphavkontroll"), ("general.architecture", "qwen2")));
+        sk.LeggTilModell(qw, 64, ModellFormat.Gjenkjenn(qw)!);
+        Sjekk(F("Opphavkontroll") is { } oq && oq.Risiko != Risiko.Rod && oq.OpprinnelseLand == "CN" && oq.Detaljer.Contains("Utviklet av: Alibaba (Kina)"),
+            "lokal Qwen-modell ble rød på opphav alene, eller mangler «Utviklet av: Alibaba (Kina)»");
         // GGUF uten lesbart navn i fila: filnavnet kan være endret og brukes ikke som navn
         var gjemt = Path.Combine(mappe, "gjemt");
         Directory.CreateDirectory(gjemt);
@@ -199,7 +205,9 @@ public sealed partial class Skanner
         var vill = sk.LeggTilMiljo(Path.Combine(mappe, "angrep", ".venv", "Lib", "site-packages"), new SortedSet<string> { "villager", "openai" }, true, "Python");
         Sjekk(vill.Risiko == Risiko.Rod && vill.Advarsler.Any(a => a.StartsWith("Angrepsverktøy med AI")), "Villager ble ikke rødt angrepsverktøy");
         var ds = sk.LeggTilMiljo(Path.Combine(mappe, "kina", ".venv", "Lib", "site-packages"), new SortedSet<string> { "dashscope" }, false, "Python");
-        Sjekk(ds.Risiko == Risiko.Rod && ds.Advarsler.Any(a => a.StartsWith("Laget av Alibaba i Kina")), "dashscope ble ikke rødt med Kina");
+        Sjekk(ds.Risiko == Risiko.Rod && ds.Advarsler.Any(a => a.StartsWith("Kobler til en AI-tjeneste i Kina")), "dashscope (sender til AI-tjeneste i Kina) ble ikke rødt");
+        var kpd = sk.LeggTilMiljo(Path.Combine(mappe, "kina2", ".venv", "Lib", "site-packages"), new SortedSet<string> { "paddle" }, false, "Python");
+        Sjekk(kpd.Risiko != Risiko.Rod && kpd.Detaljer.Any(d => d == "Utviklet av: Baidu (Kina): pakken paddle"), "lokal pakke fra Kina ble rød på opphav alene, eller mangler «Utviklet av»");
         var gr = sk.LeggTilMiljo(Path.Combine(mappe, "test", ".venv", "Lib", "site-packages"), new SortedSet<string> { "garak", "torch" }, false, "Python");
         Sjekk(gr.Risiko == Risiko.Gul && gr.Merknader.Any(a => a.Contains("red team")), "garak fikk ikke red team-merknad, eller ble rød");
         // Avhengighetsfiler: bare pakkenavn, kommentarer og versjoner telles ikke

@@ -14,7 +14,8 @@ namespace AISkanner;
 ///     eller funnet har et rødt faresignal. Fargen sier hvor farlig, godkjenningen står for seg.
 ///   Godkjent av IT (godkjentAi i regler.json eller godkjent-ai.txt) = grønn, så lenge den ikke er ukjent eller farlig.
 ///     Godkjenning fjerner bare risikoen ved at AI-en ikke er godkjent. Faresignaler (åpen mot nettverket,
-///     høyrisikoland, nedlastingsmappe, skjult kode) gjelder fortsatt: rød eller gul med grunnen.
+///     data til høyrisikoland, nedlastingsmappe, skjult kode) gjelder fortsatt: rød eller gul med grunnen.
+///   Opphavsland alene gir aldri rødt (16.12.2026): «Utviklet av» er et faktum i detaljene og rapporten.
 ///   AI fra Windows og signerte leverandører beholder risikoen fra søket.
 /// </summary>
 public static class Risikoregler
@@ -35,7 +36,7 @@ public static class Risikoregler
         "Kjører kode som følger med modellen",
         "Koden er gjemt som base64",
         "Blokkert av IT",
-        "Laget av ",
+        "Kobler til en AI-tjeneste i",
         "Angrepsmodell:",
         "Angrepsverktøy med AI",
         "Deepfake eller stemmekloning",

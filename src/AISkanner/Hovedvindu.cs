@@ -517,7 +517,6 @@ public sealed class Hovedvindu : Form
                 rammeverk = Rammeverk.For(f) is { Count: > 0 } rv ? new { kort = Rammeverk.Kort(rv), alle = rv } : null,
                 kommerFra = f.OpprinnelseLand == null ? null : T(IpLand.Navn(f.OpprinnelseLand)),
                 selskap = T(f.Opprinnelse),
-                kommerFraFarlig = f.OpprinnelseLand != null && farlige.Contains(f.OpprinnelseLand),
                 senderTil = Risikoregler.SenderTil(f).Select(k => new { land = T(IpLand.Navn(k)), kode = k, farlig = farlige.Contains(k), sett = f.Trafikk.Any(m => m.Land == k || m.EierLand == k) }),
                 ingenLand = T(Risikoregler.IngenLand(f)),
                 lokalt = Risikoregler.IngenLand(f).StartsWith("Ingen", StringComparison.Ordinal),

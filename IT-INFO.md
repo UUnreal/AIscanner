@@ -434,9 +434,11 @@ Ikke testet på Windows ennå.
 - **Ukjent AI er alltid rød.** Skygge-AI er aldri grønn. Skygge-AI er AI som ikke er lagt inn av Windows, en signert
   leverandør eller IT: AI-nettsteder, nettleserutvidelser, agenter, kodeverktøy, AI-apper, modeller brukeren har lagt
   inn selv og AI-nøkler. Den er gul, eller rød når regelen sier rød (for eksempel en agent som kjører kommandoer)
-  eller funnet har et faresignal (åpen mot nettverket, høyrisikoland, forkledd, skjult kode).
-- **AI-modeller laget i et høyrisikoland** (Kina, Russland, Iran, Nord-Korea) er røde, også lokalt og også når de
-  er godkjent av IT.
+  eller funnet har et faresignal (åpen mot nettverket, data til høyrisikoland, forkledd, skjult kode).
+- **Opphav er et faktum, ikke en risiko** (fra 2.65.5). En lokal modell blir ikke rød bare fordi den er utviklet i
+  Kina, Russland, Iran eller Nord-Korea. Detaljene og rapporten viser «Utviklet av: DeepSeek (Kina)» fra modellfamilien
+  i `regler.json`. Fargen kommer fra målt atferd og bevis: data sendt til et høyrisikoland, ukjent opphav, farlig
+  format, forkledd fil og de andre faresignalene. Organisasjonen gjør sin egen vurdering av opphavet.
 - **Godkjent AI blir grønn.** Legg `godkjent-ai.txt` ved siden av programmet (utenfor brukerens profil, for eksempel
   under Program Files; i Nedlastinger og på skrivebordet leses den ikke), med ett navn eller domene per linje,
   eller bruk `godkjentAi` i `regler.json`. Bruk eksakte produktnavn og offisielle domener (se

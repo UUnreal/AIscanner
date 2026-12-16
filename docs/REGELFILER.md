@@ -167,6 +167,7 @@ eller stiene er sjekket, som URL. Programmet bruker den ikke; den er for den som
 | `deltVokab` | `true` når mange familier har samme størrelse. Da teller den mindre. |
 | `ord` | Tekst i modellnavnet som peker på familien. |
 | `type` | Valgfri. Hva slags modell, for eksempel bilde eller tale. |
+| `utgiver`, `land` | Vises som «Utviklet av: Meta (USA)» i detaljene og rapporten. Et faktum, ikke en risiko: landet gir aldri rødt alene. |
 
 ### leverandorAi
 

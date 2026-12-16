@@ -34,8 +34,10 @@
     {
       "id": "Kinesisk Ollama-modell qwen2.5",
       "navn": "^AI-modell: qwen2\\.5:0\\.5b$",
+      "tekst": "Utviklet av: Alibaba (Kina)",
+      "_farge": "Opphav er et faktum, ikke en risiko (16.12.2026): gul som andre lokale modeller.",
       "farge": [
-        "rod"
+        "gul"
       ],
       "niva": [
         "Bekreftet"
@@ -44,8 +46,10 @@
     {
       "id": "Kinesisk Ollama-modell deepseek-r1",
       "navn": "^AI-modell: deepseek-r1:1\\.5b$",
+      "tekst": "Utviklet av: DeepSeek (Kina)",
+      "_farge": "Opphav er et faktum, ikke en risiko (16.12.2026): gul som andre lokale modeller.",
       "farge": [
-        "rod"
+        "gul"
       ],
       "niva": [
         "Bekreftet"

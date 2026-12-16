@@ -141,7 +141,7 @@ type = Type(funn)                                    (Ukjent AI, AI-nettsted, AI
 farlig = «Farlig AI-modellfil» eller sender data til høyrisikoland
 
 hvis ikke ukjent og ikke farlig og står på godkjentlista → type «Godkjent av IT»:
-    åpen mot nettverket eller høyrisikoland            → RØD
+    åpen mot nettverket eller data til høyrisikoland   → RØD
     nedlastingsmappe, skjult kode, blokkert av IT       → GUL
     ellers                                              → GRØNN
 ellers hvis ukjent                                   → RØD
