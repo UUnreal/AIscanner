@@ -33,8 +33,8 @@ public static class Rapport
         L($"Funnet: {Oversikt.TellingTekst(liste)}");
         L($"Funn i lista: {liste.Count}   (🔴 høy risiko: {tell.Hoy}, 🟡 middels: {tell.Middels}, 🟢 lav: {tell.Lav}, 🔴 ukjent: {tell.Ukjent})");
         if (skanner != null)
-            L(skanner.DataMalt ? $"Datamengde: målt av Windows i {skanner.MaleSekunder:0} sekunder under søket."
-                               : "Datamengde: ikke målt (krever at programmet kjøres som administrator).");
+            L(skanner.DataMalt ? $"Datamengde: målt av Windows i {skanner.MaleSekunder:0} sekunder under søket. Minst {Skanner.MyeDataUt / 1048576} MB ut fra én AI gir høy risiko."
+                               : $"Datamengde: ikke målt (krever at programmet kjøres som administrator). Regelen «minst {Skanner.MyeDataUt / 1048576} MB ut gir høy risiko» kunne derfor ikke sjekkes.");
         if (skanner != null && skanner.Tider.TryGetValue("Totalt", out var totalt))
         {
             List<KeyValuePair<string, TimeSpan>> tider;

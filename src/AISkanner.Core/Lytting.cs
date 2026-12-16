@@ -221,7 +221,13 @@ internal sealed class Lyttevindu : IDisposable
 /// </summary>
 public sealed class Folger : IDisposable
 {
-    public sealed record Punkt(DateTime Tid, long? UtPerSek, long? InnPerSek, int Forbindelser, List<string> Mottakere);
+    public sealed record Punkt(DateTime Tid, long? UtPerSek, long? InnPerSek, int Forbindelser, List<string> Mottakere, List<Mottaker> Mal);
+
+    /// <summary>
+    /// Én mottaker akkurat nå: vertsnavn fra DNS-bufferen (eller IP-en), land fra innebygd IP-tabell (ingen oppslag på nett),
+    /// eller CDN-en den ligger bak. Byte per sekund bare som administrator.
+    /// </summary>
+    public sealed record Mottaker(string Vert, string? Land, string? Cdn, long? Ut, long? Inn, int Forbindelser);
 
     private readonly Skanner _skanner;
     private readonly Funn _funn;
@@ -251,18 +257,22 @@ public sealed class Folger : IDisposable
         var mine = Nettverk.Tilkoblinger(logg: false)
             .Where(t => _pider.Contains(t.Pid) && (_ipFilter == null || _ipFilter.Contains(t.Fjern.ToString()))).ToList();
         long? ut = null, inn = null;
+        // Byte siden forrige avlesning, per forbindelse. Bare målte tall: forbindelser Windows ikke ga tall for, telles ikke med.
+        var per = new Dictionary<string, (long Ut, long Inn)>();
+        var sek = Math.Max(0.2, (naa - _forrigeTid).TotalSeconds);
         if (_maling != null)
         {
             foreach (var t in mine) _maling.Legg(t);
             var bytes = _maling.Les();
-            var sek = Math.Max(0.2, (naa - _forrigeTid).TotalSeconds);
             long du = 0, di = 0;
             foreach (var t in mine)
             {
                 if (!bytes.TryGetValue(t.Nokkel, out var b)) continue;
                 var f = _forrige.TryGetValue(t.Nokkel, out var x) ? x : (0, 0);
-                du += Math.Max(0, b.Ut - f.Ut);
-                di += Math.Max(0, b.Inn - f.Inn);
+                var d = (Math.Max(0, b.Ut - f.Ut), Math.Max(0, b.Inn - f.Inn));
+                per[t.Nokkel] = d;
+                du += d.Item1;
+                di += d.Item2;
                 _forrige[t.Nokkel] = b;
             }
             ut = (long)(du / sek);
@@ -270,7 +280,23 @@ public sealed class Folger : IDisposable
         }
         _forrigeTid = naa;
         var mottakere = mine.Select(t => _skanner.Vert(t.Fjern) ?? t.Fjern.ToString()).Distinct().Take(6).ToList();
-        return new Punkt(naa, ut, inn, mine.Count, mottakere);
+        var mal = mine.GroupBy(t => _skanner.Vert(t.Fjern) ?? t.Fjern.ToString(), StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                var ip = g.First().Fjern;
+                var cdn = IpLand.Cdn(ip, new[] { g.Key });
+                long? gu = null, gi = null;
+                if (_maling != null)
+                {
+                    long su = 0, si = 0;
+                    foreach (var t in g) if (per.TryGetValue(t.Nokkel, out var d)) { su += d.Ut; si += d.Inn; }
+                    gu = (long)(su / sek);
+                    gi = (long)(si / sek);
+                }
+                return new Mottaker(g.Key, cdn == null ? IpLand.Finn(ip) : null, cdn, gu, gi, g.Count());
+            })
+            .OrderByDescending(m => (m.Ut ?? 0) + (m.Inn ?? 0)).ThenByDescending(m => m.Forbindelser).Take(6).ToList();
+        return new Punkt(naa, ut, inn, mine.Count, mottakere, mal);
     }
 
     public void Dispose() => _maling?.Dispose();

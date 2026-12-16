@@ -50,7 +50,7 @@ testene kan kjøre på Linux. `Polyfills.cs` og `Plattform.cs` jevner ut forskje
 | `NettEtw.cs` | UDP per program (QUIC, STUN, DNS) fra Kernel-Network, via `EtwOkt`. |
 | `Nettverkvisning.cs` | «Nettverk» (live): hvilke programmer som snakker med AI-tjenester nå, per sekund. Bare i minnet. |
 | `Prosesstre.cs` | Hvem som startet en prosess (Toolhelp), signatur, filinfo og starttid. Skannerens egne prosesser. |
-| `Lytting.cs` | Lyttevindu under søket og «Følg med» (datamengde live). Bare i minnet. |
+| `Lytting.cs` | Lyttevindu under søket og «Følg med» (live per mottaker: land, vert, forbindelser, datamengde). Bare i minnet. |
 | `Kart.cs` | Kartet i Datagrunnlag: steder fra `Tilgangslogg` og diskgjennomgangen som et tre med antall, størrelse, utfall og funn. Bare i minnet. |
 | `Kontroll.cs` | Kontrollmodus (`--kontroll`): falske spor i en midlertidig mappe, sjekker at hver alarm slår ut, sletter mappa. |
 | `UkjenteSpor.cs` | Ukjente AI-spor: MCP-oppsett med tilgangskart (`McpTilganger`), «godkjenn alt», serverlogger, agentøkter (bare metadata), skript med AI-nøkkel, dårlige pakkeversjoner. Alle røde. |

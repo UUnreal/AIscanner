@@ -257,9 +257,19 @@ forkastes i minnet. Som administrator slås Windows' tellere per forbindelse (ES
 igjen etterpå. I vinduet vises resultatet når sjekkene er ferdige; lyttevinduet går videre i bakgrunnen, og funnene og
 revisjonsloggen oppdateres når det er gått. En teller slås av først når ingen (lyttingen, Nettverk, Følg med) bruker den.
 
-«Følg med» leser de samme tabellene hvert sekund for ett funn mens vinduet er åpent, og viser datamengden i et
-diagram. Det lagres ikke, logges ikke og forsvinner når haken tas bort eller vinduet lukkes. Bare TCP: UDP og QUIC
-(HTTP/3) vises ikke.
+«Følg med» (fra 2.66.0 uten avkrysning) starter av seg selv for hvert funn som har programmer på PC-en når søket er
+ferdig, og leser de samme tabellene hvert sekund mens vinduet er åpent. Per mottaker vises vertsnavn fra DNS-bufferen,
+land fra den innebygde IP-tabellen (ingen oppslag på nett, «Bak Cloudflare» o.l. når landet skjules av en CDN), antall
+forbindelser og, som administrator, byte per sekund ut og inn. Vinduet viser det som en flyt fra programmet til hvert
+land. Som vanlig bruker gir Windows bare forbindelsene, ikke mengden. Store-utgaven kjører som vanlig bruker: en
+MSIX-pakke kan ikke starte seg selv som administrator uten den begrensede rettigheten `allowElevation`, som Microsoft
+sjelden godkjenner i Store. Det lagres ikke, logges ikke og forsvinner når vinduet lukkes. Bare TCP: UDP og QUIC
+(HTTP/3) vises ikke. En nettleser vises per forbindelse til en AI-tjeneste, ikke per fane.
+
+**Mye data ut er rødt** (fra 2.66.0). Sender ett AI-funn minst 5 MB ut i lyttevinduet under søket, målt av Windows,
+blir det høy risiko med grunnen «Sender mye data ut: X MB på Y s». Mengden er nøytral: den gjelder uansett hvem som
+laget programmet og hvor det sender. IT-godkjenning overstyrer den ikke. Regelen krever administrator; som vanlig
+bruker kan den ikke slå inn, og rapporten sier det.
 
 ### Nettverk (live)
 

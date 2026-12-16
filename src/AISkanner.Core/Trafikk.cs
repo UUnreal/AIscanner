@@ -56,6 +56,10 @@ public sealed partial class Skanner
     /// <summary>Mappen et AI-program kjører fra, så alle prosessene til programmet kan knyttes til funnet.</summary>
     private readonly ConcurrentDictionary<string, Funn> _mappeFunn = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Så mye sendt ut fra ett AI-funn i lyttevinduet gir rødt (byte, målt). Se CHANGELOG 2.66.0.</summary>
+    public const long MyeDataUt = 5L * 1024 * 1024;
+    internal const string MyeDataTekst = "Sender mye data ut:";
+
     /// <summary>Om datamengde ble målt i siste søk (krever administrator), og hvor lenge.</summary>
     public bool DataMalt { get; private set; }
     public double MaleSekunder { get; private set; }
@@ -220,6 +224,15 @@ public sealed partial class Skanner
                 f.Advarsel(m.EierLand == land && m.Land != land
                     ? $"Sender data til et selskap i {IpLand.Navn(land)} ({m.Adresse})."
                     : $"Sender data til {IpLand.Navn(land)} ({m.Adresse}).");
+            }
+            // Mye data ut er rødt, uansett hvem som laget programmet og hvor det sender: en nøytral, målt mengde.
+            // Bare som administrator (byte per forbindelse fra Windows). Som bruker kan regelen ikke slå inn, og det sies i vinduet.
+            long ut = liste.Values.Sum(m => m.Ut ?? 0);
+            if (nb.Bytes != null && ut >= MyeDataUt)
+            {
+                f.Risiko = Risiko.Rod;
+                lock (f) f.Advarsler.RemoveAll(a => a.StartsWith(MyeDataTekst, StringComparison.Ordinal));
+                f.Advarsel($"{MyeDataTekst} {ut / 1048576.0:0.0} MB på {Math.Max(1, Math.Round(nb.Sekunder))} s (målt av Windows, grense {MyeDataUt / 1048576} MB).");
             }
         }
 

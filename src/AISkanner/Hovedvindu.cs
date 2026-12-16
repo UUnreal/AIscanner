@@ -663,6 +663,7 @@ public sealed class Hovedvindu : Form
     {
         if (_skanner == null || _soker || id < 0 || id >= _resultat.Count || _folg.ContainsKey(id)) return;
         var folger = new Folger(_skanner, _resultat[id]);
+        var farlige = new HashSet<string>(_regler.HoyrisikoLand, StringComparer.OrdinalIgnoreCase);
         var klokke = new System.Windows.Forms.Timer { Interval = 1000 };
         bool opptatt = false;
         klokke.Tick += async (_, _) =>
@@ -677,6 +678,13 @@ public sealed class Hovedvindu : Form
                 {
                     type = "folgdata", id, admin = folger.MalerData,
                     tid = p.Tid.ToString("HH:mm:ss"), ut = p.UtPerSek, inn = p.InnPerSek, n = p.Forbindelser, til = p.Mottakere,
+                    // Land fra innebygd IP-tabell. Bak en CDN er landet ukjent, og det sies rett ut.
+                    mal = p.Mal.Select(x => new
+                    {
+                        vert = x.Vert, ut = x.Ut, inn = x.Inn, n = x.Forbindelser,
+                        land = x.Cdn != null ? (_engelsk ? $"Behind {x.Cdn}" : $"Bak {x.Cdn}") : _engelsk ? Engelsk.Til(IpLand.Navn(x.Land)) : IpLand.Navn(x.Land),
+                        farlig = x.Land != null && farlige.Contains(x.Land),
+                    }),
                 });
             }
             catch (Exception e) { System.Diagnostics.Debug.WriteLine($"Følg med: {e.Message}"); }

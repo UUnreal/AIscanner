@@ -33,6 +33,13 @@ const P = (k) => `<img src=x onerror="window.__x=(window.__x||[]).concat('${k}')
     telling: { totalt: 4, modeller: 1, nettsteder: 1, utvidelser: 1, apper: 1, innebygd: 0, spor: 0 } };
   await pg.evaluate(([f, i]) => window.__motta({ type: 'resultat', funn: f, info: i }), [funn, info]);
   await pg.waitForTimeout(500);
+  // Live på hvert funn: vertsnavn og land fra programmet, som bruker og som administrator
+  await pg.evaluate(() => {
+    const p = k => `<img src=x onerror="window.__x=(window.__x||[]).concat('${k}')"><b class=XSS>${k}</b>"'>`;
+    for (let i = 0; i < 4; i++) { folg[i] = { p: [], admin: false }; for (const admin of [false, true]) window.__motta({ type: 'folgdata', id: i, admin, tid: p('ftid'), ut: 9, inn: 9, n: 2, til: [p('ftil')],
+      mal: [{ vert: p('fvert'), land: p('fland'), ut: 9, inn: 9, n: 2, farlig: true }, { vert: p('fvert2'), land: p('fland2'), ut: 0, inn: 0, n: 0, farlig: false }] }); }
+    risikoValg = 'rod'; tegnFordeling(); tegnListe(); risikoValg = null; tegnListe();
+  });
   for (let i = 0; i < 4; i++) {
     await pg.evaluate(i => { try { apneArk(alle[i]); } catch (e) { window.__e = (window.__e || []).concat(String(e)); } }, i);
     await pg.waitForTimeout(150);

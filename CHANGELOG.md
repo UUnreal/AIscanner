@@ -23,6 +23,25 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.66.0] - 2026-12-16
+
+### Lagt til
+- Live datatrafikk på hver AI, uten avkrysning. Når søket er ferdig, følges hvert funn som har programmer på PC-en
+  hvert sekund mens vinduet er åpent. Detaljene viser en flyt fra programmet til hvert land det sender til, med
+  vertsnavn og (som administrator) målt sendt og mottatt per sekund. Lista og flisene viser «sender data nå til»
+  og landene. Land kommer fra den innebygde IP-tabellen, uten oppslag på nett. Ingenting lagres.
+- Mye data ut er rødt: minst 5 MB sendt ut fra én AI i lyttevinduet (målt av Windows) gir høy risiko, uansett
+  opphav eller IT-godkjenning. Krever administrator; som vanlig bruker sier vinduet og rapporten at regelen ikke
+  kunne sjekkes.
+
+### Endret
+- Avkrysningsboksen «Følg med på datamengden» er borte. Som vanlig bruker viser vinduet antall forbindelser og
+  landene, og knappen «Vis datamengde» starter som administrator. Store-utgaven kjører som vanlig bruker og viser
+  datamengde bare når den kan måles.
+
+### Ikke testet
+- Windows 11 26H2, ekte trafikk per mottaker på Jørunds PC, Store-pakken som vanlig bruker.
+
 ## [2.65.5] - 2026-12-16
 
 ### Endret
