@@ -38,6 +38,7 @@ Kategoriene er:
   den til hele flaten med hver AI for seg. Tilbake eller Esc krymper den igjen. Risiko-flisene står under.
 
 ### Endret
+- «Public beta» er fjernet fra tittel, topplinje og Om. Programmet er godkjent i Microsoft Store.
 - Avkrysningsboksen «Følg med på datamengden» er borte. Som vanlig bruker viser vinduet antall forbindelser og
   landene, og knappen «Vis datamengde» starter som administrator. Store-utgaven kjører som vanlig bruker og viser
   datamengde bare når den kan måles.

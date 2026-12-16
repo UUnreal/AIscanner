@@ -467,7 +467,6 @@
   .merkenavn { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .merkenavn .logo { width: 26px; height: 26px; flex: none; }
   .merkenavn b { font: 600 17px/22px var(--visFont); letter-spacing: -.02em; }
-  .beta { flex: none; font: 600 11px/16px var(--tekstFont); padding: 2px 8px; border-radius: 999px; color: var(--bla); box-shadow: inset 0 0 0 1px var(--bla); white-space: nowrap; }
   .undertekst { font: var(--t12); color: var(--dempet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .toppHoyre { display: flex; align-items: center; gap: 12px; flex: none; }
   .segmentert { display: inline-flex; background: var(--fyll); padding: 3px; border-radius: 11px; border: 1px solid var(--linje); }
@@ -744,7 +743,7 @@
 </aside>
 <div class="flate">
 <header class="toppbar">
-  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="beta" id="beta" hidden>Public beta</span><span class="undertekst" id="modusTekst"></span></div>
+  <div class="merkenavn"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b><span class="undertekst" id="modusTekst"></span></div>
   <div class="toppHoyre">
     <div class="segmentert tema" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" class="aktiv" title="Lys / Light" aria-label="Lys / Light" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" title="Mørk / Dark" aria-label="Mørk / Dark" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="visning" role="group" aria-label="Visning / View"><button data-v="bruker" class="aktiv" data-en="User">Bruker</button><button data-v="admin" data-en="Admin">Admin</button></div>
@@ -845,7 +844,7 @@ function vis(id) {
   document.querySelectorAll(".navKnapp").forEach(b => { b.classList.toggle("aktiv", b.dataset.mal === id); b.setAttribute("aria-current", b.dataset.mal === id ? "page" : "false"); });
 }
 // Bruker eller Admin: Admin viser Nettverk, Datagrunnlag, sjekkene og tekniske detaljer, og søker som administrator
-let visning = "bruker", visningSatt = false, beta = false;
+let visning = "bruker", visningSatt = false;
 
 // Språk: følger Windows til brukeren trykker på et flagg. Valget lagres ikke.
 let språk = /^(nb|nn|no)\b/i.test(navigator.language || "") ? "no" : "en";
@@ -942,7 +941,7 @@ function visResultat(funn, inf) {
   tegnBunn();
   vis("resultat");
   lukkArk();
-  flytStor = false;
+  flytStor = false; flytOrden = { t: 0, ai: [], land: [] };
   tegnListe();
 }
 
@@ -1043,14 +1042,17 @@ function tegnFliser(l) {
 // Første skjerm: Flyt (hvem sender hvor, live) eller Risiko (flisene). Valget lagres ikke.
 let flytStor = false, flytOrden = { t: 0, ai: [], land: [] };
 const flytHode = () => `<span><i class="puls" aria-hidden="true"></i>${L("Hvor dataene går nå", "Where the data goes now")}</span>${flytStor ? `<button type="button" class="ffTilbake">‹ ${L("Tilbake", "Back")}</button>` : `<i class="hint" aria-hidden="true">${L("Utvid", "Expand")} ›</i>`}`;
+// Liten: hele flisen er én knapp. Stor: en gruppe med Tilbake og hver AI som egne knapper.
+const flytRoller = () => flytStor ? `role="group"` : `role="button" tabindex="0" aria-expanded="false"`;
 // Utvider flisen fra der den står til hele flaten (og tilbake). Selve flisen vokser, ingen vindu oppå.
 function utvidFlyt(pa) {
   const e = $("flytFlis"); if (!e || flytStor === pa) return;
   const p = e.parentElement.getBoundingClientRect(), a = e.getBoundingClientRect();
-  flytStor = pa; e.classList.toggle("stor", pa); e.setAttribute("aria-expanded", pa);
+  flytStor = pa; e.classList.toggle("stor", pa);
+  if (pa) { e.setAttribute("role", "group"); e.removeAttribute("tabindex"); e.removeAttribute("aria-expanded"); } else { e.setAttribute("role", "button"); e.tabIndex = 0; e.setAttribute("aria-expanded", "false"); }
   e.querySelector(".ffTopp").innerHTML = flytHode(); kobleFlyt(); tegnFlyt($("flytInnhold"), !pa);
   const b = e.getBoundingClientRect(), r = x => ({ top: x.top - p.top + "px", left: x.left - p.left + "px", width: x.width + "px", height: x.height + "px" });
-  if (pa && e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
+  if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
   const t = pa ? e.querySelector(".ffTilbake") : e; if (t) t.focus();
 }
 function kobleFlyt() {
@@ -1076,7 +1078,7 @@ function tegnFlyt(l, mini) {
     : adm ? `<div class="stort"><span class="ut"><b>↑ ${fart(sumUt)}</b><small>${L("sendt", "sent")}</small></span><span class="inn"><b>↓ ${fart(sumInn)}</b><small>${L("mottatt", "received")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span></div>`
     : `<div class="stort"><span><b>${aktive.length}</b><small>${aktive.length === 1 ? L("AI sender data nå", "AI sending data now") : L("AI-er sender data nå", "AIs sending data now")}</small></span><span><small>${L("til", "to")}</small><b>${landHtml(lande)}</b></span></div>`;
   // Rolige AI-er: lokale (sender aldri) og de som ikke har trafikk nå
-  const rolige = alle.filter(f => !aktive.includes(f)), lokale = rolige.filter(erLokal), stille = rolige.filter(f => !erLokal(f));
+  const rolige = alle.filter(f => !aktive.includes(f)), lokale = rolige.filter(erLokal), stille = rolige.filter(f => !erLokal(f) && folg[f.id]), ikkeMalt = rolige.filter(f => !erLokal(f) && !folg[f.id]);
   const knapp = (f, kl) => `<button type="button" class="${kl}" data-i="${alle.indexOf(f)}" title="${esc(f.navn)}">${esc((f.kortnavn || f.navn).slice(0, 28))}</button>`;
   const rad = (tittel, liste, kl) => liste.length ? `<span><b>${tittel}</b></span>${liste.slice(0, 6).map(f => knapp(f, kl)).join("")}${liste.length > 6 ? `<span>${L(`og ${liste.length - 6} til`, `and ${liste.length - 6} more`)}</span>` : ""}` : "";
   // Tegningen: AI-er til venstre, land til høyre. Strømmen er tykkere jo mer som ble målt. Ingen tall gjettes.
@@ -1085,7 +1087,7 @@ function tegnFlyt(l, mini) {
   const W = 1000, rader = Math.max(vAnt, hoyre, 1);
   // Høyden følger boksen, så tegningen fyller skjermen uten å rulle
   const lag = H => {
-  const rh = Math.min(84, (H - 20) / rader);
+  const rh = Math.min(84, (H - 20) / rader), nh = Math.max(22, Math.min(42, rh - 6));
   const yA = i => H / 2 + (i - (vAnt - 1) / 2) * rh, yL = i => H / 2 + (i - (hoyre - 1) / 2) * rh;
   const tykk = (ut, n) => adm ? Math.min(24, 2 + Math.log2(1 + ut / 512) * 3.2) : Math.min(24, 2 + n * 3);
   const kutt = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
@@ -1097,32 +1099,32 @@ function tegnFlyt(l, mini) {
   }));
   aktive.forEach((f, i) => {
     const p = sist(f), y = yA(i), r = flisAv(f) === "spor" ? "gul" : f.risiko;
-    svg += `<g class="node" tabindex="0" role="button" data-i="${alle.indexOf(f)}" aria-label="${esc(`${f.kortnavn || f.navn}: ${adm ? fart(p.ut) : p.n + " " + L("forbindelser", "connections")}`)}"><rect x="1" y="${y - 21}" width="298" height="42" rx="10"/>
+    svg += `<g class="node" ${mini ? "" : `tabindex="0" role="button"`} data-i="${alle.indexOf(f)}" aria-label="${esc(`${f.kortnavn || f.navn}: ${adm ? fart(p.ut) : p.n + " " + L("forbindelser", "connections")}`)}"><rect x="1" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/>
       <circle class="prikk2 ${esc(r)}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, 22))}</text>
       <text class="${adm ? "ut" : "d"}" x="288" y="${y + 5}" text-anchor="end">${adm ? "↑ " + fart(p.ut) : `${p.n} ${L("forb.", "conn.")}`}</text></g>`;
   });
   lande.forEach((x, j) => {
     const y = yL(j);
-    svg += `<g><rect class="node" x="701" y="${y - 21}" width="298" height="42" rx="10"/><text class="land${x.farlig ? " fare" : ""}" x="718" y="${y + 6}">${esc(kutt(x.land, 20))}</text>
+    svg += `<g><rect class="node" x="701" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/><text class="land${x.farlig ? " fare" : ""}" x="718" y="${y + 6}">${esc(kutt(x.land, 20))}</text>
       <text class="${adm ? "ut" : "d"}" x="988" y="${y + 5}" text-anchor="end">${adm ? "↑ " + fart(x.ut) : `${x.n} ${L("forb.", "conn.")}`}</text></g>`;
   });
   lokVis.forEach((f, k) => {
     const i = aktive.length + k, y = yA(i), yl = yL(lande.length);
-    svg += `<path class="lokal" d="M300 ${y} C 500 ${y}, 500 ${yl}, 700 ${yl}"/><g class="node" tabindex="0" role="button" data-i="${alle.indexOf(f)}" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}"><rect x="1" y="${y - 21}" width="298" height="42" rx="10"/>
+    svg += `<path class="lokal" d="M300 ${y} C 500 ${y}, 500 ${yl}, 700 ${yl}"/><g class="node" ${mini ? "" : `tabindex="0" role="button"`} data-i="${alle.indexOf(f)}" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}"><rect x="1" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/>
       <circle class="prikk2 ${esc(flisAv(f) === "spor" ? "gul" : f.risiko)}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, 26))}</text></g>`;
   });
-  if (lokSum) { const y = yA(aktive.length), yl = yL(lande.length); svg += `<path class="lokal" d="M300 ${y} C 500 ${y}, 500 ${yl}, 700 ${yl}"/><g class="node"><rect x="1" y="${y - 21}" width="298" height="42" rx="10"/><circle class="prikk2 gronn" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${lokale.length === 1 ? esc(kutt(lokale[0].kortnavn || lokale[0].navn, 26)) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</text></g>`; }
-  if (lokVis.length || lokSum) { const y = yL(lande.length); svg += `<g><rect class="node lok" x="701" y="${y - 21}" width="298" height="42" rx="10"/><text class="land lok" x="718" y="${y + 6}">${L("Lokalt", "Local")}</text><text class="d" x="988" y="${y + 5}" text-anchor="end">${L("sender ikke data", "sends no data")}</text></g>`; }
+  if (lokSum) { const y = yA(aktive.length), yl = yL(lande.length); svg += `<path class="lokal" d="M300 ${y} C 500 ${y}, 500 ${yl}, 700 ${yl}"/><g class="node"><rect x="1" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/><circle class="prikk2 gronn" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${lokale.length === 1 ? esc(kutt(lokale[0].kortnavn || lokale[0].navn, 26)) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</text></g>`; }
+  if (lokVis.length || lokSum) { const y = yL(lande.length); svg += `<g><rect class="node lok" x="701" y="${y - nh / 2}" width="298" height="${nh}" rx="10"/><text class="land lok" x="718" y="${y + 6}">${L("Lokalt", "Local")}</text><text class="d" x="988" y="${y + 5}" text-anchor="end">${L("sender ikke data", "sends no data")}</text></g>`; }
   if (!vAnt) svg = `<text class="tomt" x="500" y="${H / 2}" text-anchor="middle">${esc(vert ? L("Ingen AI-program har åpne forbindelser akkurat nå.", "No AI program has open connections right now.") : L("Måles mens programmet er åpent.", "Measured while the program is open."))}</text>`;
   return svg; };
   const merk = adm ? L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")
     : L("Som bruker viser Windows bare forbindelsene. Mengden krever administrator · lagres ikke", "As a normal user Windows only shows the connections. The volume requires administrator · not saved");
   l.innerHTML = `<div class="oversikt"><div class="oTopp">${topp}</div>
-    <div class="oFlyt flytKart"><svg viewBox="0 0 ${W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}">${lag(300)}</svg></div>
-    ${mini ? "" : `<div class="oLokalt">${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length), "lok")}${lokale.length > lokVis.length && stille.length ? "<span>·</span>" : ""}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille, "")}</div>
+    <div class="oFlyt flytKart"><svg viewBox="0 0 ${W} 300" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
+    ${mini ? "" : `<div class="oLokalt">${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length), "lok")}${lokale.length > lokVis.length && stille.length ? "<span>·</span>" : ""}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille, "")}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt, "")}</div>
     <div class="vNote">${merk}</div>`}</div>`;
   const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), bw = boks.clientWidth - (mini ? 0 : 28), bh = boks.clientHeight - (mini ? 0 : 20);
-  if (bw > 0 && bh > 0) { const H = Math.max(140, Math.round(W * bh / bw)); sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(H); }
+  const H = bw > 0 && bh > 0 ? Math.max(140, Math.round(W * bh / bw)) : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(H);
   if (mini) return;
   const apne = f => apneArk(f);
   l.querySelectorAll("[data-i]").forEach(e => { const f = alle[+e.dataset.i]; e.onclick = () => apne(f); e.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); apne(f); } }; });
@@ -1138,9 +1140,12 @@ function tegnListe() {
     side = 0; tegnFliser(l);
     const fl = l.querySelector(".fliser"), ramme = document.createElement("div"); ramme.className = "forside";
     fl.style.setProperty("--n", fl.children.length);
-    ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" role="button" tabindex="0" aria-expanded="${flytStor}" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
-    l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor); return;
+    ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
+    l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor);
+    const x = fokus && (flytStor && fokus === "flytFlis" ? l.querySelector(".ffTilbake") : $(fokus)); if (x) x.focus();
+    return;
   }
+  flytStor = false;
   if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
   let forrige = null, html = "";
@@ -1224,7 +1229,12 @@ function oppdLive() {
   setTimeout(() => { oppdVenter = false; oppdLiveNa(); }, 250);
 }
 function oppdLiveNa() {
-  if ($("flytInnhold")) tegnFlyt($("flytInnhold"), !flytStor);
+  const fi = $("flytInnhold");
+  // Ikke tegn på nytt mens musa holdes nede (klikket skal komme fram) eller når resultatet ikke vises. Fokus beholdes.
+  if (fi && !document.hidden && $("resultat").classList.contains("aktiv") && !fi.querySelector(":active")) {
+    const a = document.activeElement, i = a && fi.contains(a) && a.dataset ? a.dataset.i : null;
+    tegnFlyt(fi, !flytStor); if (i != null) { const n = fi.querySelector(`[data-i="${+i}"]`); if (n) n.focus(); }
+  }
   document.querySelectorAll("[data-live]").forEach(e => e.innerHTML = liveTekst(+e.dataset.live, !!e.dataset.kort));
   document.querySelectorAll(".flis[data-flis]").forEach(b => { const e = b.querySelector(".flisLive"); if (e) e.innerHTML = liveFlis(alle.filter(f => flisAv(f) === b.dataset.flis)); });
 }
@@ -1829,7 +1839,7 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
 
 // Tastatur: piler blar i lista. I detaljene: opp/ned bytter funn, venstre/høyre blar i stedene, Esc lukker.
 document.addEventListener("keydown", e => {
-  if (flytStor && !valgt && e.key === "Escape") { utvidFlyt(false); return; }
+  if (e.key === "Escape" && flytStor && !valgt && !dataApen && !nettApen && !$("om").classList.contains("apen") && $("flytFlis")) { e.preventDefault(); utvidFlyt(false); return; }
   if (!$("resultat").classList.contains("aktiv")) return;
   if (e.key === "Escape" && (nettApen || dataApen) && !$("skVindu")?.offsetParent) { lukkArk(); return; }
   if (valgt) {
@@ -1908,7 +1918,6 @@ function motta(m) {
     if (m.fullt != null) fullt = !!m.fullt;
     if (m.mork) settTema(true);
     if (m.oppstartMs != null) oppstartMs = m.oppstartMs;
-    beta = !!m.beta; $("beta").hidden = !beta;
     pakke = !!m.pakke;
     tegnModus();
     klar();
@@ -1959,9 +1968,7 @@ document.querySelectorAll("#omfang button").forEach(b => b.onclick = () => { ful
 function omTekst() {
   const kilde = u => `<br><small>${esc(u)}</small>`;
   const del = (tittel, rader) => `<h3>${tittel}</h3><ul>${rader.map(r => `<li>${r}</li>`).join("")}</ul>`;
-  return (beta ? `<p><b>Public beta.</b> ${L("Programmet er ikke signert av Microsoft ennå, så Windows kan advare når du åpner det. Merket tas bort når programmet er godkjent og signert i Microsoft Store.",
-      "The program is not signed by Microsoft yet, so Windows may warn you when you open it. The label goes away once the program is approved and signed in the Microsoft Store.")}</p>` : "")
-    + `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
+  return `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
       "AI Scanner finds AI on this PC with fixed rules. There is no AI in the program. It only reads, changes nothing and saves nothing unless you ask.")}</p>`
     + del(L("Bygget på", "Built on"), [
       L("C# og .NET Framework 4.8 (følger med Windows), én exe under 10 MB.", "C# and .NET Framework 4.8 (ships with Windows), one exe under 10 MB."),
