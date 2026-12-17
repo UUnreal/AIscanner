@@ -1748,3 +1748,41 @@ Ikke bekreftet|Not confirmed
 IKKE BEKREFTET|NOT CONFIRMED
 Ikke bekreftet (vi er ikke sikre på at dette er AI, telles ikke)|Not confirmed (we're not sure this is AI, not counted)
 Ikke bekreftet (bare navn, sti eller ett spor: vi er ikke sikre på at dette er AI, telles ikke)|Not confirmed (only a name, path or one trace: we're not sure this is AI, not counted)
+
+# ---------- Forsvarssjekk (Forsvar.cs) ----------
+Sjekker forsvaret på PC-en...|Checking the PC's defences...
+Forsvar: Defender ser bort fra dette stedet (unntak |Defence: Defender ignores this location (exclusion 
+Forsvar: Defender-unntak|Defence: Defender exclusions
+Forsvar: Defender|Defence: Defender
+Forsvar: ASR-regler|Defence: ASR rules
+Forsvar: PowerShell-logging|Defence: PowerShell logging
+Forsvar: Kommandolinje i 4688|Defence: Command line in 4688
+Forsvar: Sysmon|Defence: Sysmon
+Forsvar: Brannmur|Defence: Firewall
+Forsvar: Smart App Control|Defence: Smart App Control
+Forsvar: LSA-beskyttelse|Defence: LSA protection
+på: skript som AI-agenter kjører, logges (hendelse 4104)|on: scripts that AI agents run are logged (event 4104)
+av: skript som AI-agenter kjører i PowerShell, logges ikke|off: scripts that AI agents run in PowerShell are not logged
+på: kommandolinjen kommer med når et program starter|on: the command line is included when a program starts
+av: hendelse 4688 viser ikke hva en agent startet med|off: event 4688 does not show what an agent started with
+på: passordprosessen er beskyttet mot andre programmer|on: the password process is protected from other programs
+av: et program med administrator kan lese påloggingsdata fra minnet|off: a program with administrator rights can read sign-in data from memory
+kunne ikke leses (annet antivirus, eller Defender er fjernet)|could not be read (another antivirus, or Defender is removed)
+ikke hovedantivirus på denne PC-en (passiv eller av)|not the main antivirus on this PC (passive or off)
+sanntidsbeskyttelse er av: nye filer fra AI-agenter sjekkes ikke|real-time protection is off: new files from AI agents are not checked
+på, men uten manipuleringsbeskyttelse: et program med administrator kan slå den av|on, but without tamper protection: a program with administrator rights can turn it off
+på, med sanntids- og manipuleringsbeskyttelse|on, with real-time and tamper protection
+krever administrator: Windows viser ikke unntakene til vanlige brukere|requires administrator: Windows does not show the exclusions to normal users
+ingen regler satt: Defender stopper ikke typiske angrepsmønstre fra skript og Office|no rules set: Defender does not stop typical attack patterns from scripts and Office
+~^(\d+) satt, ingen blokkerer \(bare revisjon eller av\)$|$1 set, none block (audit or off only)
+~^(\d+) av (\d+) blokkerer eller advarer$|$1 of $2 block or warn
+installert: prosesser, nettverk og filer logges i detalj|installed: processes, network and files are logged in detail
+ikke installert (vanlig hjemme; anbefalt på jobb-PC)|not installed (common at home; recommended on work PCs)
+på i alle profiler|on in all profiles
+~^av for (.+): lokale AI-servere kan nås fra nettverket$|off for $1 profile: local AI servers can be reached from the network
+på: ukjente programmer stoppes før de starter|on: unknown programs are stopped before they start
+i prøvemodus: lærer, stopper ikke ennå|in evaluation mode: learning, not blocking yet
+av (normalt på jobb-PC med egne regler fra IT)|off (normal on work PCs with their own IT rules)
+~^Defender ser bort fra stedet der (\d+) AI ligger$|Defender ignores the location of $1 AI
+ingen unntak|no exclusions
+~^(\d+) unntak, ingen dekker AI som ble funnet$|$1 exclusions, none cover AI that was found

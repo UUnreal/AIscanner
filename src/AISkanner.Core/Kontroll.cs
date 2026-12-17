@@ -92,6 +92,24 @@ public sealed partial class Skanner
         "hunyuan-moe", "hunyuan_v1_dense", "ernie4_5", "ernie4_5_moe", "seed_oss", "minimax-m2", "bailingmoe2", "dots1",
     };
 
+    /// <summary>Kontroll av forsvarssjekken: når dekker et Defender-unntak stedet der en AI ligger? Bare sammenligning av tekst.</summary>
+    private static (int Ok, int Alle) ForsvarKontroll(StringBuilder sb)
+    {
+        int ok = 0, alle = 0;
+        void Sjekk(bool riktig, string hva) { alle++; if (riktig) ok++; else sb.AppendLine($"FEIL  Forsvar: {hva}"); }
+        const string sti = @"C:\Users\ola\.ollama\models\blobs\sha256-abc";
+        Sjekk(Dekker(@"C:\Users\ola\.ollama", sti), "mappe-unntak dekker ikke fil under mappa");
+        Sjekk(Dekker(@"C:\Users\ola\.ollama\", sti), "mappe-unntak med \\ til slutt dekker ikke");
+        Sjekk(Dekker(@"C:\Users\ola\.ollama\*", sti), "mappe-unntak med jokertegn dekker ikke");
+        Sjekk(Dekker(@"C:\", sti) && Dekker("c:", sti), "unntak for hele disken dekker ikke");
+        Sjekk(Dekker("ollama.exe", @"C:\Program Files\Ollama\ollama.exe"), "prosess-unntak dekker ikke programfila");
+        Sjekk(!Dekker(@"C:\Users\ola\.oll", sti), "unntak for en mappe med lignende navn dekker feil");
+        Sjekk(!Dekker("ollama.exe", @"C:\Program Files\Ollama\ollama app.exe"), "prosess-unntak dekker et annet program");
+        Sjekk(!Dekker(@"D:\", sti), "unntak for en annen disk dekker");
+        Sjekk(!Dekker(@"C:\Users", "Koblet til nå"), "unntak dekker en tekst som ikke er en sti");
+        return (ok, alle);
+    }
+
     /// <summary>Kontrollen av reglene for kinesisk AI. Gir (riktige, alle) og skriver én linje per feil.</summary>
     private static (int Ok, int Alle) KinaKontroll(Skanner s, Regelsett regler, StringBuilder sb)
     {
@@ -957,6 +975,9 @@ public sealed partial class Skanner
             var (falskOk, falskAlle) = FalskeTreffKontroll(s, sb, rot);
             ok += falskOk;
             sb.AppendLine($"{(falskOk == falskAlle ? "OK  " : "FEIL")}  Falske treff: {falskOk} av {falskAlle} riktige (presentasjonssider, Microsoft 365-startsiden, skytjenester, DirectML, innebygde modeller i tellingen)");
+            var (fsOk, fsAlle) = ForsvarKontroll(sb);
+            ok += fsOk;
+            sb.AppendLine($"{(fsOk == fsAlle ? "OK  " : "FEIL")}  Forsvar: {fsOk} av {fsAlle} riktige (Defender-unntak for mappe, disk, jokertegn og prosess dekker AI-stien, lignende navn gjør det ikke)");
             var (fulltOk, fulltAlle) = FulltKontroll(regler, sb, rot);
             ok += fulltOk;
             sb.AppendLine($"{(fulltOk == fulltAlle ? "OK  " : "FEIL")}  Fullt søk: {fulltOk} av {fulltAlle} riktige (modell omdøpt til .mp4 finnes bare i fullt søk og merkes forkledd, punktum-mapper gås gjennom, versjon fra modellfila)");
@@ -990,7 +1011,7 @@ public sealed partial class Skanner
             var (kgOk, kgAlle) = KatalogKontroll(regler, sb);
             ok += kgOk;
             sb.AppendLine($"{(kgOk == kgAlle ? "OK  " : "FEIL")}  Regelkatalog (§9): {kgOk} av {kgAlle} riktige (id, bevistype, kilde, verifisert, falsk-positiv-merknad, positiv og negativ test per regel; status per kategori A–T; regelalder)");
-            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
+            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + fsAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
             sb.AppendLine(new string('-', 60));
             sb.AppendLine($"{ok} av {alle} alarmer slo ut riktig på {klokke.Elapsed.TotalSeconds:0.0} sekunder.");
             sb.AppendLine("Ikke kontrollert her: symlinker (krever rettigheter), Prefetch, BAM og hendelseslogger (Windows og admin), Run-nøkkelen og ekte nettverkstabeller. Amcache-lesingen er prøvd med --amcache på en ekte Amcache.hve.");

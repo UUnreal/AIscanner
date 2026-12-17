@@ -169,6 +169,10 @@ public sealed partial class Skanner
         List<string> nl; lock (_nettsideLinjer) nl = _nettsideLinjer.ToList();
         l.Add(nl.Count > 0 ? new("AI i nettsider", $"{nl.Count} nettsted kjører AI-modell", 2, nl)
             : Lest("nettleserlagring") ? new("AI i nettsider", "ingen modeller i nettleserne", 0, Logget("nettleserlagring")) : new("AI i nettsider", "ikke lest", -1));
+        // Forsvaret på PC-en (Teknisk visning). Unntakene sammenlignes med stedene der AI ble funnet.
+        var forsvar = Forsvarsoppsett.ToList();
+        UnntakMotFunn(forsvar, funn);
+        l.AddRange(forsvar.Select(x => new Sjekkstatus("Forsvar: " + x.Navn, x.Tekst, x.Niva, x.Linjer)));
         Sjekker = l;
     }
 }

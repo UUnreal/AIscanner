@@ -829,6 +829,7 @@
     <div class="fanerad"><div class="segment" role="group" aria-label="Visning / View"><button id="funnKnapp" class="paa" data-en="Findings">Funn</button><button id="nettKnapp" data-en="Live network">Live nettverk</button><button id="mapperKnapp" data-en="Folders">Mapper</button><button id="dataKnapp" data-en="Data basis">Datagrunnlag</button></div>
       <span class="sortering" id="sortering"></span><span class="kjort" id="kjort"></span></div>
     <div class="sjekkStripe" id="sjekkStripe"></div>
+    <div class="sjekkStripe" id="forsvarStripe"></div>
     <div class="sjekkDetalj" id="sjekkDetalj" hidden></div>
   </div>
   <div class="hoved" id="hoved">
@@ -989,8 +990,12 @@ function tegnFordeling() {
   $("kjort").textContent = info.kjort ? L("Søket kjørt ", "Scan run ") + info.kjort : "";
   // Hver sjekk som ellers bare står i rapporten: hva den fant, eller at den ikke fant noe
   sjekkListe = info.sjekker || [];
-  $("sjekkStripe").innerHTML = sjekkListe.length
-    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span><button type="button" class="sjAlle" aria-expanded="false">${L("Vis alle", "Show all")} (${sjekkListe.length})</button>` + sjekkListe.map((s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn)}</b> ${esc(s.tekst)}</button>`).join("") : "";
+  // Forsvaret på PC-en (Defender, logging, brannmur …) står på egen rad, det som svekker forsvaret først. Én rad, så resultatet ikke må rulles
+  const forsvarPrefiks = /^(Forsvar|Defence): /, knapp = (s, i) => `<button type="button" class="sj n${s.niva < 0 ? "x" : s.niva}${i === sjekkApen ? " apen" : ""}" data-sj="${i}" aria-expanded="${i === sjekkApen}" title="${esc(s.navn + ": " + s.tekst)}"><i></i><b>${esc(s.navn.replace(forsvarPrefiks, ""))}</b> ${esc(s.tekst)}</button>`;
+  const vanlige = sjekkListe.map((s, i) => [s, i]).filter(([s]) => !forsvarPrefiks.test(s.navn)), forsvar = sjekkListe.map((s, i) => [s, i]).filter(([s]) => forsvarPrefiks.test(s.navn)).sort((a, b) => b[0].niva - a[0].niva);
+  $("sjekkStripe").innerHTML = vanlige.length
+    ? `<span class="sjTittel">${L("Sjekket", "Checked")}</span><button type="button" class="sjAlle" aria-expanded="false">${L("Vis alle", "Show all")} (${vanlige.length})</button>` + vanlige.map(([s, i]) => knapp(s, i)).join("") : "";
+  $("forsvarStripe").innerHTML = forsvar.length ? `<span class="sjTittel">${L("Forsvar", "Defence")}</span><button type="button" class="sjAlle" aria-expanded="false">${L("Vis alle", "Show all")} (${forsvar.length})</button>` + forsvar.map(([s, i]) => knapp(s, i)).join("") : "";
   visSjekk();
 }
 
@@ -1492,14 +1497,16 @@ function visSjekk() {
   d.hidden = !s;
   if (s) d.innerHTML = `<b>${esc(s.navn)}: ${esc(s.tekst)}</b>` + ((s.linjer || []).length ? `<ul>${s.linjer.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<span>${L("Ingen flere detaljer fra denne sjekken.", "No further details from this check.")}</span>`);
 }
-$("sjekkStripe").addEventListener("click", e => {
+const sjekkKlikk = e => {
   const alleKnapp = e.target.closest(".sjAlle");
-  if (alleKnapp) { const apen = $("sjekkStripe").classList.toggle("alle"); alleKnapp.setAttribute("aria-expanded", apen); alleKnapp.textContent = apen ? L("Vis færre", "Show fewer") : `${L("Vis alle", "Show all")} (${sjekkListe.length})`; return; }
+  if (alleKnapp) { const st = e.currentTarget, apen = st.classList.toggle("alle"); alleKnapp.setAttribute("aria-expanded", apen); alleKnapp.textContent = apen ? L("Vis færre", "Show fewer") : `${L("Vis alle", "Show all")} (${st.querySelectorAll("[data-sj]").length})`; return; }
   const b = e.target.closest("[data-sj]"); if (!b) return;
   const i = +b.dataset.sj; sjekkApen = sjekkApen === i ? -1 : i;
-  document.querySelectorAll("#sjekkStripe [data-sj]").forEach(x => { const a = +x.dataset.sj === sjekkApen; x.classList.toggle("apen", a); x.setAttribute("aria-expanded", a); });
+  document.querySelectorAll("#sjekkStripe [data-sj], #forsvarStripe [data-sj]").forEach(x => { const a = +x.dataset.sj === sjekkApen; x.classList.toggle("apen", a); x.setAttribute("aria-expanded", a); });
   visSjekk();
-});
+};
+$("sjekkStripe").addEventListener("click", sjekkKlikk);
+$("forsvarStripe").addEventListener("click", sjekkKlikk);
 let dataApen = false, logg = null, fane = "oversikt", dataSide = 0, filter = null, sjekkFilter = null;
 // Alt søket rørte: enkeltoppføringer (med tid) pluss steder fra kartet som bare ble talt. Hvert tall i Datagrunnlag åpner denne lista.
 const DG_MANGLER = ["blokkert", "nektet", "laast", "tidsgrense", "feil"];
@@ -2144,7 +2151,7 @@ $("nettKnapp").onclick = () => { if (!nettApen) apneNett(); };
 $("dataKnapp").onclick = () => { if (!dataApen) apneData(); else if (fane === "kart") { fane = "oversikt"; dataSide = 0; tegnData(); } };
 // Mapper: kartet over alle mapper søket så, med AI-funnene merket. Samme data som Datagrunnlag → Kart.
 $("mapperKnapp").onclick = () => { if (dataApen && fane === "kart") return; if (!dataApen) apneData(); fane = "kart"; kartSti = []; kartInfo = null; tegnData(); };
-function merkMeny() { const ss = $("sjekkStripe"); if (ss) ss.hidden = nettApen || dataApen; $("nettKnapp").classList.toggle("paa", nettApen); $("dataKnapp").classList.toggle("paa", dataApen && fane !== "kart"); $("mapperKnapp").classList.toggle("paa", dataApen && fane === "kart"); $("funnKnapp").classList.toggle("paa", !nettApen && !dataApen); }
+function merkMeny() { const ss = $("sjekkStripe"); if (ss) ss.hidden = nettApen || dataApen; const fs = $("forsvarStripe"); if (fs) fs.hidden = nettApen || dataApen; $("nettKnapp").classList.toggle("paa", nettApen); $("dataKnapp").classList.toggle("paa", dataApen && fane !== "kart"); $("mapperKnapp").classList.toggle("paa", dataApen && fane === "kart"); $("funnKnapp").classList.toggle("paa", !nettApen && !dataApen); }
 $("funnKnapp").onclick = () => { if (nettApen || dataApen) lukkArk(); };
 
 // ---------- Demo når siden åpnes i en vanlig nettleser ----------
