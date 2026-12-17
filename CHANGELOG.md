@@ -23,6 +23,8 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.0] - 2026-12-17
+
 ### Lagt til
 
 - **Forsvar** (Teknisk visning): én rad under «Sjekket» med Defender, ASR-regler, PowerShell-logging,
@@ -32,7 +34,7 @@ Kategoriene er:
   verktøy (MCP), kan nå, sender til og starter selv. Bare målte data; resten står som «ikke målt».
 - **Flåtemodus** for IT: `--ut <mappe>` søker uten vindu og skriver én JSON per PC; `--sla-sammen <mappe>` lager én
   samlet CSV. Rapporten (JSON) har nå også sjekkene og «Hva den kan gjøre».
-- **Grunnlinje** fra IT: `%ProgramData%\FindHiddenAI\grunnlinje.json` (må eies av administrator) gir «N nye og M
+- **Grunnlinje** fra IT: `%ProgramData%\FindHiddenAI\grunnlinje.json` (må eies av administrator, og bare administrator kan endre den) gir «N nye og M
   borte» i Teknisk visning. Skanneren lagrer fortsatt ingenting selv.
 
 ## [2.66.0] - 2026-12-16
