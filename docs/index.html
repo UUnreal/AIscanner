@@ -5,9 +5,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FindHiddenAI</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Gratis program som finner AI på en Windows-PC. Leser bare, lagrer ingenting. Free tool that finds AI on a Windows PC. Read-only, stores nothing.">
+<!-- seo -->
+<title>Finn AI-agenter og skjult AI på PC-en | FindHiddenAI</title>
+<meta name="description" content="Gratis Windows-program som finner AI-agenter, MCP-servere, lokale AI-modeller og skygge-AI på PC-en, og viser hvor dataene sendes. Leser bare, lagrer ingenting.">
+<link rel="canonical" href="https://findhiddenai.com/"> <!-- nosemgrep -->
+<link rel="alternate" hreflang="no" href="https://findhiddenai.com/"> <!-- nosemgrep -->
+<link rel="alternate" hreflang="en" href="https://findhiddenai.com/en/"> <!-- nosemgrep -->
+<link rel="alternate" hreflang="x-default" href="https://findhiddenai.com/en/"> <!-- nosemgrep -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FindHiddenAI">
+<meta property="og:title" content="Finn AI-agenter og skjult AI på PC-en | FindHiddenAI">
+<meta property="og:description" content="Gratis Windows-program som finner AI-agenter, MCP-servere, lokale AI-modeller og skygge-AI på PC-en, og viser hvor dataene sendes. Leser bare, lagrer ingenting.">
+<meta property="og:url" content="https://findhiddenai.com/">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://findhiddenai.com/deling-no.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FindHiddenAI viser AI-en på PC-en og hvor dataene går.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "FindHiddenAI", "url": "https://findhiddenai.com/", "inLanguage": ["no", "en"]}, {"@type": "SoftwareApplication", "name": "FindHiddenAI", "url": "https://findhiddenai.com/", "inLanguage": "no", "description": "Gratis Windows-program som finner AI-agenter, MCP-servere, lokale AI-modeller og skygge-AI på PC-en, og viser hvor dataene sendes. Leser bare, lagrer ingenting.", "applicationCategory": "SecurityApplication", "operatingSystem": "Windows 10, Windows 11", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "NOK"}, "downloadUrl": "https://apps.microsoft.com/detail/9N1LCHBBT33G", "installUrl": "https://apps.microsoft.com/detail/9N1LCHBBT33G", "image": "https://findhiddenai.com/deling-no.jpg", "license": "https://opensource.org/licenses/MIT", "author": {"@type": "Person", "name": "Jørund", "url": "https://no.linkedin.com/in/jorund"}, "sameAs": ["https://apps.microsoft.com/detail/9N1LCHBBT33G", "https://github.com/UUnreal/AIscanner"]}]}</script>
+<!-- /seo -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 /* Samme design som programmet: samme farger, skrift, glass og kort. Lys/mørk velges av den som leser. */
 :root {
@@ -41,8 +60,8 @@ body { background: radial-gradient(circle at 18% 6%, var(--amb1), transparent 40
 .lenker a { color: var(--dempet); text-decoration: none; font: 600 14px/20px var(--font); padding: 8px 6px; display: inline-block; border-radius: 8px; }
 .lenker a:hover { color: var(--tekst); background: var(--fyll); }
 .segmentert { display: inline-flex; background: var(--fyll); padding: 3px; border-radius: 11px; border: 1px solid var(--linje); }
-.segmentert button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: 600 13px/18px var(--font); color: var(--dempet); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; transition: background .18s, color .18s; }
-.segmentert button[aria-pressed="true"] { background: var(--kort); color: var(--tekst); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+.segmentert button, .segmentert a { text-decoration: none; border: 0; background: none; padding: 6px 12px; border-radius: 8px; font: 600 13px/18px var(--font); color: var(--dempet); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; transition: background .18s, color .18s; }
+.segmentert button[aria-pressed="true"], .segmentert a[aria-current="page"] { background: var(--kort); color: var(--tekst); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
 .segmentert svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 #sprak svg { width: 18px; height: 13px; stroke: none; border-radius: 2px; }
 :focus-visible { outline: 3px solid var(--bla); outline-offset: 2px; border-radius: 6px; }
@@ -125,9 +144,9 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <header class="toppbar"><div class="inn">
   <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b></a>
   <div class="toppHoyre">
-    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#slik"><span class="no">Slik virker det</span><span class="en">How it works</span></a><a href="#leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#teknisk"><span class="no">Teknisk</span><span class="en">Technical</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
+    <span class="lenker"><a href="/demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#slik"><span class="no">Slik virker det</span><span class="en">How it works</span></a><a href="#leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#teknisk"><span class="no">Teknisk</span><span class="en">Technical</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#sporsmal"><span class="no">Spørsmål</span><span class="en">FAQ</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
     <div class="segmentert" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" aria-label="Lys / Light" title="Lys / Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" aria-label="Mørk / Dark" title="Mørk / Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
-    <div class="segmentert" id="sprak" role="group" aria-label="Språk / Language"><button data-l="no" lang="no"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</button><button data-l="en" lang="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button></div>
+    <div class="segmentert" id="sprak" role="group" aria-label="Språk / Language"><a href="/" hreflang="no" lang="no" data-l="no"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</a><a href="/en/" hreflang="en" lang="en" data-l="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</a></div>
   </div>
 </div></header>
 <div class="inn">
@@ -142,8 +161,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     <p class="under no">Finner AI-agenter, lokale modeller og AI du ikke visste om, og viser hvor dataene sendes. Én knapp.</p>
     <p class="under en">Finds AI agents, local models and AI you didn't know about, and shows where the data goes. One button.</p>
     <div class="knapper">
-      <a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/no-lys.svg" width="176" height="48" alt="Last ned frå Microsoft Store"><img class="morkbilde" src="store/no-mork.svg" width="176" height="48" alt="Last ned frå Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a>
-      <a class="knapp rolig" href="demo.html"><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a>
+      <a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="/store/no-lys.svg" width="176" height="48" alt="Last ned frå Microsoft Store"><img class="morkbilde" src="/store/no-mork.svg" width="176" height="48" alt="Last ned frå Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="/store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="/store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a>
+      <a class="knapp rolig" href="/demo.html"><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a>
     </div>
     <p class="exelenke no">Uten Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Last ned exe-fila direkte</a> (ikke signert).</p>
     <p class="exelenke en">No Microsoft Store? <a href="https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe">Download the exe file directly</a> (not signed).</p>
@@ -152,26 +171,26 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
     <p class="fakta en"><strong>Windows 10 and 11 only.</strong> Does not work on Mac, Linux, iPhone or Android.<br>Free in the Microsoft Store · Open source (MIT)</p>
     <div class="piller"><span class="gronn no">100 % lokalt</span><span class="gronn en">100 % local</span><span class="no">Leser bare</span><span class="en">Read-only</span><span class="no">Lagrer ingenting</span><span class="en">Stores nothing</span><span class="no">Ingen konto</span><span class="en">No account</span></div>
   </div>
-  <div class="orbBoks" aria-hidden="true"><div class="orbGlod"></div><a class="orb" href="demo.html" tabindex="-1"><b class="no">Søk</b><b class="en">Scan</b><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a></div>
+  <div class="orbBoks" aria-hidden="true"><div class="orbGlod"></div><a class="orb" href="/demo.html" tabindex="-1"><b class="no">Søk</b><b class="en">Scan</b><span class="no">Prøv demoen</span><span class="en">Try the demo</span></a></div>
 </section>
 <figure class="demo">
-  <a href="demo.html" class="demolenke no lysbilde"><picture>
-    <source media="(max-width: 600px)" srcset="demo-mobil-lys.webp" width="780" height="1520">
-    <img src="demo-lys.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: hvor dataene går nå, og funn sortert etter risiko.">
+  <a href="/demo.html" class="demolenke no lysbilde"><picture>
+    <source media="(max-width: 600px)" srcset="/demo-mobil-lys.webp" width="780" height="1520">
+    <img src="/demo-lys.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: hvor dataene går nå, og funn sortert etter risiko.">
   </picture></a>
-  <a href="demo.html" class="demolenke no morkbilde"><picture>
-    <source media="(max-width: 600px)" srcset="demo-mobil-mork.webp" width="780" height="1520">
-    <img src="demo-mork.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: hvor dataene går nå, og funn sortert etter risiko.">
+  <a href="/demo.html" class="demolenke no morkbilde"><picture>
+    <source media="(max-width: 600px)" srcset="/demo-mobil-mork.webp" width="780" height="1520">
+    <img src="/demo-mork.webp" loading="lazy" width="2400" height="1560" alt="Skjermbilde av FindHiddenAI: hvor dataene går nå, og funn sortert etter risiko.">
   </picture></a>
-  <a href="demo.html" class="demolenke en lysbilde"><picture>
-    <source media="(max-width: 600px)" srcset="demo-en-mobil-lys.webp" width="780" height="1520">
-    <img src="demo-en-lys.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: where the data goes now, and findings sorted by risk.">
+  <a href="/demo.html" class="demolenke en lysbilde"><picture>
+    <source media="(max-width: 600px)" srcset="/demo-en-mobil-lys.webp" width="780" height="1520">
+    <img src="/demo-en-lys.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: where the data goes now, and findings sorted by risk.">
   </picture></a>
-  <a href="demo.html" class="demolenke en morkbilde"><picture>
-    <source media="(max-width: 600px)" srcset="demo-en-mobil-mork.webp" width="780" height="1520">
-    <img src="demo-en-mork.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: where the data goes now, and findings sorted by risk.">
+  <a href="/demo.html" class="demolenke en morkbilde"><picture>
+    <source media="(max-width: 600px)" srcset="/demo-en-mobil-mork.webp" width="780" height="1520">
+    <img src="/demo-en-mork.webp" loading="lazy" width="2400" height="1560" alt="Screenshot of FindHiddenAI: where the data goes now, and findings sorted by risk.">
   </picture></a>
-  <figcaption><span class="no">Oppdiktede funn. <a href="demo.html">Prøv demoen</a>: trykk på et funn for å se hvor det ligger og hvor det sender data.</span><span class="en">Made-up findings. <a href="demo.html">Try the demo</a>: tap a finding to see where it is and where it sends data.</span></figcaption>
+  <figcaption><span class="no">Oppdiktede funn. <a href="/demo.html">Prøv demoen</a>: trykk på et funn for å se hvor det ligger og hvor det sender data.</span><span class="en">Made-up findings. <a href="/demo.html">Try the demo</a>: tap a finding to see where it is and where it sends data.</span></figcaption>
 </figure>
 
 
@@ -316,6 +335,29 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <p class="fakta en">The blind spots that apply to the PC you scan are also listed in the report. An empty result does not mean the PC is free of AI.</p>
 </section>
 
+<section id="sporsmal">
+<h2 class="no">Vanlige spørsmål</h2>
+<h2 class="en">Frequently asked questions</h2>
+<div class="rutenett to">
+  <div class="kort no"><h3>Hvordan finner jeg ut hvilken AI som er på PC-en min?</h3><p>Hent FindHiddenAI gratis fra Microsoft Store og trykk Søk. Programmet ser gjennom programmer som kjører, installerte programmer, modellfiler, nettlesere, oppsettet til AI-agenter og hvem AI-programmene er koblet til. Hvert funn viser hva det er, hvor det ligger, risiko og hvor det sender data.</p></div>
+  <div class="kort en"><h3>How do I find out which AI is on my PC?</h3><p>Get FindHiddenAI free from the Microsoft Store and press Scan. The program looks through running programs, installed programs, model files, browsers, AI agent configuration and who AI programs are connected to. Each finding shows what it is, where it is, its risk and where it sends data.</p></div>
+  <div class="kort no"><h3>Hva er skygge-AI?</h3><p>Skygge-AI (shadow AI) er AI som brukes uten at IT vet om det eller har godkjent det: AI-agenter, kodeverktøy, nettleserutvidelser, lokale modeller og programmer som sender data til AI-tjenester. FindHiddenAI viser slik AI på én Windows-PC, så du eller IT kan ta stilling til den.</p></div>
+  <div class="kort en"><h3>What is shadow AI?</h3><p>Shadow AI is AI used without IT knowing about it or approving it: AI agents, coding tools, browser extensions, local models and programs that send data to AI services. FindHiddenAI shows such AI on one Windows PC, so you or IT can decide what to do about it.</p></div>
+  <div class="kort no"><h3>Finner den AI-agenter og MCP-servere?</h3><p>Ja. Den leser oppsettfilene til AI-agenter og kodeverktøy som Claude Code, Cursor, GitHub Copilot, Windsurf og OpenClaw, og MCP-serverne de bruker. Den merker «godkjenn alt», MCP-servere uten låst versjon og mønstre fra kjente angrep. Den leser aldri samtalene.</p></div>
+  <div class="kort en"><h3>Does it find AI agents and MCP servers?</h3><p>Yes. It reads the configuration of AI agents and coding tools such as Claude Code, Cursor, GitHub Copilot, Windsurf and OpenClaw, and the MCP servers they use. It flags «approve all», MCP servers without a pinned version and patterns from known attacks. It never reads the chats.</p></div>
+  <div class="kort no"><h3>Finner den lokale AI-modeller som Ollama og LM Studio?</h3><p>Ja. Modellfiler som GGUF, safetensors, PyTorch og ONNX kjennes igjen på innholdet, også når navnet er endret. Lokale AI-servere som Ollama og LM Studio blir spurt om hvilke modeller de har, bare på din egen PC (<code>127.0.0.1</code>).</p></div>
+  <div class="kort en"><h3>Does it find local AI models like Ollama and LM Studio?</h3><p>Yes. Model files such as GGUF, safetensors, PyTorch and ONNX are recognised by their content, even when renamed. Local AI servers like Ollama and LM Studio are asked which models they have, only on your own PC (<code>127.0.0.1</code>).</p></div>
+  <div class="kort no"><h3>Sender programmet noe om meg?</h3><p>Nei. Programmet leser bare, lagrer ingenting og kobler seg ikke til nettet. Land og eier for nettverkstrafikk slås opp i en tabell inne i programmet. Det åpner aldri passord, informasjonskapsler, nøkkelverdier eller samtaler med AI.</p></div>
+  <div class="kort en"><h3>Does the program send anything about me?</h3><p>No. The program only reads, stores nothing and does not connect to the internet. Country and owner of network traffic come from a table inside the program. It never opens passwords, cookies, key values or AI chats.</p></div>
+  <div class="kort no"><h3>Må jeg være administrator?</h3><p>Nei. Programmet kjører som vanlig bruker. Søk som administrator er valgfritt og ser mer, for eksempel andre brukeres profiler, låste filer og hvor mye data AI-programmene sender.</p></div>
+  <div class="kort en"><h3>Do I need to be administrator?</h3><p>No. The program runs as a normal user. Scanning as administrator is optional and sees more, such as other users' profiles, locked files and how much data AI programs send.</p></div>
+  <div class="kort no"><h3>Kan IT bruke den på mange PC-er?</h3><p>Ja. Med <code>--ut</code> skriver programmet en rapport til en mappe IT bestemmer, for eksempel når det rulles ut med Intune. <code>--sla-sammen</code> slår rapportene sammen til én CSV-fil. Det finnes ingen sentral server og ingen konto.</p></div>
+  <div class="kort en"><h3>Can IT use it on many PCs?</h3><p>Yes. With <code>--ut</code> the program writes a report to a folder IT chooses, for example when deployed with Intune. <code>--sla-sammen</code> merges the reports into one CSV file. There is no central server and no account.</p></div>
+  <div class="kort no"><h3>Finner den all AI?</h3><p>Nei, og ingen skanner gjør det. AI-agenter i skyen og møtebots kan ikke ses fra PC-en, og noe krever administrator. Blindsonene står over og i rapporten. Et tomt resultat betyr ikke at PC-en er fri for AI.</p></div>
+  <div class="kort en"><h3>Does it find all AI?</h3><p>No, and no scanner does. AI agents in the cloud and meeting bots cannot be seen from the PC, and some things need administrator. The blind spots are listed above and in the report. An empty result does not mean the PC is free of AI.</p></div>
+</div>
+</section>
+
 <section id="om">
 <h2 class="no">Om meg</h2>
 <h2 class="en">About me</h2>
@@ -335,28 +377,28 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <h2 class="en" style="margin:0">Free for everyone</h2>
   <p class="no">For privatpersoner, skoler, kommuner og bedrifter. Ingen konto, ingen lisens å kjøpe. Kildekoden er åpen under MIT.</p>
   <p class="en">For individuals, schools, municipalities and businesses. No account, no licence to buy. The source code is open under MIT.</p>
-  <div class="knapper"><a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/no-lys.svg" width="176" height="48" alt="Last ned frå Microsoft Store"><img class="morkbilde" src="store/no-mork.svg" width="176" height="48" alt="Last ned frå Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a></div>
+  <div class="knapper"><a class="storemerke no" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="/store/no-lys.svg" width="176" height="48" alt="Last ned frå Microsoft Store"><img class="morkbilde" src="/store/no-mork.svg" width="176" height="48" alt="Last ned frå Microsoft Store"></a><a class="storemerke en" href="https://apps.microsoft.com/detail/9N1LCHBBT33G" rel="noopener noreferrer"><img class="lysbilde" src="/store/en-lys.svg" width="176" height="48" alt="Get it from Microsoft Store"><img class="morkbilde" src="/store/en-mork.svg" width="176" height="48" alt="Get it from Microsoft Store"></a></div>
 </div>
 
 </div>
 </main>
 <footer>
-  <p class="no">Exe-fila fra GitHub er ikke signert: Windows kan vise en advarsel. Velg «Mer info» og «Kjør likevel». På jobb-PC, spør IT først.<br>Et tomt resultat betyr ikke at PC-en er fri for AI. · <a href="https://github.com/UUnreal/AIscanner">Kildekode</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Signeringspolicy</a> · <a href="personvern.html">Personvern</a><br>Laget av Jørund, skrevet med hjelp av AI (Claude). Selve programmet har ingen AI inni, og koden er åpen og testes automatisk ved hver endring.<br>Nettsiden samler ikke inn noe om deg: ingen informasjonskapsler, ingen analyse, ingen skjemaer og ingen sporing. Språk og lys/mørk huskes bare i din egen nettleser. Siden ligger på GitHub Pages, som kan føre vanlige serverlogger.<br>Kontakt: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
-  <p class="en">The exe file from GitHub is not signed: Windows may show a warning. Choose «More info» and «Run anyway». On a work PC, ask IT first.<br>An empty result does not mean the PC is free of AI. · <a href="https://github.com/UUnreal/AIscanner">Source code</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Code signing policy</a> · <a href="personvern.html#en">Privacy</a><br>Made by Jørund, written with help from AI (Claude). The program itself has no AI inside, and the code is open and tested automatically on every change.<br>This website collects nothing about you: no cookies, no analytics, no forms and no tracking. Language and light/dark are remembered only in your own browser. The site is hosted on GitHub Pages, which may keep standard server logs.<br>Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
+  <p class="no">Exe-fila fra GitHub er ikke signert: Windows kan vise en advarsel. Velg «Mer info» og «Kjør likevel». På jobb-PC, spør IT først.<br>Et tomt resultat betyr ikke at PC-en er fri for AI. · <a href="https://github.com/UUnreal/AIscanner">Kildekode</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Signeringspolicy</a> · <a href="/personvern.html">Personvern</a><br>Laget av Jørund, skrevet med hjelp av AI (Claude). Selve programmet har ingen AI inni, og koden er åpen og testes automatisk ved hver endring.<br>Nettsiden samler ikke inn noe om deg: ingen informasjonskapsler, ingen analyse, ingen skjemaer og ingen sporing. Språk og lys/mørk huskes bare i din egen nettleser. Siden ligger på GitHub Pages, som kan føre vanlige serverlogger.<br>Kontakt: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
+  <p class="en">The exe file from GitHub is not signed: Windows may show a warning. Choose «More info» and «Run anyway». On a work PC, ask IT first.<br>An empty result does not mean the PC is free of AI. · <a href="https://github.com/UUnreal/AIscanner">Source code</a> · <a href="https://github.com/UUnreal/AIscanner/blob/main/CODE_SIGNING.md">Code signing policy</a> · <a href="/personvern.html#en">Privacy</a><br>Made by Jørund, written with help from AI (Claude). The program itself has no AI inside, and the code is open and tested automatically on every change.<br>This website collects nothing about you: no cookies, no analytics, no forms and no tracking. Language and light/dark are remembered only in your own browser. The site is hosted on GitHub Pages, which may keep standard server logs.<br>Contact: <a href="mailto:heimholt@gmail.com">heimholt@gmail.com</a> · <a href="https://no.linkedin.com/in/jorund" rel="noopener noreferrer">LinkedIn</a></p>
 </footer>
 </div>
 <script>
-// Språket følger PC-en til man velger selv; da huskes valget (også i demoen)
 function trykk(id, k, v) { document.querySelectorAll('#' + id + ' button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[k] === v); }); }
-function sett(l, lagre) { document.documentElement.lang = l; trykk('sprak', 'l', l); if (lagre) try { localStorage.sprak = l; } catch (e) {} }
 // Lys eller mørk velger du selv (starter lyst), som i programmet
 function tema(t, lagre) { document.documentElement.classList.toggle('mork', t === 'mork'); trykk('tema', 't', t); if (lagre) try { localStorage.tema = t; } catch (e) {} }
-var l, t; try { l = localStorage.sprak; t = localStorage.tema; } catch (e) {}
-sett(l || (/^(nb|nn|no)/i.test(navigator.language) ? 'no' : 'en')); tema(t === 'mork' ? 'mork' : 'lys');
-document.getElementById('sprak').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) sett(b.dataset.l, 1); });
+// Språket står i adressen (/ er norsk, /en/ er engelsk), så søkemotorer finner begge. Et språk man har valgt selv, huskes (også i demoen).
+var side = document.documentElement.lang, l, t; try { l = localStorage.sprak; t = localStorage.tema; } catch (e) {}
+if ((l === 'no' || l === 'en') && l !== side) location.replace((l === 'en' ? '/en/' : '/') + location.hash);
+document.querySelector('#sprak [data-l="' + side + '"]').setAttribute('aria-current', 'page'); tema(t === 'mork' ? 'mork' : 'lys');
+document.getElementById('sprak').addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) try { localStorage.sprak = a.dataset.l; } catch (x) {} });
 document.getElementById('tema').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) tema(b.dataset.t, 1); });
 </script>
-<script src="marked.min.js"></script>
+<script src="/marked.min.js"></script>
 <script>
 // Henter dokumentene fra repoet, så siden alltid viser det som står i main.
 var kilde = 'https://raw.githubusercontent.com/UUnreal/AIscanner/main/', sider = {

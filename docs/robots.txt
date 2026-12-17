@@ -1,0 +1,5 @@
+# Alle søkemotorer og AI-søk er velkomne, også GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot og Google-Extended.
+User-agent: *
+Allow: /
+
+Sitemap: https://findhiddenai.com/sitemap.xml

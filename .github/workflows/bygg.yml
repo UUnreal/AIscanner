@@ -285,6 +285,13 @@ jobs:
           tar xzf gl.tgz gitleaks
           ./gitleaks git --no-banner --redact .
 
+      # Nettsiden: den engelske sida (docs/en/) og søkemotordelen lages av skriptet fra docs/index.html og må være i takt.
+      - name: Nettside i takt
+        run: |
+          python3 -I verktoy/lag-nettside.py
+          git status --porcelain -- docs
+          test -z "$(git status --porcelain -- docs)" || { echo "::error title=Nettside::Kjør python3 verktoy/lag-nettside.py og commit docs/"; exit 1; }
+
       # Statisk kodeanalyse: C#, arbeidsflytene, JavaScript/HTML og hemmeligheter. Ethvert funn stopper bygget.
       # Reglene hentes på en fast versjon, så samme kode gir samme svar. Oppdateres ved å bytte commit under.
       # innerHTML-reglene er av fordi XSS-testen under prøver det samme på ekte: hvert felt får skript som innhold.
