@@ -29,6 +29,11 @@ Kategoriene er:
   20.11 i STYRING, og ny port «Dokumentasjon» i feilsjekken før hver utgivelse. Lenkene nederst i CHANGELOG pekte på
   et repo som ikke finnes og er fjernet.
 
+### Rettet
+- Versjonen i programmets manifest (`app.manifest`) sto på 2.41.0.0. Nå settes den i byggingen fra
+  `src/Directory.Build.props`, så den alltid er den samme som programversjonen, og byggeløypa stopper hvis versjonen
+  inni `AISkanner.exe` ikke stemmer. Ingen endring i hva programmet gjør.
+
 ## [2.67.0] - 2026-12-17
 
 ### Lagt til

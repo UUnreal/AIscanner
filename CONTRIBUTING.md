@@ -105,7 +105,7 @@ Endringer bare i `regler.json` eller `ai-modeller.yar` (nye produkter, nettstede
 ## Lage en utgivelse
 
 1. Flytt alt under `[Ikke utgitt]` i [CHANGELOG.md](CHANGELOG.md) til en ny versjon med dato, og oppdater lenken `[Ikke utgitt]` nederst.
-2. Oppdater `<Version>` i `src/Directory.Build.props` og `assemblyIdentity version` i `src/AISkanner/app.manifest`.
+2. Oppdater `<Version>` i `src/Directory.Build.props`. Manifestet i exe-fila og Store-pakken får samme versjon av seg selv.
 2b. Kjør `AISkanner.exe --kontroll` på en ekte Windows-PC. Alle linjer skal være OK. Ny alarm = ny linje i `Kontroll.cs`.
 3. Oppdater versjonen og [Status](README.md#status)-tabellen i [README.md](README.md). Sjekk at dokumentasjonen stemmer med endringen
    (port 10 i [STYRING.md §5](STYRING.md#5-feilsjekk-før-hver-utgivelse)): ny kodefil i ARKITEKTUR, ny lesing i IT-INFO, ny regel i REGELFILER,

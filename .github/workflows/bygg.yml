@@ -94,6 +94,9 @@ jobs:
           if ($config.Count -gt 0) { Write-Error "Ingen .config i mappa: $($config.Name -join ', ')"; exit 1 }
           if (@(Get-ChildItem publish -File -Filter 'AISkanner*' | Where-Object { $_.Name -notin 'AISkanner.exe','AISkanner.Core.dll' }).Count -gt 0) { Write-Error "Bare AISkanner.exe og AISkanner.Core.dll kan hete AISkanner"; exit 1 }
           if (-not (Test-Path publish/LES-MEG-FORST.txt)) { Write-Error "Mangler LES-MEG-FORST.txt"; exit 1 }
+          # Versjonen i manifestet inni exe-fila skal være den samme som i Directory.Build.props (ManifestVersjon i AISkanner.csproj)
+          $v = ([xml](Get-Content src/Directory.Build.props)).Project.PropertyGroup.Version
+          if (-not ([IO.File]::ReadAllText("$pwd/publish/AISkanner.exe", [Text.Encoding]::ASCII).Contains("assemblyIdentity version=`"$v.0`""))) { Write-Error "Manifestet i AISkanner.exe har ikke versjon $v.0"; exit 1 }
           # Én fil: alle bibliotekene skal ligge inne i AISkanner.exe
           $dll = @(Get-ChildItem publish -Recurse -File -Filter *.dll)
           if ($dll.Count -gt 0) { Write-Error "DLL-er ved siden av exe-fila: $($dll.Name -join ', ')"; exit 1 }
