@@ -1818,10 +1818,16 @@ ingen trafikk målt under søket|no traffic measured during the scan
 ~^ja$|yes
 ~^nei$|no
 oppstart, oppgaver og tjenester sjekket|startup, tasks and services checked
-Windows-tjeneste|Windows service
+~^Windows-tjeneste$|Windows service
+~^(.*)Windows-tjeneste\b(.*)$|$1Windows service$2
 # ---------- Grunnlinje (Kjede.cs) ----------
 ~^Grunnlinje$|Baseline
 ~^(\d+) nye og (\d+) borte siden (.+)$|$1 new and $2 gone since $3
 ~^Ny siden grunnlinjen fra IT \((.+)\)\.$|New since the IT baseline ($1).
 ~^Ny: (.+)$|New: $1
 ~^Borte: (.+)$|Gone: $1
+ikke satt i registeret (Windows 11 kan ha den på som standard)|not set in the registry (Windows 11 may have it on by default)
+finnes ikke på denne Windows-versjonen|not available on this Windows version
+grunnlinjen kan endres av andre enn administrator; ikke brukt|the baseline can be changed by others than administrators; not used
+(fare)|(danger)
+(se på)|(look at)

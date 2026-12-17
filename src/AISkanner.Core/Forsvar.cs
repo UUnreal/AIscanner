@@ -30,8 +30,11 @@ public sealed partial class Skanner
         l.Add(Sysmon());
         l.Add(Brannmur());
         l.Add(SmartAppControl());
-        l.Add(Regel("LSA-beskyttelse", @"SYSTEM\CurrentControlSet\Control\Lsa", "RunAsPPL",
-            "på: passordprosessen er beskyttet mot andre programmer", "av: et program med administrator kan lese påloggingsdata fra minnet", 1, v => v is 1 or 2));
+        // Uten verdien kan Windows 11 ha slått den på selv (nye installasjoner fra 22H2). Da vises «ikke satt», aldri «av».
+        l.Add(LesHklm(@"SYSTEM\CurrentControlSet\Control\Lsa", "RunAsPPL") == null
+            ? new("LSA-beskyttelse", "ikke satt i registeret (Windows 11 kan ha den på som standard)", -1, new[] { @"HKLM\SYSTEM\CurrentControlSet\Control\Lsa · RunAsPPL = ikke satt" })
+            : Regel("LSA-beskyttelse", @"SYSTEM\CurrentControlSet\Control\Lsa", "RunAsPPL",
+                "på: passordprosessen er beskyttet mot andre programmer", "av: et program med administrator kan lese påloggingsdata fra minnet", 1, v => v is 1 or 2));
         Forsvarsoppsett = l;
     }
 
@@ -145,6 +148,7 @@ public sealed partial class Skanner
         {
             1 => new("Smart App Control", "på: ukjente programmer stoppes før de starter", 0, linje),
             2 => new("Smart App Control", "i prøvemodus: lærer, stopper ikke ennå", 1, linje),
+            null => new("Smart App Control", "finnes ikke på denne Windows-versjonen", -1, linje),
             _ => new("Smart App Control", "av (normalt på jobb-PC med egne regler fra IT)", 1, linje),
         };
     }

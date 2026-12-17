@@ -46,6 +46,7 @@ internal static class Program
             .Select(n => n.Substring(4)).Where(n => File.Exists(Path.Combine(mappe, n))).ToList();
         if (funnet.Count > 0)
         {
+            if (UtenVinduArg(Environment.GetCommandLineArgs())) { try { Console.Error.WriteLine("Fremmede DLL-er ved siden av AISkanner.exe: " + string.Join(", ", funnet)); } catch { } Environment.Exit(3); }
             MessageBox.Show("AI-skanner starter ikke fordi disse filene ligger ved siden av AISkanner.exe og kunne blitt kjørt i stedet for programmets egne:\r\n\r\n" +
                 string.Join("\r\n", funnet) + "\r\n\r\nFlytt AISkanner.exe til en tom mappe, eller slett filene.\r\nMappe: " + mappe,
                 "AI-skanner", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -114,6 +115,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        UtenVindu = UtenVinduArg(args);   // først, så ingen feil i oppstarten viser en melding når Intune kjører uten bruker
         // Byggeløypa: laster bibliotekene og kjører kontrollen uten vindu, i mappa slik brukeren får den
         // UTF-8 ut, ellers blir æøå til � i CI-merknadene
         if (args.Contains("--lastetest") || args.Contains("--ytelse") || args.Contains("--vindutest"))
@@ -142,8 +144,12 @@ internal static class Program
         Fase("bruker valgt");
 
         // Flåtemodus (IT, for eksempel Intune): søk uten vindu og skriv rapporten til mappa IT har gitt, eller slå sammen rapportene der
-        if (Verdi(args, "--ut") is { } ut) { UtenVindu = true; Environment.Exit(Flaatesok(ut, args.Contains("--fullt"))); return; }
-        if (Verdi(args, "--sla-sammen") is { } sm) { UtenVindu = true; Environment.Exit(SlaSammen(sm)); return; }
+        if (UtenVindu)
+        {
+            var ut = Verdi(args, "--ut"); var sm = Verdi(args, "--sla-sammen");
+            if (ut == null && sm == null) { Feilut("Bruk: AISkanner.exe --ut <mappe> [--fullt]  eller  AISkanner.exe --sla-sammen <mappe>"); Environment.Exit(3); return; }
+            Environment.Exit(ut != null ? Flaatesok(ut, args.Contains("--fullt")) : SlaSammen(sm!)); return;
+        }
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -255,6 +261,10 @@ internal static class Program
 
     private static bool UtenVindu;
 
+    private static bool UtenVinduArg(string[] args) => args.Contains("--ut") || args.Contains("--sla-sammen");
+
+    private static void Feilut(string s) { try { Console.Error.WriteLine(s); } catch { } }
+
     private static string? Verdi(string[] args, string navn) => Array.IndexOf(args, navn) is var i && i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[i + 1] : null;
 
     /// <summary>«--ut mappe»: helt søk uten vindu, rapporten (JSON) skrives som &lt;PC&gt;-&lt;tid&gt;.json. 0 = skrevet, 3 = feil. Ingen melding vises.</summary>
@@ -263,13 +273,13 @@ internal static class Program
     {
         try
         {
-            if (!Directory.Exists(mappe)) { Console.Error.WriteLine($"Mappa finnes ikke: {mappe}"); return 3; }
+            if (!Directory.Exists(mappe)) { Feilut($"Mappa finnes ikke: {mappe}"); return 3; }
             var sok = new Skanner(Regelsett.Last()) { Fullt = fullt };
             var funn = Task.Run(() => sok.KjorAsync()).GetAwaiter().GetResult();
             Console.WriteLine(Flaate.Skriv(mappe, Rapport.Json(funn, sok)));
             return 0;
         }
-        catch (Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+        catch (Exception e) { Feilut(e.Message); return 3; }
     }
 
     /// <summary>«--sla-sammen mappe»: leser rapportene i mappa og skriver samlet-&lt;tid&gt;.csv der. 0 = skrevet, 3 = feil.</summary>
@@ -283,12 +293,12 @@ internal static class Program
             Console.WriteLine($"{fil} ({pcer} PC-er)");
             return 0;
         }
-        catch (Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+        catch (Exception e) { Feilut(e.Message); return 3; }
     }
 
     private static void VisFeil(Exception? e)
     {
-        if (UtenVindu) { try { Console.Error.WriteLine(e); } catch { } Environment.Exit(3); }
+        if (UtenVindu) { Feilut(e?.ToString() ?? "ukjent feil"); Environment.Exit(3); }
         try
         {
             var tekst = "AI-skanner kunne ikke starte eller stoppet med en feil.\r\n\r\n" +

@@ -155,7 +155,8 @@ public sealed partial class Skanner
         mcp.Verktoy.Add("github");
         var modell = new Funn { Navn = "Modell", Kategori = "Lokal AI (modell)", Hvorfor = "test" };
         var stille = new Funn { Navn = "Codex", Kategori = "Skygge-AI (agent)", Hvorfor = "test" };
-        var alleFunn = new List<Funn> { agent, mcp, modell, stille };
+        var kort = new Funn { Navn = "Claude", Kategori = "Skygge-AI (agent)", Hvorfor = "test" };
+        var alleFunn = new List<Funn> { agent, mcp, modell, stille, kort };
         Skanner.LagKjeder(alleFunn);
         Ledd? L(Funn f, string n) => f.Kan.FirstOrDefault(x => x.Navn == n);
         Sjekk(agent.Kan.Count == 6, "agent fikk ikke seks ledd");
@@ -166,6 +167,7 @@ public sealed partial class Skanner
         Sjekk(modell.Kan.Count == 0 && mcp.Kan.Count == 0, "modellfil eller MCP-funn fikk en kjede");
         Sjekk(L(stille, "Kjører som")?.Niva == -1 && L(stille, "Kan nå")?.Tekst == "ikke målt", "ukjent konto ble ikke «ikke målt»");
         Sjekk(L(stille, "Verktøy")?.Niva == 0 && L(stille, "Spør før den gjør noe")?.Niva == 0, "en annen agent arvet verktøy eller «godkjenn alt»");
+        Sjekk(L(kort, "Verktøy")?.Niva == 0, "«Claude» arvet verktøyene til «Claude Code»");
         return (ok, alle);
     }
 

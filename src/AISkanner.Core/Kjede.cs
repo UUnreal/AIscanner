@@ -25,7 +25,8 @@ public sealed partial class Skanner
     {
         bool Hører(string prefiks, Funn r) => r.Navn.StartsWith(prefiks, StringComparison.Ordinal)
             && r.Navn.Substring(prefiks.Length) is var p && p.Length > 2
-            && (p.StartsWith(f.Navn, StringComparison.OrdinalIgnoreCase) || f.Navn.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+            // Samme navn, eller funnet heter programnavnet pluss mer («Codex CLI» og «Codex»). Aldri omvendt: «Claude» skal ikke arve «Claude Code».
+            && (f.Navn.Equals(p, StringComparison.OrdinalIgnoreCase) || f.Navn.StartsWith(p + " ", StringComparison.OrdinalIgnoreCase));
         var l = new List<Ledd>();
         string? konto; bool? admin; List<string> adv, hvor;
         lock (f) { konto = f.Konto; admin = f.SomAdmin; adv = f.Advarsler.ToList(); hvor = f.Hvor.ToList(); }
@@ -54,7 +55,8 @@ public sealed partial class Skanner
         l.Add(apen != null ? new("Sender til", "åpen mot nettverket", 2, apen.TrimEnd('.'))
             : trafikk.Count > 0 ? new("Sender til", $"{string.Join(", ", land)}{(trafikk.FirstOrDefault()?.Adresse is { } a ? " · " + a : "")}", 1, "målt under søket")
             : land.Count > 0 ? new("Sender til", string.Join(", ", land), 1, "tjenestens land, ikke sett sende under søket")
-            : new("Sender til", Risikoregler.IngenLand(f).StartsWith("Ingen", StringComparison.Ordinal) ? "lokalt" : "ikke sett", 0, "ingen trafikk målt under søket"));
+            : Risikoregler.IngenLand(f).StartsWith("Ingen", StringComparison.Ordinal) ? new("Sender til", "lokalt", 0, "ingen trafikk målt under søket")
+            : new("Sender til", "ikke sett", -1, "ingen trafikk målt under søket"));
 
         var start = OppstartSteder.Where(hvor.Contains).ToList();
         l.Add(start.Count > 0 ? new("Starter selv", "ja", 1, string.Join(" · ", start))
