@@ -1,0 +1,31 @@
+# FindHiddenAI
+
+> FindHiddenAI is a free, open-source (MIT) Windows 10/11 program that finds AI on a PC: AI agents and coding tools, MCP servers, local AI models, browser AI, shadow AI and programs that send data to AI services, and shows which countries and services AI programs are connected to. It only reads, stores nothing, has no account and makes no connections to the internet. Get it from the Microsoft Store (ID 9N1LCHBBT33G).
+
+Norsk: FindHiddenAI er et gratis Windows-program som finner AI-agenter, MCP-servere, lokale AI-modeller og skygge-AI på PC-en, og viser hvor dataene sendes. Det leser bare og lagrer ingenting. Laget i Norge av Jørund.
+
+Key facts:
+
+- Platform: Windows 10 and 11 only. Not Mac, Linux, iPhone or Android.
+- Price: free for individuals, schools, municipalities and businesses. No account, no licence.
+- Runs as a normal user. Administrator is optional and sees more (other users' profiles, locked files, how much data AI programs send).
+- Finds: AI agents and coding tools (for example Claude Code, Cursor, GitHub Copilot, Windsurf, OpenClaw) and their MCP servers; «approve all» settings; local model files (GGUF, safetensors, PyTorch, ONNX and more) recognised by content; local AI servers such as Ollama and LM Studio; AI browser extensions and in-browser models; AI packages and AI keys (name only, never the value); tunnels and AI exposed to the network; which account an AI agent runs as.
+- Evidence levels: every finding is Confirmed, Likely or Not confirmed. A name or path alone is Not confirmed and never shown as high risk.
+- Never reads: passwords, cookies, form data, key values, process memory, or AI chats and prompts.
+- IT use: `--ut <folder>` writes a report per PC (for example deployed with Intune), `--sla-sammen <folder>` merges reports into one CSV. No central server.
+- Limits: cloud AI agents and meeting bots cannot be seen from the PC. An empty result does not mean the PC is free of AI.
+- No AI inside the program: fixed, open rules (file formats, YARA and open rule files).
+
+## Pages
+
+- [FindHiddenAI (English)](https://findhiddenai.com/en/): what it finds, how it works, everything it reads, blind spots, FAQ
+- [FindHiddenAI (norsk)](https://findhiddenai.com/): samme side på norsk
+- [Demo](https://findhiddenai.com/demo.html): the real program window with made-up findings
+- [Privacy policy / Personvern](https://findhiddenai.com/personvern.html)
+
+## Details
+
+- [Microsoft Store](https://apps.microsoft.com/detail/9N1LCHBBT33G): download
+- [Source code](https://github.com/UUnreal/AIscanner): MIT licence
+- [Every file, registry key and port it reads (Norwegian)](https://raw.githubusercontent.com/UUnreal/AIscanner/main/IT-INFO.md)
+- [Changelog (Norwegian)](https://raw.githubusercontent.com/UUnreal/AIscanner/main/CHANGELOG.md)
