@@ -5,7 +5,7 @@
 
 **Bare for Windows 10 og 11.** Virker ikke på Mac, Linux eller mobil. *Windows only.*
 
-[**⬇ Last ned AISkanner.exe**](https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe) · [findhiddenai.com](https://findhiddenai.com) · [Prøv demoen](https://findhiddenai.com/demo.html)
+[**Microsoft Store**](https://apps.microsoft.com/detail/9N1LCHBBT33G) · [**⬇ Last ned AISkanner.exe**](https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe) · [findhiddenai.com](https://findhiddenai.com) · [Prøv demoen](https://findhiddenai.com/demo.html)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-mork.webp">
@@ -19,7 +19,7 @@
 - **Ingen AI inni.** Faste, åpne regler. Samme PC gir samme svar.
 - **Åpen kildekode, MIT.** Alle endringer blir gjennomgått og godkjent av vedlikeholderen før de kommer inn.
 - **Sikkerhetstestet** med gitleaks, Semgrep og sårbarhetssjekk av avhengigheter før hver utgivelse.
-- **Én fil, ingen installasjon.** Ikke kodesignert ennå, så SmartScreen varsler ved første start.
+- **I Microsoft Store**, signert av Microsoft. Eller som én fil uten installasjon fra GitHub; den er ikke signert, så SmartScreen varsler ved første start.
 
 ## Innhold
 
@@ -59,7 +59,7 @@ For hver AI viser skanneren:
 
 ## Kom i gang
 
-1. Last ned `AISkanner.exe`. Det er én fil, ingen zip å pakke ut.
+1. Installer fra [Microsoft Store](https://apps.microsoft.com/detail/9N1LCHBBT33G), eller last ned `AISkanner.exe` fra GitHub. Det er én fil, ingen zip å pakke ut.
 2. Start den. Programmet trenger ikke installasjon eller administrator.
 3. Trykk den runde knappen i midten for å søke som bruker, eller ringen rundt for å søke som administrator.
    Som administrator får du også datamengde og programmer som kjører som administrator, men Windows ber om godkjenning.
@@ -69,7 +69,7 @@ For hver AI viser skanneren:
 Krav: .NET Framework 4.8 og Microsoft Edge WebView2 Runtime. Begge følger med Windows 10 og 11.
 Programmet er én fil på rundt 8 MB.
 
-Programmet er ikke signert ennå, så Windows SmartScreen viser en advarsel. Trykk «Mer info» og «Kjør likevel».
+Exe-fila fra GitHub er ikke signert, så Windows SmartScreen viser en advarsel. Trykk «Mer info» og «Kjør likevel», eller bruk Store-utgaven.
 På en jobb-PC må du spørre IT først (se [IT-INFO.md](IT-INFO.md)).
 
 ## Risiko
@@ -163,6 +163,7 @@ dotnet publish src/AISkanner -c Release -o publish
 
 Byggeløypa (`.github/workflows/bygg.yml`) bygger på `windows-latest`, kjører en røyktest, stopper hvis programmet
 er større enn 10 MB og skriver SHA-256 for alle filer til `SHA256.txt`. Se [CONTRIBUTING.md](CONTRIBUTING.md).
+Alle jobbene, Store-pakken og testlaben er forklart i [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md#bygg-test-og-utgivelse).
 
 ## Begrensninger
 
@@ -179,13 +180,12 @@ er større enn 10 MB og skriver SHA-256 for alle filer til `SHA256.txt`. Se [CON
 
 | Del | Status |
 |---|---|
-| Skannemotor | Testet på Linux med falske PC-profiler. Kjørt på ekte Windows til og med 2.7. 2.17.0 startet og søkte på én Windows-PC (ingen nye funn). |
-| Ukjente AI-spor og lyttevindu (2.16–2.17) | Alle 29 alarmer slår ut i kontrollmodus på Linux. Ikke kontrollert på Windows: kjør `AISkanner.exe --kontroll`. |
-| Vindu (WebView2) | Kjørt på Windows i 2.3, 2.5 og 2.7. Tabellvisningen fra 2.8 og 2.10 er bare testet i nettleser med eksempeldata. |
+| Hver versjon | Bygges og testes på Windows i GitHub Actions: alle alarmer (`--kontroll`), falsk AI-agent (`--vakttest`), programmet slik det lastes ned (`--lastetest`), vinduet tegnes (`--vindutest`), fullt søk som administrator, og Store-pakken består Windows App Certification Kit og kjører som pakke. |
+| Testlab | Ren Windows-maskin med ekte AI og ekte modeller, på hver endring i skanneren og hver natt. Avvik fra fasit stopper. |
+| Ekte PC | Vedlikeholderen søker som administrator på egen Windows 11-PC før større versjoner. Det som ikke er testet, står under «Ikke testet» i [CHANGELOG.md](CHANGELOG.md). |
 | YARA-motor | Testet mot YARA 4.5.4 med 134 regler, uten avvik. |
-| Søk som admin, datamengde og UAC | Ikke testet på Windows. |
 | Edge-modellmappe og `leverandorAi` med `bekreftet: false` | Mappenavnene er antatt, ikke sjekket på en ekte PC. |
-| Kodesignering | Ikke på plass. Planen er SignPath Foundation ([CODE_SIGNING.md](CODE_SIGNING.md)). |
+| Kodesignering | Store-utgaven signeres av Microsoft. Exe-fila på GitHub er ikke signert ([CODE_SIGNING.md](CODE_SIGNING.md)). |
 
 ## Dokumentasjon
 
@@ -198,6 +198,7 @@ er større enn 10 MB og skriver SHA-256 for alle filer til `SHA256.txt`. Se [CON
 | [docs/REGELFILER.md](docs/REGELFILER.md) | IT og utviklere: `regler.json`, `godkjent-ai.txt` og `ai-modeller.yar` |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Bidragsytere: bygging, testing, kodestil og utgivelser |
 | [CODE_SIGNING.md](CODE_SIGNING.md) | Signeringspolicy |
+| [STYRING.md](STYRING.md) | Faste regler, vedtak og feilsjekken før hver utgivelse |
 
 ## Lisens
 

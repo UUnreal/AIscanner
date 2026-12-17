@@ -10,8 +10,8 @@ Bare siste versjon får sikkerhetsrettinger.
 
 | Versjon | Støttet |
 |---|---|
-| 2.13.x | Ja |
-| 2.12 og eldre | Nei |
+| 2.66.x (GitHub og Microsoft Store) | Ja |
+| 2.65 og eldre | Nei |
 | 0.1–0.4 (PowerShell og .NET 8) | Nei, utgått |
 
 ## Melde fra om en sårbarhet
@@ -47,7 +47,8 @@ Vedlikeholder: Jørund. Prosjektet har ingen dusørordning (bug bounty).
 ### Utenfor modellen
 
 - En angriper som allerede er administrator eller kan skrive i mappa der `AISkanner.exe` ligger. Da kan programmet
-  byttes ut. Dette løses bare med kodesignering og installasjon i en beskyttet mappe som Program Files.
+  byttes ut. Store-utgaven er signert av Microsoft og ligger i den beskyttede mappa `WindowsApps`. Exe-fila fra
+  GitHub er ikke signert.
 - AI som bevisst skjuler seg, for eksempel en rootkit eller kryptert modell. Skanneren finner spor, ikke alt.
 - Andre brukere på samme PC. Skanneren ser bare innlogget bruker.
 
@@ -101,6 +102,9 @@ fila, kan regne ut ny sum.
 | Byggeløypa stopper ved hemmeligheter i historikken (gitleaks), funn fra Semgrep, sårbare biblioteker, XSS i programvinduet og GitHub Actions som ikke er låst til commit. | `bygg.yml`, `tests/xss/xss.js` |
 | Nettsiden laster ingen kode fra andre domener og har Content-Security-Policy. | `docs/` |
 | Svar fra lokale porter er begrenset til 4 MB. | `Sanntid.cs` |
+| Live datatrafikk (2.66) leser de samme TCP-tabellene og målingene hvert sekund mens vinduet er åpent. Land kommer fra den innebygde tabellen, uten oppslag på nett. Ingenting lagres. | `Lytting.cs`, `Trafikk.cs` |
+| Store-pakken ber bare om `runFullTrust`. Byggeløypa stopper hvis den ber om mer, og pakken må bestå Windows App Certification Kit. | `msix/AppxManifest.xml`, `bygg.yml` |
+| Utgitte versjoner er låst og kan ikke endres. Taggen lages bare av utgivelsesjobben, på commiten som ble bygd. | `bygg.yml` |
 | Språkkoder fra utvidelser valideres før de brukes i stier. | `Skanner.cs` |
 | Regex har en tidsgrense på 2 sekunder i vinduet, og 1 sekund i godkjentlista (også i kommandolinjen). | `src/AISkanner/Program.cs`, `Risikoregler.cs` |
 | Godkjentlista godtar bare navn fra regelsettet og domener fra målte forbindelser. | `Risikoregler.cs` |
@@ -108,12 +112,12 @@ fila, kan regne ut ny sum.
 
 ## Kjente svakheter
 
-Disse er kjent og ikke rettet i 2.13.1.
+Disse er kjent og ikke rettet i 2.66.0.
 
-1. **Programmet er ikke signert.** Windows og EDR kan ikke vite at fila kommer fra prosjektet, og en falsk
-   `AISkanner.exe` eller DLL i samme mappe kan ikke oppdages. Planen er SignPath Foundation, se
-   [CODE_SIGNING.md](CODE_SIGNING.md). Inntil da bør IT godkjenne på SHA-256 fra `SHA256.txt` og legge programmet
-   i en mappe vanlige brukere ikke kan skrive til, ikke i Nedlastinger.
+1. **Exe-fila fra GitHub er ikke signert.** Windows og EDR kan ikke vite at fila kommer fra prosjektet, og en falsk
+   `AISkanner.exe` eller DLL i samme mappe kan ikke oppdages. Bruk Store-utgaven, som Microsoft signerer. Brukes
+   exe-fila, bør IT godkjenne på SHA-256 fra `SHA256.txt` og legge programmet i en mappe vanlige brukere ikke kan
+   skrive til, ikke i Nedlastinger. Se [CODE_SIGNING.md](CODE_SIGNING.md).
 2. **Godkjentlista er en tillitsbeslutning IT tar.** Fra 2.13.1 godkjennes navn bare når de kommer fra regelsettet
    eller et gjenkjent nettsted, og domener bare mot målte forbindelser og nettstedsfunn. Navn fra utvidelser, mapper og
    filer godtas ikke. Ukjent AI, skygge-AI uten godkjenning, farlige modellfiler og data til høyrisikoland er alltid

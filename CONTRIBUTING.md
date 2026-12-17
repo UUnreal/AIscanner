@@ -38,6 +38,16 @@ Prosjektet har én selvtest og ellers ingen enhetstester. Dette er det som finne
 | Én lokal port | `AISkanner.Cli --test-server 11434` | Lokalt |
 | Brukerflaten | Åpne `src/AISkanner/ui/index.html` i en nettleser. Den bruker eksempeldata. | Lokalt |
 | Størrelse ≤ 10 MB | Automatisk | Byggeløypa |
+| Vakt mot en falsk AI-agent: en kopi av `cmd.exe` i en Claude Code-lignende sti åpner en falsk nøkkelfil og starter kodet PowerShell. Vakt skal se alt | `AISkanner.Cli --vakttest <klar-fil>` | Byggeløypa (Windows) |
+| Programmet slik brukeren får det: mappa merkes «fra Internett», bibliotekene lastes og alle alarmene kjøres i `AISkanner.exe` | `AISkanner.exe --lastetest` | Byggeløypa, også i Store-pakken |
+| Vinduet tegnes og sidens skript kjører (ikke tomt vindu), kald og varm start, skjermbilde | `AISkanner.exe --vindutest` | Byggeløypa (Windows) |
+| XSS: hvert tekstfelt får skript som innhold | `node tests/xss/xss.js src/AISkanner/ui/index.html` | Byggeløypa (`sikkerhet`) |
+| Søketid som administrator, vanlig og fullt søk | `AISkanner.exe --ytelse [--fullt]` | Byggeløypa (`ytelse`) |
+| Store-pakken: MSIX bygges, Windows App Certification Kit, installeres og kjører `--lastetest` | Automatisk | Byggeløypa (`store`) |
+| Testlab: ren Windows med ekte AI og modeller, sammenlignet med `tests/testlab/fasit.json` | `.github/workflows/testlab.yml` | GitHub Actions: hver PR som rører `src/`, hver natt, for hånd |
+
+Hvordan hver jobb virker, står i [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md#bygg-test-og-utgivelse). Hele feilsjekken
+før en utgivelse står i [STYRING.md §5](STYRING.md#5-feilsjekk-før-hver-utgivelse).
 
 `sammenlign-yara.py` kaller `src/AISkanner.Cli/bin/Release/net8.0/AISkanner.Cli.dll`, så bygg i Release først.
 
@@ -94,16 +104,19 @@ Endringer bare i `regler.json` eller `ai-modeller.yar` (nye produkter, nettstede
 
 ## Lage en utgivelse
 
-1. Flytt alt under `[Ikke utgitt]` i [CHANGELOG.md](CHANGELOG.md) til en ny versjon med dato, og oppdater lenkene nederst.
+1. Flytt alt under `[Ikke utgitt]` i [CHANGELOG.md](CHANGELOG.md) til en ny versjon med dato, og oppdater lenken `[Ikke utgitt]` nederst.
 2. Oppdater `<Version>` i `src/Directory.Build.props` og `assemblyIdentity version` i `src/AISkanner/app.manifest`.
 2b. Kjør `AISkanner.exe --kontroll` på en ekte Windows-PC. Alle linjer skal være OK. Ny alarm = ny linje i `Kontroll.cs`.
-3. Oppdater versjonen og [Status](README.md#status)-tabellen i [README.md](README.md).
+3. Oppdater versjonen og [Status](README.md#status)-tabellen i [README.md](README.md). Sjekk at dokumentasjonen stemmer med endringen
+   (port 10 i [STYRING.md §5](STYRING.md#5-feilsjekk-før-hver-utgivelse)): ny kodefil i ARKITEKTUR, ny lesing i IT-INFO, ny regel i REGELFILER,
+   ny CI-jobb i ARKITEKTUR og her, støttet versjon i SECURITY.
 4. Merge til `main` og vent til byggeløypa er grønn. Gå så til Actions → Bygg → «Run workflow» på `main` og skriv versjonen
    (for eksempel `2.64.0`). Utgivelse kan bare startes fra `main`. En tagg pushet for hånd gir ingen utgivelse.
 5. Byggeløypa bygger, kjører alle testene og lager GitHub-utgivelsen selv: bare `AISkanner.exe` og `SHA256.txt`,
    med endringene fra CHANGELOG som tekst. Den stopper hvis exe-fila mangler, en `.config` finnes, CHANGELOG eller `Directory.Build.props` mangler versjonen,
    eller versjonen er utgitt før. Releasen lages som utkast med filene og publiseres etterpå, så den er komplett når den låses.
-6. Når SignPath er godkjent, signeres utgivelsen etter manuell godkjenning, se [CODE_SIGNING.md](CODE_SIGNING.md).
+6. Store: last ned artefakten `AISkanner-store` fra samme kjøring og last opp MSIX-pakken i Partner Center.
+   Microsoft signerer den. Exe-fila på GitHub er ikke signert, se [CODE_SIGNING.md](CODE_SIGNING.md).
 
 ## Lisens
 
