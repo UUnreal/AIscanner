@@ -61,4 +61,17 @@ public sealed partial class Skanner
             : new("Starter selv", "nei", 0, "oppstart, oppgaver og tjenester sjekket"));
         return l;
     }
+
+    /// <summary>Hva som er nytt og borte siden grunnlinjen IT har lagt på PC-en. Null når det ikke finnes noen grunnlinje.</summary>
+    internal static Sjekkstatus? Grunnlinje(List<Funn> funn, string? sti = null, Func<string, bool>? eier = null)
+    {
+        if (Flaate.LesGrunnlinje(sti ?? Flaate.Grunnlinjesti, eier) is not { } gl) return null;
+        var dato = gl.Tid is { } t ? t.ToString("d. MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("nb-NO")) : "ukjent dato";
+        var na = new HashSet<string>(funn.Select(f => Flaate.Nokkel(f.Navn, f.Type)), StringComparer.OrdinalIgnoreCase);
+        var nye = funn.Where(f => !gl.Nokler.Contains(Flaate.Nokkel(f.Navn, f.Type))).ToList();
+        foreach (var f in nye) f.Merknad($"Ny siden grunnlinjen fra IT ({dato}).");
+        var borte = gl.Nokler.Where(k => !na.Contains(k)).Select(k => k.Split('\u001f')[0]).ToList();
+        var linjer = nye.Select(f => "Ny: " + f.Navn).Concat(borte.Select(b => "Borte: " + b)).ToList();
+        return new Sjekkstatus("Grunnlinje", $"{nye.Count} nye og {borte.Count} borte siden {dato}", nye.Count > 0 ? 1 : 0, linjer);
+    }
 }

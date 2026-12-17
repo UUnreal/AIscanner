@@ -174,6 +174,7 @@ public sealed partial class Skanner
         UnntakMotFunn(forsvar, funn);
         l.AddRange(forsvar.Select(x => new Sjekkstatus("Forsvar: " + x.Navn, x.Tekst, x.Niva, x.Linjer)));
         LagKjeder(funn);
+        if (Grunnlinje(funn) is { } grunn) l.Add(grunn);
         Sjekker = l;
     }
 }

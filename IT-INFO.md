@@ -328,6 +328,40 @@ Røde hendelser blir funn («AI-agent gjør noe kjent fra angrep») med regel, p
 program agenten starter, leses mens det kjører, sammenlignes med reglene og kastes (samme bryter som Kommandolinjer).
 For filer ses bare navnet på fila som åpnes, aldri innholdet. Ingenting lagres; alt forsvinner når vinduet lukkes.
 
+### Forsvar på PC-en (Teknisk visning)
+
+Raden «Forsvar» under «Sjekket». Bare lesing, ingenting endres og ingenting utløses.
+
+| Hva | Kilde | Krever admin |
+|---|---|---|
+| Defender på, sanntid, manipuleringsbeskyttelse, modus | WMI `root\Microsoft\Windows\Defender` `MSFT_MpComputerStatus` | Nei |
+| ASR-regler (antall som blokkerer eller advarer) | `MSFT_MpPreference` `AttackSurfaceReductionRules_Ids/_Actions` | Nei |
+| Defender-unntak, sammenlignet med stedene der AI ble funnet | `MSFT_MpPreference` `ExclusionPath/ExclusionProcess` | Ja (Windows svarer «N/A: Must be an administrator» til vanlige brukere; vises som «krever administrator») |
+| PowerShell-logging | `HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging` | Nei |
+| Kommandolinje i hendelse 4688 | `HKLM\...\Policies\System\Audit` `ProcessCreationIncludeCmdLine_Enabled` | Nei |
+| Sysmon installert | Undernøkler i `HKLM\SYSTEM\CurrentControlSet\Services` | Nei |
+| Brannmur per profil | `HKLM\...\SharedAccess\Parameters\FirewallPolicy` (policy først) | Nei |
+| Smart App Control | `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy` `VerifiedAndReputablePolicyState` | Nei |
+| LSA-beskyttelse | `HKLM\SYSTEM\CurrentControlSet\Control\Lsa` `RunAsPPL` | Nei |
+
+Et Defender-unntak som dekker en mappe eller et program der en AI ble funnet, blir rødt, og funnet får linjen
+«Defender ser bort fra dette stedet».
+
+### Hva den kan gjøre (Teknisk visning)
+
+I detaljen til hver AI-agent og AI-server: seks ledd bygd bare av det søket allerede har målt.
+
+| Ledd | Kilde |
+|---|---|
+| Kjører som | Prosessens tilgangsbillett (konto og om den er hevet), eller kontoen til tjenesten eller oppgaven |
+| Spør før den gjør noe | «Godkjenn alt» i oppsettet og flagg som `--yolo` eller `--dangerously-skip-permissions` på kommandolinjen |
+| Verktøy | MCP-serverne i agentens eget oppsett |
+| Kan nå | Følger av kontoen: hele PC-en med administrator, ellers det kontoen kan åpne |
+| Sender til | Målt trafikk under søket, tjenestens land eller «åpen mot nettverket» |
+| Starter selv | Oppstart, planlagte oppgaver og tjenester |
+
+Kjører den ikke under søket, står kontoen som «ikke målt». Ingenting gjettes.
+
 ## Hva den aldri leser
 
 Passord (`Login Data`), informasjonskapsler (`Cookies`), `Web Data`, `Local State` (unntatt `--flagg` i
@@ -359,6 +393,8 @@ mange tjenester deler IP-adresser på samme CDN. For andre programmer regnes IP-
 | WebView2-data | `%LOCALAPPDATA%\AISkanner\Vindu-<pid>` | Slettes når programmet lukkes. Rester etter avbrutte kjøringer slettes ved neste start. |
 | Rapport | Der brukeren velger, som `AI-rapport_<PC>_<dato>_<tid>.txt`. Skriver aldri over en fil som finnes. | Bare når brukeren trykker «Lagre rapport» |
 | Revisjonslogg | `Dokumenter\AI-skanner\AI-revisjon_<PC>_<dato>_<tid>.txt`. Ny fil per søk, aldri over en gammel. | Bare når brukeren har valgt Ja under «Hva søkes?» på startskjermen. Blir liggende til noen sletter den. |
+| Flåterapport (JSON) | `<mappe>\<PC>-<dato>-<tid>.json` i mappa IT gir med `--ut` | Bare når IT kjører `--ut`. Mappa er IT sin. |
+| Samlet rapport (CSV) | `<mappe>\samlet-<dato>-<tid>.csv` | Bare når IT kjører `--sla-sammen` |
 
 Programmet har ingen cache, ingen hasher fra før og ingen historikk over søk. Nettleserdata lagres aldri av seg selv.
 Rapporten brukeren selv laster ned (tekst og JSON), viser hvor AI brukes i nettleseren: AI-domene, nettleser og
@@ -474,10 +510,30 @@ Format og eksempler: [docs/REGELFILER.md](docs/REGELFILER.md).
 ```
 AISkanner.exe [--uten-historikk] [--uten-agentlogger] [--lytt 0-60]
 AISkanner.exe --kontroll [--en]
+AISkanner.exe --ut <mappe> [--fullt]
+AISkanner.exe --sla-sammen <mappe>
 AISkanner.Cli [--uten-historikk] [--uten-agentlogger] [--lytt 0-60] [--regler sti\regler.json] [--txt] [--flagg]
 AISkanner.Cli --nettverk
 AISkanner.Cli --kontroll [--en]
 ```
+
+### Flåtemodus og grunnlinje (styrt av IT, ingen knapper i vinduet)
+
+```
+AISkanner.exe --ut <mappe> [--fullt]     søk uten vindu, skriv <PC>-<dato>-<tid>.json i mappa
+AISkanner.exe --sla-sammen <mappe>       les rapportene i mappa, skriv samlet-<dato>-<tid>.csv der
+```
+
+- **Flåte:** Kjør `--ut` fra Intune (plattformskript eller Remediations) mot en delt mappe der PC-ene bare kan
+  skrive. Skanneren gjør ingen nettverkskall selv; Windows skriver fila til stien IT har gitt. Exit-kode `0` = skrevet,
+  `3` = feil (mappa finnes ikke, ingen tilgang). Ingen melding vises.
+- **Samlet:** `--sla-sammen` bruker nyeste rapport per PC og skriver én rad per AI per PC: risiko, AI, type,
+  kjører som, spør før den gjør noe, land, starter selv og svakheter i forsvaret. Celler som starter med `= + - @`
+  får `'` foran, så Excel aldri kjører formler.
+- **Grunnlinje:** Legg en flåterapport som `%ProgramData%\FindHiddenAI\grunnlinje.json`. Fila brukes bare når
+  eieren er Administratorer eller SYSTEM (vanlige brukere kan lage mapper i ProgramData). Da viser Teknisk visning
+  «Grunnlinje: N nye og M borte siden <dato>», og nye funn får «Ny siden grunnlinjen». Skanneren lager eller endrer
+  aldri grunnlinjen selv.
 
 `AISkanner.Cli` skriver JSON (eller tekst med `--txt`) til standard ut. Exit-kode: `0` = ingen funn,
 `1` = bare gule eller grønne funn, `2` = minst ett rødt funn. Den passer for Intune eller andre verktøy for utrulling.

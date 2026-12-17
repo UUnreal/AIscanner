@@ -141,6 +141,10 @@ internal static class Program
         Bruker.Velg();
         Fase("bruker valgt");
 
+        // Flåtemodus (IT, for eksempel Intune): søk uten vindu og skriv rapporten til mappa IT har gitt, eller slå sammen rapportene der
+        if (Verdi(args, "--ut") is { } ut) { UtenVindu = true; Environment.Exit(Flaatesok(ut, args.Contains("--fullt"))); return; }
+        if (Verdi(args, "--sla-sammen") is { } sm) { UtenVindu = true; Environment.Exit(SlaSammen(sm)); return; }
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         if (args.Contains("--lisens")) { MessageBox.Show(Lisens.Tekst(), "AI-skanner: lisens (MIT)", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
@@ -249,8 +253,42 @@ internal static class Program
         finally { lock (Omdirigert) foreach (var o in Omdirigert) Console.WriteLine("Annen versjon: " + o); }
     }
 
+    private static bool UtenVindu;
+
+    private static string? Verdi(string[] args, string navn) => Array.IndexOf(args, navn) is var i && i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[i + 1] : null;
+
+    /// <summary>«--ut mappe»: helt søk uten vindu, rapporten (JSON) skrives som &lt;PC&gt;-&lt;tid&gt;.json. 0 = skrevet, 3 = feil. Ingen melding vises.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int Flaatesok(string mappe, bool fullt)
+    {
+        try
+        {
+            if (!Directory.Exists(mappe)) { Console.Error.WriteLine($"Mappa finnes ikke: {mappe}"); return 3; }
+            var sok = new Skanner(Regelsett.Last()) { Fullt = fullt };
+            var funn = Task.Run(() => sok.KjorAsync()).GetAwaiter().GetResult();
+            Console.WriteLine(Flaate.Skriv(mappe, Rapport.Json(funn, sok)));
+            return 0;
+        }
+        catch (Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+    }
+
+    /// <summary>«--sla-sammen mappe»: leser rapportene i mappa og skriver samlet-&lt;tid&gt;.csv der. 0 = skrevet, 3 = feil.</summary>
+    private static int SlaSammen(string mappe)
+    {
+        try
+        {
+            var (csv, pcer) = Flaate.SlaSammen(mappe);
+            var fil = Path.Combine(Path.GetFullPath(mappe), $"samlet-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+            File.WriteAllText(fil, csv, new System.Text.UTF8Encoding(false));
+            Console.WriteLine($"{fil} ({pcer} PC-er)");
+            return 0;
+        }
+        catch (Exception e) { Console.Error.WriteLine(e.Message); return 3; }
+    }
+
     private static void VisFeil(Exception? e)
     {
+        if (UtenVindu) { try { Console.Error.WriteLine(e); } catch { } Environment.Exit(3); }
         try
         {
             var tekst = "AI-skanner kunne ikke starte eller stoppet med en feil.\r\n\r\n" +

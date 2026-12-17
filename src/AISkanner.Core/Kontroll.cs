@@ -110,6 +110,39 @@ public sealed partial class Skanner
         return (ok, alle);
     }
 
+    /// <summary>Flåtemodus og grunnlinje: nyeste rapport per PC, ugyldige filer hoppes over, ingen Excel-formler, grunnlinje bare fra administrator.</summary>
+    private static (int Ok, int Alle) FlaateKontroll(StringBuilder sb)
+    {
+        int ok = 0, alle = 0;
+        void Sjekk(bool riktig, string hva) { alle++; if (riktig) ok++; else sb.AppendLine($"FEIL  Flåte: {hva}"); }
+        var mappe = Path.Combine(Path.GetTempPath(), "aiskanner-flaate-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            string Rapp(string pc, string tid, string navn) => $"{{\"pc\":\"{pc}\",\"tid\":\"{tid}\",\"sjekker\":[{{\"navn\":\"Forsvar: ASR-regler\",\"tekst\":\"ingen regler satt\",\"niva\":1}}],\"funn\":[{{\"risiko\":\"rod\",\"navn\":\"{navn}\",\"type\":\"AI-agent\",\"senderTil\":[\"US\"],\"kan\":[{{\"ledd\":\"Kjører som\",\"tekst\":\"ola, som administrator\"}}]}}]}}";
+            File.WriteAllText(Path.Combine(mappe, "a1.json"), Rapp("PC-A", "2026-12-01T10:00:00+01:00", "Gammel"));
+            File.WriteAllText(Path.Combine(mappe, "a2.json"), Rapp("PC-A", "2026-12-17T10:00:00+01:00", "Claude Code"));
+            File.WriteAllText(Path.Combine(mappe, "b.json"), Rapp("PC-B", "2026-12-17T10:00:00+01:00", "=cmd|calc"));
+            File.WriteAllText(Path.Combine(mappe, "søppel.json"), "{ikke json");
+            File.WriteAllText(Path.Combine(mappe, "feil-form.json"), "[1,2,3]");
+            var (csv, pcer) = Flaate.SlaSammen(mappe);
+            Sjekk(pcer == 2, $"ventet 2 PC-er, fikk {pcer}");
+            Sjekk(csv.Contains("Claude Code") && !csv.Contains("Gammel"), "eldre rapport for samme PC ble brukt");
+            Sjekk(csv.Contains("'=cmd|calc") && !csv.Contains(";=cmd"), "Excel-formel slapp gjennom");
+            Sjekk(csv.Contains("ola, som administrator") && csv.Contains("ASR-regler: ingen regler satt"), "kjede eller forsvar mangler i samlet CSV");
+            var skrevet = Flaate.Skriv(mappe, "{}");
+            Sjekk(File.Exists(skrevet) && !File.Exists(skrevet + ".tmp") && Path.GetFileName(skrevet).EndsWith(".json"), "rapportfila ble ikke skrevet helt");
+            var gl = Path.Combine(mappe, "a2.json");
+            var na = new List<Funn> { new() { Navn = "Claude Code", Kategori = "Skygge-AI (agent)", Hvorfor = "test", Type = "AI-agent" }, new() { Navn = "Ny agent", Kategori = "Skygge-AI (agent)", Hvorfor = "test", Type = "AI-agent" } };
+            var s1 = Skanner.Grunnlinje(na, gl, _ => true);
+            Sjekk(s1?.Tekst.StartsWith("1 nye og 0 borte") == true && na[1].Merknader.Any(m => m.StartsWith("Ny siden grunnlinjen")) && !na[0].Merknader.Any(), "ny AI ble ikke vist mot grunnlinjen");
+            Sjekk(Skanner.Grunnlinje(na, gl, _ => false) == null, "grunnlinje som ikke eies av administrator ble brukt");
+            Sjekk(Skanner.Grunnlinje(na, Path.Combine(mappe, "søppel.json"), _ => true) == null, "ugyldig grunnlinje ble brukt");
+        }
+        finally { try { Directory.Delete(mappe, true); } catch { } }
+        return (ok, alle);
+    }
+
     /// <summary>«Hva den kan gjøre»: leddene bygges bare av målte felt, og det som ikke er målt står som «ikke målt».</summary>
     private static (int Ok, int Alle) KjedeKontroll(StringBuilder sb)
     {
@@ -1004,6 +1037,9 @@ public sealed partial class Skanner
             var (fsOk, fsAlle) = ForsvarKontroll(sb);
             ok += fsOk;
             sb.AppendLine($"{(fsOk == fsAlle ? "OK  " : "FEIL")}  Forsvar: {fsOk} av {fsAlle} riktige (Defender-unntak for mappe, disk, jokertegn og prosess dekker AI-stien, lignende navn gjør det ikke)");
+            var (flOk, flAlle) = FlaateKontroll(sb);
+            ok += flOk;
+            sb.AppendLine($"{(flOk == flAlle ? "OK  " : "FEIL")}  Flåte og grunnlinje: {flOk} av {flAlle} riktige (nyeste per PC, ugyldige filer hoppes over, ingen Excel-formler, grunnlinje bare fra administrator)");
             var (kjOk, kjAlle) = KjedeKontroll(sb);
             ok += kjOk;
             sb.AppendLine($"{(kjOk == kjAlle ? "OK  " : "FEIL")}  Hva den kan gjøre: {kjOk} av {kjAlle} riktige (administrator, uten å spørre, MCP-verktøy, oppstart, ikke målt)");
@@ -1040,7 +1076,7 @@ public sealed partial class Skanner
             var (kgOk, kgAlle) = KatalogKontroll(regler, sb);
             ok += kgOk;
             sb.AppendLine($"{(kgOk == kgAlle ? "OK  " : "FEIL")}  Regelkatalog (§9): {kgOk} av {kgAlle} riktige (id, bevistype, kilde, verifisert, falsk-positiv-merknad, positiv og negativ test per regel; status per kategori A–T; regelalder)");
-            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + fsAlle + kjAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
+            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + fsAlle + kjAlle + flAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
             sb.AppendLine(new string('-', 60));
             sb.AppendLine($"{ok} av {alle} alarmer slo ut riktig på {klokke.Elapsed.TotalSeconds:0.0} sekunder.");
             sb.AppendLine("Ikke kontrollert her: symlinker (krever rettigheter), Prefetch, BAM og hendelseslogger (Windows og admin), Run-nøkkelen og ekte nettverkstabeller. Amcache-lesingen er prøvd med --amcache på en ekte Amcache.hve.");

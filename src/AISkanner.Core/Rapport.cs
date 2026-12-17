@@ -187,6 +187,8 @@ public static class Rapport
         aiRegler = skanner?.AiRegler ?? new List<string>(),
         tid = DateTimeOffset.Now,
         telling = Oversikt.Telling(liste),
+        // Sjekkene (også Forsvar) følger med, så en samlet flåterapport viser forsvaret på hver PC
+        sjekker = skanner?.Sjekker.Select(s => new { navn = s.Navn, tekst = s.Tekst, niva = s.Niva }),
         funn = liste.Select(f => new
         {
             risiko = f.Risiko.ToString().ToLowerInvariant(),
