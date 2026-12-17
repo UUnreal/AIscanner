@@ -83,6 +83,7 @@ public sealed partial class Skanner
             ("Leter etter AI som leverandører har lagt inn...", LeverandorAi),
             ("Ser etter ukjente AI-spor...", UkjenteSporSjekk),
             ("Ser i Windows' historikk etter AI som er brukt før...", WindowsHistorikk),
+            ("Sjekker forsvaret på PC-en...", Forsvaret),
         };
         // Alle sjekkene kjører samtidig. Fremdriften er antall ferdige sjekker.
         Tider.Clear();

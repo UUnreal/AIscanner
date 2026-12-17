@@ -152,6 +152,9 @@ AISkanner.Cli --yara regler.yar fil1 [fil2 …]
 
 Exit-kode: `0` = ingen funn, `1` = bare gule eller grønne funn, `2` = minst ett rødt funn.
 
+For mange PC-er (for eksempel med Intune) søker `AISkanner.exe --ut <mappe>` uten vindu og skriver én JSON-fil per PC
+i mappa IT velger. `AISkanner.exe --sla-sammen <mappe>` samler dem i én CSV. Se [IT-INFO.md](IT-INFO.md).
+
 ## Bygge selv
 
 Krever .NET 8 SDK. Den bygger også .NET Framework 4.8-programmet, også på Linux.

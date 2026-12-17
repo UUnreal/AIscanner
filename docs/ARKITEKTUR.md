@@ -107,6 +107,9 @@ testene kan kjøre på Linux. `Polyfills.cs` og `Plattform.cs` jevner ut forskje
 | `Engelsk.cs` + `engelsk.txt` | Oversetter skannerens tekster til engelsk. Stier og adresser røres ikke. |
 | `Monstre.cs` | Ferdig tolkede søkemønstre, så hvert mønster tolkes én gang. Bare i minnet. |
 | `Lisens.cs` | MIT-lisensen bakt inn i programmet (`--lisens`). |
+| `Forsvar.cs` | Forsvarssjekken i Teknisk visning (2.67): Defender, ASR, unntak, PowerShell-logging, 4688, Sysmon, brannmur, Smart App Control og LSA. Bare lesing. Et Defender-unntak der en AI ligger, blir rødt. |
+| `Kjede.cs` | «Hva den kan gjøre» per AI-agent og AI-server (2.67): kjører som, spør, verktøy, rekkevidde, land og oppstart, bygd bare av det søket har målt. |
+| `Flaate.cs` | Flåtemodus og grunnlinje (2.67): `--ut <mappe>` skriver én JSON per PC, `--sla-sammen <mappe>` lager én CSV. Grunnlinjen leses bare når administrator eier fila. Skriver bare når IT ber om det. |
 
 ## Et søk, steg for steg
 

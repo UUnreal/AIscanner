@@ -10,8 +10,8 @@ Bare siste versjon får sikkerhetsrettinger.
 
 | Versjon | Støttet |
 |---|---|
-| 2.66.x (GitHub og Microsoft Store) | Ja |
-| 2.65 og eldre | Nei |
+| Siste versjon på GitHub (2.67.x) og siste versjon i Microsoft Store | Ja |
+| Eldre versjoner | Nei |
 | 0.1–0.4 (PowerShell og .NET 8) | Nei, utgått |
 
 ## Melde fra om en sårbarhet
@@ -102,6 +102,7 @@ fila, kan regne ut ny sum.
 | Byggeløypa stopper ved hemmeligheter i historikken (gitleaks), funn fra Semgrep, sårbare biblioteker, XSS i programvinduet og GitHub Actions som ikke er låst til commit. | `bygg.yml`, `tests/xss/xss.js` |
 | Nettsiden laster ingen kode fra andre domener og har Content-Security-Policy. | `docs/` |
 | Svar fra lokale porter er begrenset til 4 MB. | `Sanntid.cs` |
+| Flåtemodus (2.67) skriver bare når IT kjører `--ut` eller `--sla-sammen`, og bare til mappa IT oppgir. Grunnlinjen brukes bare når fila eies av administrator, så en vanlig bruker ikke kan skjule endringer. | `Flaate.cs` |
 | Live datatrafikk (2.66) leser de samme TCP-tabellene og målingene hvert sekund mens vinduet er åpent. Land kommer fra den innebygde tabellen, uten oppslag på nett. Ingenting lagres. | `Lytting.cs`, `Trafikk.cs` |
 | Store-pakken ber bare om `runFullTrust`. Byggeløypa stopper hvis den ber om mer, og pakken må bestå Windows App Certification Kit. | `msix/AppxManifest.xml`, `bygg.yml` |
 | Utgitte versjoner er låst og kan ikke endres. Taggen lages bare av utgivelsesjobben, på commiten som ble bygd. | `bygg.yml` |
@@ -112,7 +113,7 @@ fila, kan regne ut ny sum.
 
 ## Kjente svakheter
 
-Disse er kjent og ikke rettet i 2.66.0.
+Disse er kjent og ikke rettet i 2.67.0.
 
 1. **Exe-fila fra GitHub er ikke signert.** Windows og EDR kan ikke vite at fila kommer fra prosjektet, og en falsk
    `AISkanner.exe` eller DLL i samme mappe kan ikke oppdages. Bruk Store-utgaven, som Microsoft signerer. Brukes
