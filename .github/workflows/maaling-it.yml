@@ -1,0 +1,69 @@
+name: Maaling IT-sjekk
+
+# Midlertidig måling på arbeidsgren (merges ikke): hva kan leses om forsvar og rettigheter
+# som vanlig bruker, admin uten heving (slik Store-appen kjører) og admin med heving.
+on:
+  push:
+    branches: ['claude/project-thread-agbe1j']
+    paths: ['tests/maaling/**', '.github/workflows/maaling-it.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  maal:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - name: Lag testbrukere og kjør i fire roller
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory C:\maaling -Force | Out-Null
+          Copy-Item tests\maaling\it-sjekk.ps1 C:\maaling\
+          icacls C:\maaling /grant '*S-1-1-0:(OI)(CI)M' | Out-Null
+          # Hevet "agent" som de andre rollene prøver å se rettighetene til
+          Copy-Item "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" C:\maaling\maaleagent.exe
+          Start-Process C:\maaling\maaleagent.exe -ArgumentList '-NoProfile','-Command','Start-Sleep 900' -WindowStyle Hidden
+          $pw = -join ((48..57 + 65..90 + 97..122) | Get-Random -Count 20) + '!a1'
+          Write-Host "::add-mask::$pw"
+          $sp = ConvertTo-SecureString $pw -AsPlainText -Force
+          New-LocalUser malbruker -Password $sp -PasswordNeverExpires | Out-Null
+          New-LocalUser maladmin -Password $sp -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember Administrators maladmin
+          # Vanlig bruker må få lov til å logge på som planlagt oppgave
+          $sid = (Get-LocalUser malbruker).SID.Value
+          secedit /export /cfg C:\maaling\s.inf /areas USER_RIGHTS | Out-Null
+          (Get-Content C:\maaling\s.inf) -replace '^(SeBatchLogonRight = .*)$', "`$1,*$sid" | Set-Content C:\maaling\s.inf
+          secedit /configure /db C:\maaling\s.sdb /cfg C:\maaling\s.inf /areas USER_RIGHTS | Out-Null
+          $roller = @(
+            @{ n = 'bruker'; u = 'malbruker'; l = 'Limited' },
+            @{ n = 'admin-uhevet'; u = 'maladmin'; l = 'Limited' },
+            @{ n = 'admin-hevet'; u = 'maladmin'; l = 'Highest' })
+          foreach ($ro in $roller) {
+            $ut = "C:\maaling\$($ro.n).json"
+            $a = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\maaling\it-sjekk.ps1 -Ut $ut"
+            $p = New-ScheduledTaskPrincipal -UserId $ro.u -LogonType Password -RunLevel $ro.l
+            Register-ScheduledTask "maal-$($ro.n)" -Action $a -Principal $p -Password $pw -User $ro.u | Out-Null
+            Start-ScheduledTask "maal-$($ro.n)"
+            $t = 0; while (-not (Test-Path $ut) -and $t -lt 180) { Start-Sleep 2; $t += 2 }
+            if (-not (Test-Path $ut)) { Write-Host "::warning::$($ro.n) ga ingen fil (oppgave: $((Get-ScheduledTaskInfo "maal-$($ro.n)").LastTaskResult))" }
+          }
+          # Runnerens egen konto (hevet admin, slik CI ellers kjører)
+          powershell -NoProfile -ExecutionPolicy Bypass -File C:\maaling\it-sjekk.ps1 -Ut C:\maaling\runner.json
+      - name: Tabell
+        if: always()
+        shell: powershell
+        run: |
+          $navn = 'bruker','admin-uhevet','admin-hevet','runner'
+          $d = @{}; foreach ($n in $navn) { $f = "C:\maaling\$n.json"; if (Test-Path $f) { $d[$n] = Get-Content $f -Raw | ConvertFrom-Json } }
+          $nokler = ($d.Values | ForEach-Object { $_.PSObject.Properties.Name }) | Select-Object -Unique
+          $linjer = @("| Sjekk | " + ($navn -join ' | ') + " |", "|---|" + (($navn | ForEach-Object { '---' }) -join '|') + "|")
+          foreach ($k in $nokler) {
+            $celler = foreach ($n in $navn) { $x = $d[$n].$k; if (-not $x) { '–' } elseif ($x.ok) { "OK: $($x.verdi)" } else { "NEI: $($x.verdi)" } }
+            $linjer += "| $k | " + (($celler | ForEach-Object { ($_ -replace '\|','/').Substring(0, [Math]::Min(90, $_.Length)) }) -join ' | ') + " |"
+          }
+          $linjer | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $linjer | ForEach-Object { Write-Host "TAB $_" }
