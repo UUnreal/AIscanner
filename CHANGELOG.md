@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+### Endret
+- Dokumentasjonen oppdatert til 2.67.0: byggeløypa, Store-pakken og testlaben forklart steg for steg i ARKITEKTUR,
+  alle kodefiler beskrevet, støttet versjon og signering rettet i SECURITY, README og CODE_SIGNING, vedtak siden
+  20.11 i STYRING, og ny port «Dokumentasjon» i feilsjekken før hver utgivelse. Lenkene nederst i CHANGELOG pekte på
+  et repo som ikke finnes og er fjernet.
+
 ## [2.67.0] - 2026-12-17
 
 ### Lagt til
@@ -398,6 +404,10 @@ Aldri utgitt som exe: taggen v2.60.9 ble laget før denne rettingen var merget, 
 ### Fjernet
 
 - Ubrukt kode: stiler og konstanter fra det gamle utseendet, og en ubrukt struktur i rålesingen av NTFS.
+
+## [2.60.1] - 2026-11-29
+
+Aldri utgitt som exe: utgivelsen v2.60.1 ble laget uten filer, og taggen er låst. Samme kode ble utgitt som 2.60.2, og endringene står der.
 
 ## [2.60.0] - 2026-11-29
 
@@ -2227,22 +2237,4 @@ PowerShell-prototype. Utgått.
 - Risikoregler i en egen fil som kan redigeres.
 - Valgfri sjekk av kjente sårbarheter mot NVD. Den sender bare produktnavnet.
 
-[Ikke utgitt]: https://github.com/OWNER/ai-skanner/compare/v2.13.1...HEAD
-[2.13.1]: https://github.com/OWNER/ai-skanner/compare/v2.13.0...v2.13.1
-[2.13.0]: https://github.com/OWNER/ai-skanner/compare/v2.12.0...v2.13.0
-[2.12.0]: https://github.com/OWNER/ai-skanner/compare/v2.11.0...v2.12.0
-[2.11.0]: https://github.com/OWNER/ai-skanner/compare/v2.10.0...v2.11.0
-[2.10.0]: https://github.com/OWNER/ai-skanner/compare/v2.9.1...v2.10.0
-[2.9.1]: https://github.com/OWNER/ai-skanner/compare/v2.9.0...v2.9.1
-[2.9.0]: https://github.com/OWNER/ai-skanner/compare/v2.8.0...v2.9.0
-[2.8.0]: https://github.com/OWNER/ai-skanner/compare/v2.7.0...v2.8.0
-[2.7.0]: https://github.com/OWNER/ai-skanner/compare/v2.6.0...v2.7.0
-[2.6.0]: https://github.com/OWNER/ai-skanner/compare/v2.5.0...v2.6.0
-[2.5.0]: https://github.com/OWNER/ai-skanner/compare/v2.4.0...v2.5.0
-[2.4.0]: https://github.com/OWNER/ai-skanner/compare/v2.3.0...v2.4.0
-[2.3.0]: https://github.com/OWNER/ai-skanner/compare/v2.2.0...v2.3.0
-[2.2.0]: https://github.com/OWNER/ai-skanner/compare/v2.1.0...v2.2.0
-[2.1.0]: https://github.com/OWNER/ai-skanner/compare/v2.0.0...v2.1.0
-[2.0.0]: https://github.com/OWNER/ai-skanner/compare/v0.4.0...v2.0.0
-[0.4.0]: https://github.com/OWNER/ai-skanner/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/OWNER/ai-skanner/releases/tag/v0.3.0
+[Ikke utgitt]: https://github.com/UUnreal/AIscanner/compare/v2.66.0...HEAD

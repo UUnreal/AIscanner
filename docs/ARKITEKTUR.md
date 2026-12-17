@@ -16,7 +16,8 @@ Disse prinsippene styrer alle valg i koden. En endring som bryter dem, må begru
 5. **Bare målte data.** Datamengde og land kommer fra Windows' egne tabeller, ikke fra anslag.
 6. **Lite og raskt.** Byggeløypa stopper over 10 MB. Bare .NET Framework 4.8, `winsqlite3.dll` og WebView2,
    som alle følger med Windows. Ingen innebygd kjøretid, ingen libyara.
-7. **Én skjerm.** Brukerflaten har én knapp og én tabell, uten rulling og uten råd.
+7. **Én skjerm.** Brukerflaten har én knapp for søket og viser resultatet som fliser, uten rulling og uten råd.
+   Detaljene ligger ett klikk unna.
 
 ## Prosjekter
 
@@ -28,7 +29,11 @@ AISkanner.sln
 │   └── ikon.ico          Programikonet (16–256 px), tegnet fra docs/favicon.svg. Bygget inn i exe og vindu.
 ├── src/AISkanner.Cli/    Kommandolinje (net8.0). JSON/tekst, exit-kode, testverktøy.
 ├── tests/yara/           Testregler og testfiler for YARA-motoren.
-└── verktoy/              Python-skript: IP-landtabell, YARA-sammenligning.
+├── tests/xss/            XSS-test av vinduet (Playwright): hvert felt får skript som innhold.
+├── tests/testlab/        Testlaben: lab.ps1, fasit.json og skript som henter modeller og lager farlige testfiler.
+├── msix/                 Store-pakken: AppxManifest.xml og ikonene (Assets/).
+├── .github/workflows/    bygg.yml (bygg, test, Store, sikkerhet, utgivelse) og testlab.yml.
+└── verktoy/              Python-skript: IP-landtabell, IP-eier, kart, YARA-sammenligning.
 ```
 
 `AISkanner.Core` bygges for to rammeverk. `net48` er det som sendes ut. `net8.0` finnes bare for at kommandolinjen og
@@ -50,7 +55,7 @@ testene kan kjøre på Linux. `Polyfills.cs` og `Plattform.cs` jevner ut forskje
 | `NettEtw.cs` | UDP per program (QUIC, STUN, DNS) fra Kernel-Network, via `EtwOkt`. |
 | `Nettverkvisning.cs` | «Nettverk» (live): hvilke programmer som snakker med AI-tjenester nå, per sekund. Bare i minnet. |
 | `Prosesstre.cs` | Hvem som startet en prosess (Toolhelp), signatur, filinfo og starttid. Skannerens egne prosesser. |
-| `Lytting.cs` | Lyttevindu under søket og «Følg med» (live per mottaker: land, vert, forbindelser, datamengde). Bare i minnet. |
+| `Lytting.cs` | Lyttevindu under søket, og live datatrafikk etter søket (2.66): hvert funn med programmer på PC-en følges hvert sekund mens vinduet er åpent, med land, vert, forbindelser og (som administrator) sendt og mottatt. Danner flyten «Hvor dataene går nå». Minst 5 MB ut fra én AI i lyttevinduet gir rødt. Bare i minnet. |
 | `Kart.cs` | Kartet i Datagrunnlag: steder fra `Tilgangslogg` og diskgjennomgangen som et tre med antall, størrelse, utfall og funn. Bare i minnet. |
 | `Kontroll.cs` | Kontrollmodus (`--kontroll`): falske spor i en midlertidig mappe, sjekker at hver alarm slår ut, sletter mappa. |
 | `UkjenteSpor.cs` | Ukjente AI-spor: MCP-oppsett med tilgangskart (`McpTilganger`), «godkjenn alt», serverlogger, agentøkter (bare metadata), skript med AI-nøkkel, dårlige pakkeversjoner. Alle røde. |
@@ -73,6 +78,38 @@ testene kan kjøre på Linux. `Polyfills.cs` og `Plattform.cs` jevner ut forskje
 | `Oversikt.cs` | Kort navn, kort lokasjon og stikkord på tre ord for tabellen og rapporten. |
 | `Rapport.cs` | Tekstrapport (UTF-8 med BOM) og JSON. |
 | `ProsessSti.cs` | Filsti for en prosess med minst mulig tilgang. |
+| `Sjekker.cs` | Resultatet av hver sjekk («Sjekket» i Funn) og lyttende porter som hører til AI-servere. Åpen mot nettet blir advarsel. |
+| `Sammenslaing.cs` | Slår svake spor etter samme ukjente program sammen til ett «Ukjent AI»-funn. Kjente produkter slås aldri sammen. |
+| `Kortlivede.cs` | Programmer som startet og stoppet mens søket lyttet. Samme regler som for prosesser som kjører. |
+| `Gpu.cs` | Hvor mye hver prosess bruker GPU og NPU til beregning nå, fra Windows' ytelsestellere. Bare tall. |
+| `Enhet.cs` | PC-ens egen IP og MAC på kortet med standard gateway. |
+| `AiAdresser.cs` | Forbindelser til kjente AI-tjenester, bare fra DNS-bufferen. IP-treff bare når nettleseren selv kjenner tjenesten. |
+| `NettProtokoll.cs` | Hva en port og adresse betyr (QUIC, WebRTC, DNS, kryptert DNS, lokale AI-servere). Kobler aldri til noe. |
+| `IpEier.cs` | ASN og firma for en IP, fra innebygde offentlige rutetabeller. Ingen IP sendes ut. |
+| `Brannmurlogg.cs` | Windows-brannmurens logg (hvis IT har slått den på): linjer til adresser kjente AI-tjenester har nå. Siste 16 MB. |
+| `Tunneler.cs` | AI som kan nås utenfra: tunnelprogrammer (ngrok, cloudflared, frp), `netsh portproxy` og brannmurregler. Nøkkellinjer tolkes aldri. |
+| `A2a.cs` | A2A-agentkort (`/.well-known/agent-card.json`): navn, ferdigheter og adresse. |
+| `Beholdere.cs` | Docker (lesende spørringer til motoren, bare når den kjører) og WSL (bare når Linux kjører). Starter aldri noe. |
+| `Avhengigheter.cs` | Avhengighetsfiler i prosjekter (Python, npm, .NET): bare pakkenavn, sammenlignet med `regler.json`. |
+| `OfficeTillegg.cs` | AI-tillegg i Word, Excel, Outlook og PowerPoint (COM og nettbaserte), og AccessVBOM sammen med en agent. |
+| `Nettleserfinner.cs` | Finner alle Chromium- og Firefox-nettlesere, også ukjente, og AI-innstillingene i dem. |
+| `Nettleserbro.cs` | Native Messaging-broer mellom utvidelser og PC-en, og utvidelser IT tvinger inn. |
+| `Fastvare.cs` | WPBT-tabellen i fastvaren og tjenester/drivere endret siste 7 dager, sjekket mot AI-reglene. |
+| `Antivirus.cs` | Om Defender stoppet noe av skanneren under søket (hendelseslogg 1116–1123). |
+| `Admintilgang.cs` | Som administrator: `SeBackupPrivilege` brukes bare til lesing av låste mapper og filhoder. |
+| `Raafil.cs` | Leser en låst fil rett fra disken som administrator (samme klynger, ingen skyggekopi, ingenting skrives). |
+| `Ese.cs`, `Srum.cs` | Egen leser for ESE-databaser, og SRUM: hvor mye hvert program har sendt og mottatt de siste 30–60 dagene. |
+| `Rammeverk.cs` | Knytter funn til OWASP LLM Top 10, OWASP Agentic Top 10 og MITRE ATLAS, bare ut fra det funnet viser. |
+| `Katalog.cs` | Regelkatalogen: hver regel med id, kilde, positiv og negativ test. Brukes av `--kontroll`. |
+| `KontrollAngrep.cs`, `KontrollModeller.cs` | Kontroll av angrepsreglene (ATR, SigmaHQ, ATLAS) og av modellgjenkjenningen, med små testfiler i en midlertidig mappe. |
+| `Kategoristatus.cs` | Status per kategori i dekningskartet A–T (skannet, delvis, ikke skannet, nektet, tidsgrense, ikke støttet). |
+| `Revisjon.cs` | Revisjonslogg og datagrunnlag: hva søket leste, med hvilke regler, og hva det ikke fikk lest. Aldri innhold. |
+| `Engelsk.cs` + `engelsk.txt` | Oversetter skannerens tekster til engelsk. Stier og adresser røres ikke. |
+| `Monstre.cs` | Ferdig tolkede søkemønstre, så hvert mønster tolkes én gang. Bare i minnet. |
+| `Lisens.cs` | MIT-lisensen bakt inn i programmet (`--lisens`). |
+| `Forsvar.cs` | Forsvarssjekken i Teknisk visning (2.67): Defender, ASR, unntak, PowerShell-logging, 4688, Sysmon, brannmur, Smart App Control og LSA. Bare lesing. Et Defender-unntak der en AI ligger, blir rødt. |
+| `Kjede.cs` | «Hva den kan gjøre» per AI-agent og AI-server (2.67): kjører som, spør, verktøy, rekkevidde, land og oppstart, bygd bare av det søket har målt. |
+| `Flaate.cs` | Flåtemodus og grunnlinje (2.67): `--ut <mappe>` skriver én JSON per PC, `--sla-sammen <mappe>` lager én CSV. Grunnlinjen leses bare når administrator eier fila. Skriver bare når IT ber om det. |
 
 ## Et søk, steg for steg
 
@@ -240,6 +277,43 @@ Siden kan også åpnes i en vanlig nettleser. Da brukes eksempeldata (`demo()`),
 - Filgjennomgangen stopper etter 45 s, leverandørsøket etter 40 s.
 - Bare filer over 20 MB får lest de første 64 bytene. Skyfiler i OneDrive hoppes over, så ingenting lastes ned.
 - Rapporten viser total søketid og de tregeste sjekkene.
+
+## Bygg, test og utgivelse
+
+Alt bygges og testes i GitHub Actions. Ingenting bygges for hånd. Regelen er: PR med grønn CI → squash-merge →
+grønn main → utgivelse med «Run workflow». Hele feilsjekken før utgivelse står i [STYRING.md §5](../STYRING.md#5-feilsjekk-før-hver-utgivelse).
+
+### `bygg.yml`
+
+Kjører på hver PR, hver push til main og for hånd («Run workflow»).
+
+| Jobb | Maskin | Hva den gjør | Stopper når |
+|---|---|---|---|
+| `bygg` | Windows | `dotnet build`, sårbare pakker (`dotnet list package --vulnerable --include-transitive`), røyktest med kommandolinjen, sjekk av at bare 2 steder i koden starter prosesser, `--vakttest` (falsk AI-agent), `--selvtest`, `--kontroll`, `dotnet publish`, sjekk av mappa, `--lastetest` på en kopi merket «fra Internett», `--vindutest` i mørk modus (kald og varm start, skjermbilde), størrelse og SHA-256 | Feil i noen av stegene, mer enn én exe, en `.config`, en DLL ved siden av exe-fila, eller over 10 MB |
+| `store` | Windows | Lager MSIX av den samme `AISkanner.exe` med `msix/AppxManifest.xml` (versjonen fra `Directory.Build.props`). Signerer en testkopi med et engangssertifikat, kjører Windows App Certification Kit (WACK), installerer pakken og kjører `--lastetest` i den. Laster opp `AISkanner-store` (pakken og WACK-rapporten) | Pakken ber om mer enn `runFullTrust`, WACK består ikke, eller pakken ikke starter |
+| `ytelse` | Windows | Måler vanlig og fullt søk som administrator (`--ytelse`), tid per sjekk som merknad | Søket feiler |
+| `sikkerhet` | Linux | gitleaks i hele historikken (fast versjon og sjekksum), Semgrep (C#, arbeidsflyter, HTML, JS, hemmeligheter, fast regelversjon), XSS-test av vinduet | Ethvert funn |
+| `signering` | Windows | Bare ved utgivelse. SignPath-steget hoppes over så lenge det ikke er satt opp. Lager `SHA256.txt` | Ugyldig signatur når signering er på |
+| `utgivelse` | Linux | Bare «Run workflow» på main. Lager taggen `vX.Y.Z` på commiten som ble bygd, et utkast med `AISkanner.exe` og `SHA256.txt` og teksten fra CHANGELOG, publiserer og merker som siste | Versjonen er ikke X.Y.Z, ikke main, CHANGELOG eller `Directory.Build.props` mangler versjonen, en `.config` finnes, eller taggen eller releasen finnes fra før |
+
+Utgitte versjoner er låst (immutable releases) og kan aldri endres. En feil krever et nytt versjonsnummer.
+Versjonstaggene er låst av en regel i repoet, så bare utgivelsesjobben lager dem.
+
+### Microsoft Store
+
+Store-pakken er den samme `AISkanner.exe` i en MSIX. Partner Center får den usignerte pakken fra `AISkanner-store`,
+og Microsoft signerer den. Pakken ber bare om `runFullTrust`, ingen nettverk og ingen andre tilganger. Store-utgaven
+kjører som vanlig bruker og kan ikke starte seg selv som administrator. Begrunnelsen for `runFullTrust` sendes med i
+Partner Center. Identiteten (navn, utgiver) står i `msix/AppxManifest.xml` og må aldri endres.
+
+### `testlab.yml`
+
+En ren Windows-maskin får ekte AI installert (Ollama, llama.cpp, Python med transformers, AI-agenter fra npm, WSL) og
+mange ekte modeller fra Hugging Face og Ollama. Skanneren kjøres før og etter. Laben blir rød når noe i
+`tests/testlab/fasit.json` mangler eller har feil nivå eller farge, når den rene maskinen gir et gult, rødt eller
+ukjent AI-funn, eller når søket tar over 15 minutter. Den kjører på hver PR som rører `src/` eller laben, hver natt og
+for hånd. Det laben ikke kan teste (Windows 11-funksjoner for agenter, ekte GPU og NPU, Recall), står som «ikke testet»
+i CHANGELOG.
 
 ## Hvorfor det er bygget slik
 
