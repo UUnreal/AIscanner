@@ -510,6 +510,7 @@ public sealed class Hovedvindu : Form
                 lokasjon = T(Oversikt.Lokasjon(f)),
                 type = T(f.Type),
                 grunn = T(f.RisikoGrunn),
+                kan = f.Kan.Select(k => new { ledd = T(k.Navn), tekst = T(k.Tekst), niva = k.Niva, kilde = T(k.Kilde) }),
                 // Kjent risiko (OWASP, MITRE ATLAS) ut fra det funnet viser. Kodene er like på norsk og engelsk
                 rammeverk = Rammeverk.For(f) is { Count: > 0 } rv ? new { kort = Rammeverk.Kort(rv), alle = rv } : null,
                 kommerFra = f.OpprinnelseLand == null ? null : T(IpLand.Navn(f.OpprinnelseLand)),

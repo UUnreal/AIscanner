@@ -265,6 +265,7 @@ public sealed partial class Skanner
         var kart = new Dictionary<string, int>();
         foreach (var s in servere.GroupBy(x => x.Navn).Select(g => g.First()))
         {
+            lock (f) if (!f.Verktoy.Contains(s.Navn)) f.Verktoy.Add(s.Navn);
             var grunner = new List<string>();
             var hele = $"{s.Kommando} {s.Argument}";
             if (s.Kommando != null && Regex.IsMatch(s.Kommando, @"\\(Temp|Downloads|Nedlastinger)\\|\\ProgramData\\|/tmp/", RegexOptions.IgnoreCase)) grunner.Add("starter et program fra Temp, Nedlastinger eller ProgramData");
