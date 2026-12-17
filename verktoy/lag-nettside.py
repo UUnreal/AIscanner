@@ -16,6 +16,8 @@ SPRAK = {
                beskrivelse="Free Windows tool that finds AI agents, MCP servers, local AI models and shadow AI on your PC, and shows where the data goes. Read-only, stores nothing.",
                bildetekst="FindHiddenAI shows the AI on your PC and where the data goes."),
 }
+# Semgreps «missing-integrity» treffer alle <link> med full adresse. Disse laster ingenting, de bare peker ut adressene.
+LENKE = "<!-- nosemgrep -->"
 
 
 def seo(l):
@@ -34,10 +36,10 @@ def seo(l):
         "<!-- seo -->",
         f"<title>{s['tittel']}</title>",
         f'<meta name="description" content="{s["beskrivelse"]}">',
-        f'<link rel="canonical" href="{s["url"]}">',
-        f'<link rel="alternate" hreflang="no" href="{SPRAK["no"]["url"]}">',
-        f'<link rel="alternate" hreflang="en" href="{SPRAK["en"]["url"]}">',
-        f'<link rel="alternate" hreflang="x-default" href="{SPRAK["en"]["url"]}">',
+        f'<link rel="canonical" href="{s["url"]}"> {LENKE}',
+        f'<link rel="alternate" hreflang="no" href="{SPRAK["no"]["url"]}"> {LENKE}',
+        f'<link rel="alternate" hreflang="en" href="{SPRAK["en"]["url"]}"> {LENKE}',
+        f'<link rel="alternate" hreflang="x-default" href="{SPRAK["en"]["url"]}"> {LENKE}',
         '<meta property="og:type" content="website">',
         '<meta property="og:site_name" content="FindHiddenAI">',
         f'<meta property="og:title" content="{s["tittel"]}">',
