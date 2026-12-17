@@ -64,6 +64,21 @@
     </ItemGroup>
     <Error Condition="!Exists('$(NuGetPackageRoot)microsoft.web.webview2/1.0.2903.40/runtimes/win-x64/native/WebView2Loader.dll')" Text="Fant ikke WebView2Loader.dll" />
   </Target>
+  <!--
+    Versjonen i programmets manifest følger <Version> i src/Directory.Build.props, så den aldri blir hengende etter.
+    app.manifest har 0.0.0.0; en kopi med riktig versjon skrives til obj/ og bygges inn. Byggeløypa sjekker exe-fila.
+  -->
+  <Target Name="ManifestVersjon" BeforeTargets="_SetEmbeddedWin32ManifestProperties">
+    <PropertyGroup>
+      <ManifestUt>$(IntermediateOutputPath)app.manifest</ManifestUt>
+      <ManifestTekst>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/app.manifest').Replace('version="0.0.0.0"', 'version="$(Version).0"'))</ManifestTekst>
+    </PropertyGroup>
+    <Error Condition="!$(ManifestTekst.Contains('version=&quot;$(Version).0&quot;'))" Text="Fant ikke version=&quot;0.0.0.0&quot; i app.manifest" />
+    <WriteLinesToFile File="$(ManifestUt)" Lines="$([MSBuild]::Escape($(ManifestTekst)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <PropertyGroup>
+      <ApplicationManifest>$(ManifestUt)</ApplicationManifest>
+    </PropertyGroup>
+  </Target>
   <Target Name="FjernUbrukt" AfterTargets="Publish">
     <ItemGroup><Innbakt Include="$(PublishDir)*.dll;$(PublishDir)runtimes/**" /></ItemGroup>
     <Delete Files="@(Innbakt)" />
