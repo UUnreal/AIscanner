@@ -105,6 +105,7 @@ public sealed partial class Skanner
         {
             var (navn, system, utenProfil) = KontoFor(konto);
             f.Detalj($"{hva} kjører som {navn}{(hoyeste ? " med høyeste rettigheter" : "")}");
+            lock (f) { f.Konto ??= navn; if (system) f.SomAdmin = true; }
             if (system) f.Merknad($"{hva} kjører som Windows' systemkonto, med full tilgang til hele PC-en.");
             else if (hoyeste) f.Merknad($"{hva} ber om høyeste rettigheter kontoen har (administrator hvis kontoen er det).");
             if (utenProfil) f.Merknad($"Mulig eierløs: {hva.ToLowerInvariant()} kjører som en konto uten brukerprofil på PC-en ({navn}). Kan være en slettet konto.");
@@ -149,6 +150,7 @@ public sealed partial class Skanner
         if (sha != null) deler.Add($"SHA-256 {sha}");
         if (deler.Count > 0) f.Detalj($"PID {pid}: {string.Join(" · ", deler)}");
         if (admin == true) f.Merknad("Kjører som administrator.");
+        if (konto != null) lock (f) { f.Konto = konto; f.SomAdmin = admin == true || f.SomAdmin == true; }
     }
 
     /// <summary>

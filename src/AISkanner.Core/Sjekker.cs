@@ -173,6 +173,7 @@ public sealed partial class Skanner
         var forsvar = Forsvarsoppsett.ToList();
         UnntakMotFunn(forsvar, funn);
         l.AddRange(forsvar.Select(x => new Sjekkstatus("Forsvar: " + x.Navn, x.Tekst, x.Niva, x.Linjer)));
+        LagKjeder(funn);
         Sjekker = l;
     }
 }

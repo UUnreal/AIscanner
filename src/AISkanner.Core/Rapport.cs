@@ -194,6 +194,7 @@ public static class Rapport
             navn = f.Navn, gruppe = f.Gruppe, kort = f.Kort, kategori = f.Kategori, enkelt = f.Enkelt, hvorfor = f.Hvorfor, punkt = Oversikt.Punkt(f), lokasjon = Oversikt.Lokasjon(f), type = f.Type, kommerFra = f.Opprinnelse, kommerFraLand = f.OpprinnelseLand, versjon = f.Versjon, versjonKilde = f.VersjonKilde,
             status = Oversikt.Status(f), tilstander = Oversikt.Tilstander(f), bevisniva = Oversikt.Bevis(f), eniva = f.Eniva, rolle = f.Rolle, igjen = f.Igjen, bevistype = f.Bevistype, drift = f.Drift, begrensning = f.Begrensning, opphavKilde = f.OpphavKilde, spor = f.Spor, godkjenning = f.Godkjenning,
             senderTil = Risikoregler.SenderTil(f), risikoGrunn = f.RisikoGrunn,
+            kan = f.Kan.Select(k => new { ledd = k.Navn, tekst = k.Tekst, niva = k.Niva, kilde = k.Kilde }),
             // Nettleserfunn er med, som i tekstrapporten: AI-domene, nettleser og profil, antall besøk, første og siste gang.
             // Aldri hele adresser eller sidetitler: de leses aldri inn i minnet som funn.
             forst = f.Forst, sist = f.Sist,

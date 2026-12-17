@@ -76,6 +76,13 @@ public sealed class Funn
     public string? RisikoGrunn { get; set; }
     /// <summary>Land (to bokstaver) dataene går til, utenom målte forbindelser: tjenester Windows har slått opp nylig.</summary>
     public List<string> SenderTil { get; } = new();
+    /// <summary>Kontoen funnet kjører som (prosess, tjeneste eller oppgave), og om den har administrator. Null = ikke målt.</summary>
+    public string? Konto { get; set; }
+    public bool? SomAdmin { get; set; }
+    /// <summary>Navn på MCP-servere (verktøy) i et MCP-funn. Brukes i «Hva den kan gjøre».</summary>
+    public List<string> Verktoy { get; } = new();
+    /// <summary>«Hva den kan gjøre»: ledd for ledd, regnet ut til slutt i søket.</summary>
+    public List<Ledd> Kan { get; set; } = new();
     /// <summary>Tjenestens adresse nå (skannerens eget oppslag, med land og eier fra OSINT). Ikke sett under søket, ikke bevis for bruk.</summary>
     public List<string> Oppslag { get; } = new();
     private int _modeller;

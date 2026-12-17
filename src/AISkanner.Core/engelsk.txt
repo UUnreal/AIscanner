@@ -1786,3 +1786,36 @@ av (normalt på jobb-PC med egne regler fra IT)|off (normal on work PCs with the
 ~^Defender ser bort fra stedet der (\d+) AI ligger$|Defender ignores the location of $1 AI
 ingen unntak|no exclusions
 ~^(\d+) unntak, ingen dekker AI som ble funnet$|$1 exclusions, none cover AI that was found
+# ---------- Hva den kan gjøre (Kjede.cs) ----------
+Hva den kan gjøre|What it can do
+~^Kjører som$|Runs as
+Spør før den gjør noe|Asks before acting
+~^Verktøy$|Tools
+~^Kan nå$|Can reach
+~^Sender til$|Sends to
+~^Starter selv$|Starts by itself
+~^ikke målt$|not measured
+kontoen kan bare leses mens den kjører|the account can only be read while it runs
+~^(.+), som administrator$|$1, as administrator
+~^(.+), vanlig bruker$|$1, standard user
+~^prosessens tilgangsbillett$|the process's access token
+ikke sett «godkjenn alt»|no «approve all» seen
+oppsett og kommandolinje sjekket|settings and command line checked
+~^ingen MCP\-servere funnet$|no MCP servers found
+~^agentens oppsett sjekket$|the agent's settings checked
+~^(\d+) MCP-servere?: (.+)$|$1 MCP server(s): $2
+~^agentens MCP\-oppsett$|the agent's MCP settings
+~^følger av kontoen$|follows from the account
+~^hele PC\-en$|the whole PC
+~^følger av administrator$|follows from administrator
+~^det (.+) kan åpne$|what $1 can open
+~^åpen mot nettverket$|open to the network
+~^målt under søket$|measured during the scan
+tjenestens land, ikke sett sende under søket|the service's country, not seen sending during the scan
+~^lokalt$|local
+~^ikke sett$|not seen
+ingen trafikk målt under søket|no traffic measured during the scan
+~^ja$|yes
+~^nei$|no
+oppstart, oppgaver og tjenester sjekket|startup, tasks and services checked
+Windows-tjeneste|Windows service

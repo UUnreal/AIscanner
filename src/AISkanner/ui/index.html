@@ -124,6 +124,10 @@
   .fordeling button:hover { background: var(--flate2, rgba(127,127,127,.12)); }
   .fordeling button.valgt { background: var(--flate2, rgba(127,127,127,.18)); box-shadow: inset 0 0 0 1px var(--kant, rgba(127,127,127,.35)); }
   .fordeling button.av { opacity: .6; }
+  .kjede { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; font: var(--t12); counter-reset: ledd; }
+  .kjede > li { counter-increment: ledd; padding: 8px 10px; border-radius: 10px; border-left: 3px solid var(--gronn); background: var(--fyll); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-width: 0; }
+  .kjede > li::before { content: none; } .kjede > li.n1 { border-left-color: var(--gul); } .kjede > li.n2 { border-left-color: var(--rod); } .kjede > li.nx { border-left-color: var(--linje2); }
+  .kjede > li > * { align-self: stretch; text-align: left; margin: 0; } .kjede small { color: var(--dempet); } .kjede small::before { content: counter(ledd) ". "; } .kjede b { font-weight: 600; overflow-wrap: anywhere; } .kjede li.n2 b { color: var(--rod-tekst); } .kjede span { color: var(--dempet); overflow-wrap: anywhere; }
   .sjekkStripe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 2px; font: var(--t12); }
   .sjekkStripe:empty, .sjekkStripe[hidden] { display: none; }
   .sjTittel { color: var(--dempet); font-weight: 600; margin-right: 2px; }
@@ -1861,6 +1865,7 @@ return `<li class="api ${kl}" title="${esc(st)}"><span><b>${esc(navn)}</b> ${esc
         <div class="flis2"><small>${L("Sender data til", "Sends data to")}</small>${sendt}${f.folgbar && folg[f.id] ? `<div class="liten live" data-live="${f.id}" data-kort="1">${liveTekst(f.id, true)}</div>` : ""}</div>
       </div>
       ${f.grunn || f.kort ? `<h3>${L(`Hvorfor ${merke(f.risiko).toLowerCase()}`, `Why ${merke(f.risiko).toLowerCase()}`)}</h3><div class="grunn">${esc(f.grunn || f.kort)}</div>` : ""}
+      ${visning === "admin" && (f.kan || []).length ? `<h3>${L("Hva den kan gjøre", "What it can do")}</h3><ol class="kjede">${f.kan.map(k => `<li class="n${k.niva < 0 ? "x" : k.niva}"><small>${esc(k.ledd)}</small><b>${esc(k.tekst)}</b>${k.kilde ? `<span>${esc(k.kilde)}</span>` : ""}</li>`).join("")}</ol>` : ""}
       ${f.folgbar && folg[f.id] ? `<div class="folg"><h3><i class="puls"></i>${L("Live nå", "Live now")}</h3><div id="folgGraf">${folgGraf(f.id)}</div>${folg[f.id].p.length && !folg[f.id].admin ? `<div class="folgAdmin"><span>${L("Som bruker viser Windows bare forbindelsene. Mengden, og regelen «mye data ut», krever administrator. Lagres ikke.", "As a normal user Windows only shows the connections. The volume, and the «a lot of data out» rule, require administrator. Not saved.")}</span>${pakke ? "" : `<button type="button" id="folgAdmin">${L("Vis datamengde", "Show data volume")}</button>`}</div>` : ""}</div>` : ""}
       ${ident.length ? `<h3>${identTittel}</h3><ul>${(visIdent ? ident : ident.slice(0, 1)).map(identLinje).join("")}${ident.length > 1 ? `<li class="ident vis2"><button class="apne" id="identKnapp">${visIdent ? L("Færre detaljer", "Fewer details") : `${L("Detaljer", "Details")} (${ident.length - 1})`}</button></li>` : ""}</ul>` : ""}
       ${api.length ? `<h3>${L("AI-funksjoner for nettsider", "AI features for websites")}</h3>${kompakt ? apiKompakt() : `<ul class="apiListe">${api.map(apiLinje).join("")}</ul>`}` : ""}

@@ -110,6 +110,32 @@ public sealed partial class Skanner
         return (ok, alle);
     }
 
+    /// <summary>«Hva den kan gjøre»: leddene bygges bare av målte felt, og det som ikke er målt står som «ikke målt».</summary>
+    private static (int Ok, int Alle) KjedeKontroll(StringBuilder sb)
+    {
+        int ok = 0, alle = 0;
+        void Sjekk(bool riktig, string hva) { alle++; if (riktig) ok++; else sb.AppendLine($"FEIL  Kjede: {hva}"); }
+        var agent = new Funn { Navn = "Claude Code", Kategori = "Skygge-AI (agent)", Hvorfor = "test" };
+        agent.Konto = @"PC\ola"; agent.SomAdmin = true; agent.Hvor.Add("Starter med Windows");
+        agent.Advarsel("Agent som kjører kommandoer uten å spørre (--yolo).");
+        var mcp = new Funn { Navn = "MCP-servere: Claude Code", Kategori = "Ukjent AI-spor", Hvorfor = "test" };
+        mcp.Verktoy.Add("github");
+        var modell = new Funn { Navn = "Modell", Kategori = "Lokal AI (modell)", Hvorfor = "test" };
+        var stille = new Funn { Navn = "Codex", Kategori = "Skygge-AI (agent)", Hvorfor = "test" };
+        var alleFunn = new List<Funn> { agent, mcp, modell, stille };
+        Skanner.LagKjeder(alleFunn);
+        Ledd? L(Funn f, string n) => f.Kan.FirstOrDefault(x => x.Navn == n);
+        Sjekk(agent.Kan.Count == 6, "agent fikk ikke seks ledd");
+        Sjekk(L(agent, "Kjører som")?.Niva == 2 && L(agent, "Kan nå")?.Tekst == "hele PC-en", "administrator ble ikke rødt med hele PC-en");
+        Sjekk(L(agent, "Spør før den gjør noe")?.Niva == 2, "«uten å spørre» ble ikke rødt");
+        Sjekk(L(agent, "Verktøy")?.Tekst == "1 MCP-server: github", "MCP-serveren ble ikke koblet til agenten");
+        Sjekk(L(agent, "Starter selv")?.Tekst == "ja", "oppstart ble ikke vist");
+        Sjekk(modell.Kan.Count == 0 && mcp.Kan.Count == 0, "modellfil eller MCP-funn fikk en kjede");
+        Sjekk(L(stille, "Kjører som")?.Niva == -1 && L(stille, "Kan nå")?.Tekst == "ikke målt", "ukjent konto ble ikke «ikke målt»");
+        Sjekk(L(stille, "Verktøy")?.Niva == 0 && L(stille, "Spør før den gjør noe")?.Niva == 0, "en annen agent arvet verktøy eller «godkjenn alt»");
+        return (ok, alle);
+    }
+
     /// <summary>Kontrollen av reglene for kinesisk AI. Gir (riktige, alle) og skriver én linje per feil.</summary>
     private static (int Ok, int Alle) KinaKontroll(Skanner s, Regelsett regler, StringBuilder sb)
     {
@@ -978,6 +1004,9 @@ public sealed partial class Skanner
             var (fsOk, fsAlle) = ForsvarKontroll(sb);
             ok += fsOk;
             sb.AppendLine($"{(fsOk == fsAlle ? "OK  " : "FEIL")}  Forsvar: {fsOk} av {fsAlle} riktige (Defender-unntak for mappe, disk, jokertegn og prosess dekker AI-stien, lignende navn gjør det ikke)");
+            var (kjOk, kjAlle) = KjedeKontroll(sb);
+            ok += kjOk;
+            sb.AppendLine($"{(kjOk == kjAlle ? "OK  " : "FEIL")}  Hva den kan gjøre: {kjOk} av {kjAlle} riktige (administrator, uten å spørre, MCP-verktøy, oppstart, ikke målt)");
             var (fulltOk, fulltAlle) = FulltKontroll(regler, sb, rot);
             ok += fulltOk;
             sb.AppendLine($"{(fulltOk == fulltAlle ? "OK  " : "FEIL")}  Fullt søk: {fulltOk} av {fulltAlle} riktige (modell omdøpt til .mp4 finnes bare i fullt søk og merkes forkledd, punktum-mapper gås gjennom, versjon fra modellfila)");
@@ -1011,7 +1040,7 @@ public sealed partial class Skanner
             var (kgOk, kgAlle) = KatalogKontroll(regler, sb);
             ok += kgOk;
             sb.AppendLine($"{(kgOk == kgAlle ? "OK  " : "FEIL")}  Regelkatalog (§9): {kgOk} av {kgAlle} riktige (id, bevistype, kilde, verifisert, falsk-positiv-merknad, positiv og negativ test per regel; status per kategori A–T; regelalder)");
-            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + fsAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
+            int alle = kgAlle + mhAlle + Kontrollspor.Length + 5 + rvAlle + ksAlle + anAlle + kinaAlle + falskAlle + fulltAlle + fsAlle + kjAlle + nettAlle + ipAlle + tolkAlle + stAlle + prAlle;
             sb.AppendLine(new string('-', 60));
             sb.AppendLine($"{ok} av {alle} alarmer slo ut riktig på {klokke.Elapsed.TotalSeconds:0.0} sekunder.");
             sb.AppendLine("Ikke kontrollert her: symlinker (krever rettigheter), Prefetch, BAM og hendelseslogger (Windows og admin), Run-nøkkelen og ekte nettverkstabeller. Amcache-lesingen er prøvd med --amcache på en ekte Amcache.hve.");
