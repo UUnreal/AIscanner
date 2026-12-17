@@ -45,8 +45,7 @@ jobs:
           foreach ($ro in $roller) {
             $ut = "C:\maaling\$($ro.n).json"
             $a = New-ScheduledTaskAction -Execute powershell.exe -Argument "-NoProfile -ExecutionPolicy Bypass -File C:\maaling\it-sjekk.ps1 -Ut $ut"
-            $p = New-ScheduledTaskPrincipal -UserId $ro.u -LogonType Password -RunLevel $ro.l
-            Register-ScheduledTask "maal-$($ro.n)" -Action $a -Principal $p -Password $pw -User $ro.u | Out-Null
+            Register-ScheduledTask -TaskName "maal-$($ro.n)" -Action $a -User $ro.u -Password $pw -RunLevel $ro.l | Out-Null
             Start-ScheduledTask "maal-$($ro.n)"
             $t = 0; while (-not (Test-Path $ut) -and $t -lt 180) { Start-Sleep 2; $t += 2 }
             if (-not (Test-Path $ut)) { Write-Host "::warning::$($ro.n) ga ingen fil (oppgave: $((Get-ScheduledTaskInfo "maal-$($ro.n)").LastTaskResult))" }
