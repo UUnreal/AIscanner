@@ -57,6 +57,7 @@ h1 { font: 600 52px/60px var(--vis); letter-spacing: -.035em; text-wrap: balance
 .storemerke:focus-visible { outline: 3px solid var(--bla); outline-offset: 3px; }
 .exelenke { margin-top: 12px; font-size: 14px; line-height: 21px; color: var(--dempet); } .exelenke a { color: var(--bla); }
 .knapp:hover { filter: brightness(1.06); transform: translateY(-1px); } .knapp:active { transform: scale(.97); }
+.fakta a { color: var(--bla); font-weight: 600; }
 .fakta { margin-top: 16px; font-size: 14px; line-height: 21px; color: var(--dempet); }
 .orbBoks { position: relative; width: min(280px, 70vw); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; }
 .orbGlod { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(0,122,255,.28) 0%, rgba(0,122,255,.05) 70%, transparent 100%); animation: pust 3.6s ease-in-out infinite; }
@@ -73,6 +74,14 @@ html.mork .orb b { color: #4da3ff; } html.mork .orb span { color: #a1a7b3; }
 h2 { font: 600 28px/36px var(--vis); letter-spacing: -.02em; margin: 64px 0 20px; }
 .rutenett { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .fire { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.tabellramme { overflow-x: auto; margin: 16px 0; border-radius: 18px; border: 1px solid var(--linje); background: var(--kortglass); box-shadow: var(--skygge); }
+.tabellramme:focus-visible { outline: 3px solid var(--bla); outline-offset: 3px; }
+.lesetabell { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; line-height: 21px; }
+.lesetabell th, .lesetabell td { padding: 12px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--linje); }
+.lesetabell thead th { border-top: 0; font: 600 13px/18px var(--font); color: var(--dempet); }
+.lesetabell tbody th { font-weight: 600; color: var(--tekst); white-space: nowrap; } .lesetabell td { color: var(--dempet); }
+.lesetabell code { font: 12px ui-monospace, Consolas, monospace; background: var(--fyll); padding: 1px 4px; border-radius: 4px; }
+@media (max-width: 640px) { .lesetabell { min-width: 0; } .lesetabell thead { display: none; } .lesetabell tr, .lesetabell tbody th, .lesetabell td { display: block; } .lesetabell tbody th { white-space: normal; border-top: 1px solid var(--linje); padding-bottom: 4px; } .lesetabell td { border-top: 0; padding-top: 4px; } .lesetabell td::before { content: attr(data-l); display: block; font: 600 12px/16px var(--font); color: var(--tekst); } }
 .kort { background: var(--kortglass); border-radius: 18px; padding: 24px; box-shadow: var(--skygge); border: 1px solid var(--linje); }
 .kort h3 { font: 600 17px/24px var(--vis); margin-bottom: 6px; letter-spacing: -.01em; }
 .kort p { color: var(--dempet); font-size: 15px; line-height: 23px; }
@@ -116,7 +125,7 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <header class="toppbar"><div class="inn">
   <a class="merkenavn" href="#"><svg class="logo" viewBox="0 0 256 256" aria-hidden="true"><defs><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#061224"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="56" fill="url(#logoG)"/><path d="M128 128L94.3 46.7A88 88 0 0 1 184.6 60.6Z" fill="#4da3ff" opacity=".3"/><path d="M128 128L184.6 60.6" stroke="#4da3ff" stroke-width="12" stroke-linecap="round"/><circle cx="128" cy="128" r="88" fill="none" stroke="#4da3ff" stroke-width="14"/><circle cx="128" cy="128" r="48" fill="none" stroke="#4da3ff" stroke-width="10" opacity=".5"/><path fill="#ff5a5f" d="M176 68Q179.84 88.16 200 92Q179.84 95.84 176 116Q172.16 95.84 152 92Q172.16 88.16 176 68Z"/><circle cx="128" cy="128" r="12" fill="#fff"/></svg><b>FindHiddenAI</b></a>
   <div class="toppHoyre">
-    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#slik"><span class="no">Slik virker det</span><span class="en">How it works</span></a><a href="#teknisk"><span class="no">Teknisk</span><span class="en">Technical</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
+    <span class="lenker"><a href="demo.html"><span class="no">Demo</span><span class="en">Demo</span></a><a href="#slik"><span class="no">Slik virker det</span><span class="en">How it works</span></a><a href="#leser"><span class="no">Hva den leser</span><span class="en">What it reads</span></a><a href="#teknisk"><span class="no">Teknisk</span><span class="en">Technical</span></a><a href="#endringer"><span class="no">Endringer</span><span class="en">Changelog</span></a><a href="#om"><span class="no">Om meg</span><span class="en">About me</span></a></span>
     <div class="segmentert" id="tema" role="group" aria-label="Lys eller mørk / Light or dark"><button data-t="lys" aria-label="Lys / Light" title="Lys / Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg></button><button data-t="mork" aria-label="Mørk / Dark" title="Mørk / Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button></div>
     <div class="segmentert" id="sprak" role="group" aria-label="Språk / Language"><button data-l="no" lang="no"><svg viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><rect x="6" width="4" height="16" fill="#fff"/><rect y="6" width="22" height="4" fill="#fff"/><rect x="7" width="2" height="16" fill="#00205b"/><rect y="7" width="22" height="2" fill="#00205b"/></svg>NO</button><button data-l="en" lang="en"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="gbS"><path d="M0,0v30h60V0z"/></clipPath><clipPath id="gbT"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath><g clip-path="url(#gbS)"><path d="M0,0v30h60V0z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#gbT)" stroke="#c8102e" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></g></svg>EN</button></div>
   </div>
@@ -205,7 +214,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort no"><h3>Ærlig om bevis</h3><p>Hvert funn er Bekreftet, Sannsynlig eller Ikke bekreftet. Bare et navn eller en sti er Ikke bekreftet: det telles ikke og blir aldri rødt. Du ser også hva som ble sjekket, og hva som ikke kunne sjekkes.</p></div>
   <div class="kort en"><h3>Honest about evidence</h3><p>Every finding is Confirmed, Likely or Not confirmed. A name or path alone is Not confirmed: it is not counted and never red. You also see what was checked and what could not be.</p></div>
 </div>
-
+<p class="fakta no"><a href="#leser">Se alt den leser, og hva den aldri åpner</a></p>
+<p class="fakta en"><a href="#leser">See everything it reads, and what it never opens</a></p>
 </section>
 
 <h2 class="no">Personvern</h2>
@@ -224,8 +234,8 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
 <section id="teknisk">
 <h2 class="no">For IT og sikkerhet</h2>
 <h2 class="en">For IT and security</h2>
-<p class="ingress no">Alt her er sjekket mot koden i versjon 2.62.1. Hver fil, registernøkkel og port som leses, står i <a href="#hva-den-leser">den fulle lista</a>, og koden er åpen.</p>
-<p class="ingress en">Everything here is checked against the code in version 2.62.1. Every file, registry key and port that is read is listed in <a href="#hva-den-leser">the full list</a> (Norwegian), and the code is open.</p>
+<p class="ingress no">Alt her er sjekket mot koden i versjon 2.66.0. Hver fil, registernøkkel og port som leses, står i <a href="#hva-den-leser">den fulle lista</a>, og koden er åpen.</p>
+<p class="ingress en">Everything here is checked against the code in version 2.66.0. Every file, registry key and port that is read is listed in <a href="#hva-den-leser">the full list</a> (Norwegian), and the code is open.</p>
 
 <h2 class="tek no">Bevisnivå</h2>
 <h2 class="tek en">Evidence levels</h2>
@@ -238,37 +248,40 @@ body.vis-dok .dok { display: block; } body.vis-dok .forside { display: none; }
   <div class="kort en"><h3 class="niva s">Not confirmed</h3><p>Only a name, path, file extension, DNS lookup, runtime or driver. Listed separately, never counted and never red.</p></div>
 </div>
 
-<h2 class="tek no">Hva den leser, og hvordan</h2>
-<h2 class="tek en">What it reads, and how</h2>
+<span id="leser"></span>
+<h2 class="tek no">Alt den leser</h2>
+<h2 class="tek en">Everything it reads</h2>
+<p class="ingress no">Hvert sted skanneren ser på, hva den leser der, hva den aldri åpner, og om det krever administrator. Alt er bare lesing.</p>
+<p class="ingress en">Every place the scanner looks, what it reads there, what it never opens, and whether it needs administrator. Everything is read-only.</p>
+<div class="tabellramme no" tabindex="0" role="region" aria-label="Alt den leser"><table class="lesetabell"><thead><tr><th scope="col">Sted</th><th scope="col">Hva den leser</th><th scope="col">Hva den aldri leser</th><th scope="col">Krever admin?</th></tr></thead><tbody>
+<tr><th scope="row">Programmer som kjører</th><td data-l="Hva den leser">Prosesslista, filstien, kontoen og om den er administrator. Versjonsfelt i programfila og navn på AI-motorer i programmappa.</td><td data-l="Hva den aldri leser">Minnet til andre prosesser. <code>lsass</code>, <code>winlogon</code> og Defender åpnes ikke.</td><td data-l="Krever admin?">Nei. Admin ser også stien til programmer som kjører som admin.</td></tr>
+<tr><th scope="row">Installert og oppstart</th><td data-l="Hva den leser">Installerte programmer, Store-apper, tjenester og kontoen de kjører som, Run-nøkler, oppstartsmapper og planlagte oppgaver.</td><td data-l="Hva den aldri leser">Argumentene til planlagte oppgaver.</td><td data-l="Krever admin?">Nei. Andre brukeres profiler krever admin.</td></tr>
+<tr><th scope="row">Modellfiler</th><td data-l="Hva den leser">De første 64 byte av filer over 20 MB, metadata-hodet i GGUF og safetensors, <code>config.json</code> og YARA på utdrag av fila.</td><td data-l="Hva den aldri leser">Selve vektene. Ingenting pakkes ut, lastes eller kjøres.</td><td data-l="Krever admin?">Nei. Låste filer og mapper krever admin.</td></tr>
+<tr><th scope="row">Lokale AI-servere</th><td data-l="Hva den leser">Lyttende porter og maks tre lesende <code>GET</code> til <code>127.0.0.1</code>, for eksempel <code>/api/tags</code> og <code>/v1/models</code>.</td><td data-l="Hva den aldri leser">Ingenting sendes til andre maskiner.</td><td data-l="Krever admin?">Nei.</td></tr>
+<tr><th scope="row">Nettlesere</th><td data-l="Hva den leser">Navn og tilganger for utvidelser, bruksscore, historikk (bare AI-domener, bare i minnet) og modellmapper som Gemini Nano.</td><td data-l="Hva den aldri leser">Passord, informasjonskapsler, skjemadata, fulle adresser og sidetitler.</td><td data-l="Krever admin?">Nei.</td></tr>
+<tr><th scope="row">AI-agenter og MCP</th><td data-l="Hva den leser">Oppsettfiler for agenter og MCP-servere, hooks, «godkjenn alt»-flagg og ferdigheter.</td><td data-l="Hva den aldri leser">Innholdet i agentenes økter og samtaler.</td><td data-l="Krever admin?">Nei.</td></tr>
+<tr><th scope="row">Nøkler</th><td data-l="Hva den leser">Bare <em>at</em> en AI-nøkkel finnes: navnet på miljøvariabelen eller linjen i <code>.env</code>.</td><td data-l="Hva den aldri leser">Verdien av nøkkelen. Den sjekkes bare for om den er tom, og kastes.</td><td data-l="Krever admin?">Nei.</td></tr>
+<tr><th scope="row">Registeret</th><td data-l="Hva den leser">AI-regler fra IT (<code>SOFTWARE\Policies</code>), lenkeprotokoller, <code>OLLAMA_HOST</code> og navn på AI-nøkkelvariabler.</td><td data-l="Hva den aldri leser">SAM, SECURITY og lagret legitimasjon.</td><td data-l="Krever admin?">Nei. Andre brukeres register krever admin.</td></tr>
+<tr><th scope="row">Nettverk og land</th><td data-l="Hva den leser">TCP-tabellen med eierprosess og Windows' DNS-buffer. Land og eier fra en innebygd tabell.</td><td data-l="Hva den aldri leser">Ingen oppslag på nettet. Annen surfing vises ikke.</td><td data-l="Krever admin?">Hvem den sender til: nei. Hvor mye: ja.</td></tr>
+<tr><th scope="row">Docker</th><td data-l="Hva den leser">Bilder, beholdere, porter og monteringer fra den lokale motoren, bare når Docker kjører.</td><td data-l="Hva den aldri leser">Docker-innloggingen og miljøvariablene til beholdere.</td><td data-l="Krever admin?">Nei.</td></tr>
+<tr><th scope="row">Logger</th><td data-l="Hva den leser">Defender-loggen, og PowerShell-loggen 4104 når IT har slått den på (bare tjenestenavn og tid).</td><td data-l="Hva den aldri leser">Innholdet i skriptene.</td><td data-l="Krever admin?">Defender-loggen krever som regel admin.</td></tr>
+</tbody></table></div>
+<div class="tabellramme en" tabindex="0" role="region" aria-label="Everything it reads"><table class="lesetabell"><thead><tr><th scope="col">Place</th><th scope="col">What it reads</th><th scope="col">What it never reads</th><th scope="col">Needs admin?</th></tr></thead><tbody>
+<tr><th scope="row">Running programs</th><td data-l="What it reads">The process list, file path, account and whether it is administrator. Version fields in the program file and names of AI engines in its folder.</td><td data-l="What it never reads">The memory of other processes. <code>lsass</code>, <code>winlogon</code> and Defender are not opened.</td><td data-l="Needs admin?">No. Admin also sees the path of programs running as admin.</td></tr>
+<tr><th scope="row">Installed and startup</th><td data-l="What it reads">Installed programs, Store apps, services and the account they run as, Run keys, startup folders and scheduled tasks.</td><td data-l="What it never reads">The arguments of scheduled tasks.</td><td data-l="Needs admin?">No. Other users' profiles need admin.</td></tr>
+<tr><th scope="row">Model files</th><td data-l="What it reads">The first 64 bytes of files over 20 MB, the metadata header of GGUF and safetensors, <code>config.json</code> and YARA on parts of the file.</td><td data-l="What it never reads">The weights themselves. Nothing is unpacked, loaded or run.</td><td data-l="Needs admin?">No. Locked files and folders need admin.</td></tr>
+<tr><th scope="row">Local AI servers</th><td data-l="What it reads">Listening ports and at most three read-only <code>GET</code> requests to <code>127.0.0.1</code>, such as <code>/api/tags</code> and <code>/v1/models</code>.</td><td data-l="What it never reads">Nothing is sent to other machines.</td><td data-l="Needs admin?">No.</td></tr>
+<tr><th scope="row">Browsers</th><td data-l="What it reads">Names and permissions of extensions, usage score, history (AI domains only, in memory only) and model folders such as Gemini Nano.</td><td data-l="What it never reads">Passwords, cookies, form data, full addresses and page titles.</td><td data-l="Needs admin?">No.</td></tr>
+<tr><th scope="row">AI agents and MCP</th><td data-l="What it reads">Configuration files for agents and MCP servers, hooks, «approve all» flags and skills.</td><td data-l="What it never reads">The contents of agent sessions and chats.</td><td data-l="Needs admin?">No.</td></tr>
+<tr><th scope="row">Keys</th><td data-l="What it reads">Only <em>that</em> an AI key exists: the name of the environment variable or the line in <code>.env</code>.</td><td data-l="What it never reads">The value of the key. It is only checked for being empty, then discarded.</td><td data-l="Needs admin?">No.</td></tr>
+<tr><th scope="row">Registry</th><td data-l="What it reads">AI policies from IT (<code>SOFTWARE\Policies</code>), link protocols, <code>OLLAMA_HOST</code> and names of AI key variables.</td><td data-l="What it never reads">SAM, SECURITY and stored credentials.</td><td data-l="Needs admin?">No. Other users' registry needs admin.</td></tr>
+<tr><th scope="row">Network and countries</th><td data-l="What it reads">The TCP table with owning process and the Windows DNS cache. Country and owner from a built-in table.</td><td data-l="What it never reads">No lookups on the internet. Other browsing is not shown.</td><td data-l="Needs admin?">Who it sends to: no. How much: yes.</td></tr>
+<tr><th scope="row">Docker</th><td data-l="What it reads">Images, containers, ports and mounts from the local engine, only when Docker is running.</td><td data-l="What it never reads">The Docker login and container environment variables.</td><td data-l="Needs admin?">No.</td></tr>
+<tr><th scope="row">Logs</th><td data-l="What it reads">The Defender log, and PowerShell log 4104 when IT has turned it on (service name and time only).</td><td data-l="What it never reads">The contents of the scripts.</td><td data-l="Needs admin?">The Defender log usually needs admin.</td></tr>
+</tbody></table></div>
+<p class="fakta no">Den skriver bare vindusdata som slettes når programmet lukkes, rapporten du selv lagrer, og revisjonsloggen hvis du har slått den på. <a href="#hva-den-leser">Se hver fil, registernøkkel og port</a>.</p>
+<p class="fakta en">It writes only window data that is deleted when the program closes, the report you choose to save, and the audit log if you turned it on. <a href="#hva-den-leser">See every file, registry key and port</a> (Norwegian).</p>
 <div class="rutenett to">
-  <div class="kort no"><h3>På PC-en</h3><ul>
-    <li>Prosesslista, filstien og tilgangsbilletten (konto og om den er administrator). Fra kommandolinjen vises bare skript, pakke, modellfil og utvalgte flagg; resten kastes.</li>
-    <li>Filhodet og metadata i modellfiler (format, navn og arkitektur), for å kjenne dem igjen også uten navn.</li>
-    <li>Navngitte filer i nettleserprofiler: utvidelser, historikk (bare AI-domener) og modeller i nettleseren.</li>
-    <li>Registeret: installerte programmer, tjenester og kontoen de kjører som, oppstart, <code>PortProxy</code> og brannmurregler.</li>
-    <li>Oppsett for AI-agenter og MCP. Fra tunneloppsett bare portnummeret.</li>
-  </ul></div>
-  <div class="kort en"><h3>On the PC</h3><ul>
-    <li>The process list, file path and access token (account and whether it is administrator). From the command line only script, package, model file and selected flags are shown; the rest is discarded.</li>
-    <li>The header and metadata of model files (format, name and architecture), to recognise them even without a name.</li>
-    <li>Named files in browser profiles: extensions, history (AI domains only) and in-browser models.</li>
-    <li>The registry: installed programs, services and the account they run as, startup entries, <code>PortProxy</code> and firewall rules.</li>
-    <li>AI agent and MCP configuration. From tunnel configuration only the port number.</li>
-  </ul></div>
-  <div class="kort no"><h3>Nettverk</h3><ul>
-    <li>TCP-tabellen og Windows' DNS-buffer, for å se hvem AI-programmene er koblet til.</li>
-    <li>Lesende <code>GET</code> til lyttende porter på <code>127.0.0.1</code>: <code>/api/tags</code>, <code>/v1/models</code> og <code>/sdapi/v1/sd-models</code>, for AI-servere også modellen som er lastet, og <code>/.well-known/agent-card.json</code> på porter som svarte på HTTP.</li>
-    <li>Docker-motoren lokalt (<code>\\.\pipe\docker_engine</code>), bare når Docker kjører: bilder, beholdere, porter og monteringer.</li>
-    <li>Ingenting går ut på nettet: ingen DNS-oppslag og ingen IP-oppslag. Land og eier kommer fra en innebygd tabell.</li>
-  </ul></div>
-  <div class="kort en"><h3>Network</h3><ul>
-    <li>The TCP table and the Windows DNS cache, to see who AI programs are connected to.</li>
-    <li>Read-only <code>GET</code> to listening ports on <code>127.0.0.1</code>: <code>/api/tags</code>, <code>/v1/models</code> and <code>/sdapi/v1/sd-models</code>, for AI servers also the loaded model, and <code>/.well-known/agent-card.json</code> on ports that answered HTTP.</li>
-    <li>The local Docker engine (<code>\\.\pipe\docker_engine</code>), only when Docker is running: images, containers, ports and mounts.</li>
-    <li>Nothing goes out to the internet: no DNS lookups and no IP lookups. Country and owner come from a built-in table.</li>
-  </ul></div>
-  <div class="kort no"><h3>Aldri</h3><p>Passord, informasjonskapsler, skjemadata, krypteringsnøkler, verdien av API-nøkler, e-post, dokumentinnhold, samtaler og økter med AI, lyd og minnet til andre prosesser. Linjer med nøkler i tunneloppsett tolkes ikke. Docker-innloggingen og miljøvariablene til beholdere åpnes aldri, og heller ikke Tailscales nøkkelfil.</p></div>
-  <div class="kort en"><h3>Never</h3><p>Passwords, cookies, form data, encryption keys, API key values, email, document contents, AI chats and sessions, audio, and the memory of other processes. Lines with keys in tunnel configuration are not parsed. The Docker login and container environment variables are never opened, nor is the Tailscale key file.</p></div>
   <div class="kort no"><h3>Hvordan den kjører</h3><p>Én fil (.NET Framework 4.8), starter som vanlig bruker (<code>asInvoker</code>). Søk som administrator er valgfritt og ser mer: kontoen til planlagte oppgaver, brannmurloggen og låste filer. Ingen AI-modell inni: faste regler (filformat, YARA og åpne regelfiler). Skriver bare vindusdata som slettes når programmet lukkes, og rapporten du selv lagrer.</p></div>
   <div class="kort en"><h3>How it runs</h3><p>One file (.NET Framework 4.8), starts as a normal user (<code>asInvoker</code>). Scanning as administrator is optional and sees more: the account of scheduled tasks, the firewall log and locked files. No AI model inside: fixed rules (file formats, YARA and open rule files). Writes only window data that is deleted when the program closes, and the report you choose to save.</p></div>
 </div>
@@ -343,7 +356,7 @@ document.getElementById('tema').addEventListener('click', function (e) { var b =
 <script>
 // Henter dokumentene fra repoet, så siden alltid viser det som står i main.
 var kilde = 'https://raw.githubusercontent.com/UUnreal/AIscanner/main/', sider = {
-  'hva-den-leser': ['IT-INFO.md', '## Hva den leser', '## Datagrunnlag', '', 1],
+  'hva-den-leser': ['IT-INFO.md', '## Hva den leser', '## Risiko og godkjentliste', '', 1],
   'endringer': ['CHANGELOG.md', '## [Ikke utgitt]', '\n[', '# Endringer\n\n']
 };
 function vis() {
