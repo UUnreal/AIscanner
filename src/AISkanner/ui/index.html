@@ -1225,12 +1225,15 @@ function tegnFlyt(l, mini) {
     <div class="oFlyt flytKart"><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
     ${mini ? "" : `<div class="oLokalt"></div><div class="vNote">${merk}</div>`}</div>`;
   const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), ol = l.querySelector(".oLokalt");
-  for (let runde = 0; runde < 2; runde++) {
+  for (let runde = 0; runde < 3; runde++) {
     const bw = Math.round(boks.clientWidth - (mini ? 0 : 28)), bh = Math.round(boks.clientHeight - (mini ? 0 : 20));
     const W = bw > 200 ? bw : 1000, H = bh > 40 ? bh : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(W, H);
     // Forsiden: blir boksen for lav til alle radene, vokser flyten (flisene under krymper)
     const fast = $("flytFast");
-    if (mini && fast && fast.classList.contains("forsideFlyt")) { const mangler = trengH - H; if (mangler > 0) { fast.style.minHeight = (fast.offsetHeight + mangler) + "px"; continue; } }
+    // Færre rader igjen: flisen krymper tilbake (aldri under vanlig høyde)
+    if (mini && fast && fast.classList.contains("forsideFlyt")) { const mangler = trengH - H;
+      if (mangler > 0) { fast.style.minHeight = (fast.offsetHeight + mangler) + "px"; continue; }
+      if (mangler < 0 && fast.style.minHeight) { const ny = fast.offsetHeight + mangler; fast.style.minHeight = ny > 200 ? ny + "px" : ""; continue; } }
     else if (fast) fast.style.minHeight = "";
     if (!ol) break;
     ol.innerHTML = `${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length))}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille)}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt)}`;
