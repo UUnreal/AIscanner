@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+### Rettet
+- Resultatsiden på Full HD (og andre lave vinduer): «Hvor dataene går nå» tegnes i ekte piksler, så tegningen er skarp
+  og lesbar i alle vindusstørrelser i stedet for å krympe til en liten stripe. Bare så mange rader som får plass vises,
+  og resten telles («+ 5 til sender data», «+ 2 land til»). Den som sender mest står fortsatt øverst.
+- «Hvor dataene går nå» forsvant når man trykket på Live nettverk, Mapper, Datagrunnlag, Land, A–Å, en risiko-flis eller
+  et funn. Den står nå fast øverst i alle visninger: med tegning på forsiden, ellers som en live stripe med «Utvid ›».
+- Teksten «N sender data nå til …» lå oppå forklaringen i risiko-flisene. Den står nå under teksten.
+- Stripene «Sjekket» og «Forsvar» tar mindre plass, og den siste brikken som ikke får plass toner ut i stedet for å
+  kuttes midt i et ord. Innholdet er ikke endret.
+
 ### Endret
 - Dokumentasjonen oppdatert til 2.67.0: byggeløypa, Store-pakken og testlaben forklart steg for steg i ARKITEKTUR,
   alle kodefiler beskrevet, støttet versjon og signering rettet i SECURITY, README og CODE_SIGNING, vedtak siden
