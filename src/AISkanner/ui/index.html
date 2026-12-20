@@ -129,7 +129,7 @@
   .kjede > li { counter-increment: ledd; padding: 8px 10px; border-radius: 10px; border-left: 3px solid var(--gronn); background: var(--fyll); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-width: 0; }
   .kjede > li::before { content: none; } .kjede > li.n1 { border-left-color: var(--gul); } .kjede > li.n2 { border-left-color: var(--rod); } .kjede > li.nx { border-left-color: var(--linje2); }
   .kjede > li > * { align-self: stretch; text-align: left; margin: 0; } .kjede small { color: var(--dempet); } .kjede small::before { content: counter(ledd) ". "; } .kjede b { font-weight: 600; overflow-wrap: anywhere; } .kjede li.n2 b { color: var(--rod-tekst); } .kjede span { color: var(--dempet); overflow-wrap: anywhere; }
-  .sjekkStripe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 2px; font: var(--t12); }
+  .sjekkStripe { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 0; font: var(--t12); }
   .sjekkStripe:empty, .sjekkStripe[hidden] { display: none; }
   .sjTittel { color: var(--dempet); font-weight: 600; margin-right: 2px; }
   .sj { display: inline-flex; align-items: center; gap: 5px; background: var(--fyll); border-radius: 999px; padding: 3px 10px; color: var(--dempet); white-space: nowrap; }
@@ -240,7 +240,6 @@
   .stort .tot b { font-size: 17px; margin-right: 8px; color: var(--tekst); }
   .kreverAdmin { display: inline-flex; align-items: center; gap: 8px; font: 600 var(--t12); color: var(--dempet); background: var(--flate); border: 1px dashed var(--linje); border-radius: 999px; padding: 3px 4px 3px 12px; align-self: center; }
   .kreverAdmin button { font: 600 var(--t12); color: #fff; background: var(--bla-knapp); border: 0; border-radius: 999px; padding: 5px 12px; min-height: 28px; cursor: pointer; white-space: nowrap; }
-  .flytKart svg.smal text { font-size: 17px; } .flytKart svg.smal text.land { font-size: 21px; } .flytKart svg.smal text.lbl { font-size: 15px; }
   .flytKart text.lbl.vert { fill: var(--dempet); font-weight: 400; }
   .oLokalt span { font: 500 var(--t12); border: 1px solid var(--linje); background: var(--kort, #fff); color: var(--tekst); border-radius: 999px; padding: 4px 10px; }
   .oLokalt span.lok::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gronn); margin-right: 6px; vertical-align: 1px; }
@@ -678,7 +677,7 @@
   @media (max-width: 760px) { .fordeling { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .fordeling button.stat { padding: 12px 14px; } .omKort { padding: 20px; } }
   @media (max-height: 760px) { #soker { padding-top: 16px; padding-bottom: 12px; gap: 12px; } }
   /* Sammenslått: én linje, «Vis alle» først, resten kuttes til høyre */
-  .sjekkStripe:not(.alle) { flex-wrap: nowrap; overflow: hidden; } .sjekkStripe .sjTittel, .sjekkStripe .sjAlle { flex: none; white-space: nowrap; } .sjekkStripe .sjTittel { order: -2; }
+  .sjekkStripe:not(.alle) { flex-wrap: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); } .sjekkStripe .sjTittel, .sjekkStripe .sjAlle { flex: none; white-space: nowrap; } .sjekkStripe .sjTittel { order: -2; }
   /* Søket: én ring i midten og tre små tall under. Ingenting ruller. */
   #soker { overflow: hidden; justify-content: center; }
   .sokScene { max-width: 560px; margin: 0 auto; align-items: center; gap: 28px; }
@@ -698,13 +697,38 @@
   .oTopp { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
   .oTopp .stort { margin: 0; }
   /* Forsiden: flyt-flisen øverst, risiko-flisene under. Trykk på flyten utvider den til hele flaten; Tilbake/Esc krymper den tilbake. */
-  .forside { position: relative; display: grid; grid-template-rows: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; height: 100%; padding: 2px; }
-  .forside > .fliser { grid-row: 2; height: auto; padding: 0; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .forside { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; padding: 2px; }
+  .forside > .fliser { height: auto; padding: 0; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   .forside .flis { grid-column: span 1; }
-  .forside .flisLive { bottom: 10px; white-space: normal; text-align: center; line-height: 1.3; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
-  .flytFlis { grid-row: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 14px 18px 12px; border: 1px solid var(--linje); border-top: 4px solid var(--bla); border-radius: 16px; background: var(--flate); color: var(--tekst); cursor: pointer; }
+  /* Live-linja står under teksten (ikke oppå), på én linje */
+  .forside .flisLive { position: static; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: none; max-width: 100%; margin-top: 2px; white-space: normal; text-align: center; line-height: 1.35; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
+  .forside .flisLive:empty { display: none; }
+  .forside .flis .flisTekst { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  /* Flyten: alltid synlig over Funn, Live nettverk, Mapper og Datagrunnlag. Utvidet tar den hele flaten under toppen. */
+  .flytFast { flex: none; display: flex; min-height: 0; margin: 0 0 6px; padding: 2px; }
+  /* Med risiko-flisene deler flyten og flisene høyden som er igjen, så begge får plass med og uten stripene øverst */
+  #resultat:has(.flytFast.forsideFlyt) .flytFast { flex: 1.25 1 0; height: auto; min-height: 200px; }
+  #resultat:has(.flytFast.forsideFlyt) .hoved { flex: 1 1 0; min-height: 200px; }
+  .forside .flisLive .puls { margin-right: 6px; vertical-align: 1px; }
+  @media (max-height: 900px) { .forside .flis { padding: 12px 16px; gap: 4px; } .forside .flis b { font-size: clamp(28px, 4.2vh, 120px); } }
+  /* Kompakt (lavt vindu eller stripe): tallene står på samme linje som overskriften. Stripe (lister, detaljer, Live nettverk,
+     Mapper, Datagrunnlag): bare den linja, live, med Utvid. Tegningen vises på forsiden og når flyten er utvidet. */
+  .flytFast.stripe { flex: none; height: auto; }
+  .flytFast.stripe .oFlyt { display: none; }
+  .flytFast.stripe .flytFlis { padding: 8px 18px; }
+  .kompakt .flytFlis:not(.stor) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 20px; }
+  .kompakt .flytFlis:not(.stor) .ffTopp, .kompakt .flytFlis:not(.stor) .ffInnhold, .kompakt .flytFlis:not(.stor) .oversikt { display: contents; }
+  .kompakt .flytFlis:not(.stor) .ffTopp > span { grid-area: 1 / 1; } .kompakt .flytFlis:not(.stor) .ffUtvid { grid-area: 1 / 3; }
+  .kompakt .flytFlis:not(.stor) .oTopp { grid-area: 1 / 2; min-width: 0; }
+  .kompakt .flytFlis:not(.stor) .stort b { font-size: 20px; }
+  .kompakt .flytFlis:not(.stor) .oFlyt { grid-area: 2 / 1 / 3 / 4; margin-top: 8px; }
+  .flytFast[hidden] { display: none; }
+  #resultat.flytStor .flytFast { flex: 1; height: auto; margin: 0; }
+  #resultat.flytStor .hoved { display: none; }
+  .flytFlis { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 14px 18px 12px; border: 1px solid var(--linje); border-top: 4px solid var(--bla); border-radius: 16px; background: var(--flate); color: var(--tekst); cursor: pointer; }
   .flytFlis:not(.stor):hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); outline: none; }
-  .flytFlis.stor { position: absolute; inset: 2px; z-index: 5; cursor: default; box-shadow: var(--skygge); }
+  .flytFlis.stor { cursor: default; box-shadow: var(--skygge); }
+  .flytFlis:not(.stor) .stort { gap: 4px 18px; } .flytFlis:not(.stor) .stort b { font-size: 22px; } .flytFlis:not(.stor) .stort .tot b { font-size: 15px; }
   .ffTopp { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
   .ffTopp > span { display: flex; align-items: center; gap: 8px; font: 600 var(--t13, 14px/1.3 var(--tekstFont)); }
   .ffUtvid { font: 600 14px var(--tekstFont); color: var(--bla); background: none; border: 0; border-radius: 999px; padding: 6px 10px; min-height: 32px; cursor: pointer; }
@@ -712,18 +736,13 @@
   .ffInnhold { flex: 1; min-height: 0; }
   .flytFlis:not(.stor) .oFlyt { background: none; border: 0; padding: 0; }
   .flytFlis:not(.stor) .oFlyt .node { pointer-events: none; }
-  .forside.stor > .fliser { visibility: hidden; }
   @media (max-width: 720px) {
     .liste { overflow: auto; }
-    .forside { height: auto; grid-template-rows: auto auto; }
-    .flytFlis { min-height: 0; } .flytFlis .oFlyt { min-height: 0; }
+    .forside { height: auto; grid-template-rows: auto; }
     .forside > .fliser { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(150px, auto); }
     .forside .flisLive { display: none; }
     .forside .flisHode { flex-wrap: wrap; gap: 2px 8px; }
     .forside .flis b { font-size: 34px; margin-top: 4px; } .forside .flis .flisTekst { font-size: 14px; margin-bottom: 0; }
-    .forside .flytFlis .oFlyt { flex: none; height: 300px; } .forside .flytFlis.stor .oFlyt { height: 440px; }
-    .forside .flytFlis.stor { position: static; }
-    .forside.stor > .fliser { display: none; }
   }
   .oVelg { display: inline-flex; background: var(--flate); border-radius: 999px; padding: 3px; flex: none; }
   .oVelg button { font: 600 var(--t12); border: 0; background: transparent; color: var(--dempet); border-radius: 999px; padding: 6px 14px; min-height: 32px; cursor: pointer; }
@@ -837,6 +856,7 @@
     <div class="sjekkStripe" id="forsvarStripe"></div>
     <div class="sjekkDetalj" id="sjekkDetalj" hidden></div>
   </div>
+  <div class="flytFast" id="flytFast" hidden></div>
   <div class="hoved" id="hoved">
     <div class="panel" id="listePanel">
       <div class="liste" id="liste"></div>
@@ -968,7 +988,7 @@ function visResultat(funn, inf) {
   tegnBunn();
   vis("resultat");
   lukkArk();
-  flytStor = false; flytOrden = { t: 0, ai: [], land: [] };
+  flytStor = false; flytOrden = { t: 0, ai: [], land: [] }; $("flytFast").innerHTML = "";
   tegnListe();
 }
 
@@ -1078,18 +1098,37 @@ const flytRoller = () => `role="group"`;
 // Utvider flisen fra der den står til hele flaten (og tilbake). Selve flisen vokser, ingen vindu oppå.
 function utvidFlyt(pa) {
   const e = $("flytFlis"); if (!e || flytStor === pa) return;
-  const p = e.parentElement.getBoundingClientRect(), a = e.getBoundingClientRect();
-  flytStor = pa; e.classList.toggle("stor", pa);
+  const rolig = matchMedia("(prefers-reduced-motion: reduce)").matches, h0 = e.getBoundingClientRect().height;
+  flytStor = pa; e.classList.toggle("stor", pa); $("resultat").classList.toggle("flytStor", pa); settFlytForm();
   e.querySelector(".ffTopp").innerHTML = flytHode(); kobleFlyt(); tegnFlyt($("flytInnhold"), !pa);
-  // De andre funnene glir ut når flyten utvides, og tilbake (én og én) når den krymper
-  const fl = e.parentElement.querySelector(".fliser"), rolig = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (fl && pa && fl.animate && !rolig) { e.parentElement.classList.remove("stor"); fl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px) scale(.98)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = a => { a.target.cancel(); if (flytStor) e.parentElement.classList.add("stor"); }; }
-  else e.parentElement.classList.toggle("stor", pa);
+  if (!rolig && e.animate) e.animate([{ height: h0 + "px" }, { height: e.getBoundingClientRect().height + "px" }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" }).onfinish = () => { flytMal = ""; tegnFlyt($("flytInnhold"), !flytStor); };
+  // Når flyten krymper, kommer flisene tilbake én og én
+  const fl = $("liste").querySelector(".fliser");
   if (fl && !pa && !rolig) [...fl.children].forEach((t, k) => t.animate && t.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 120 + k * 50, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
-  const b = e.getBoundingClientRect(), r = x => ({ top: x.top - p.top + "px", left: x.left - p.left + "px", width: x.width + "px", height: x.height + "px" });
-  if (e.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) e.animate([{ position: "absolute", ...r(a) }, { position: "absolute", ...r(b) }], { duration: 340, easing: "cubic-bezier(.22,1,.36,1)" });
   const t = e.querySelector(pa ? ".ffTilbake" : ".ffUtvid"); if (t) t.focus();
 }
+// Flyten står fast over innholdet i alle visninger (Funn, Live nettverk, Mapper, Datagrunnlag, sortering og detaljer)
+function tegnFlytFast() {
+  const r = $("flytFast"); r.hidden = !alle.length;
+  if (!alle.length) { flytStor = false; $("resultat").classList.remove("flytStor"); r.innerHTML = ""; return; }
+  if (!$("flytFlis") || r.dataset.sprak !== språk) { r.dataset.sprak = språk; r.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`; kobleFlyt(); }
+  $("resultat").classList.toggle("flytStor", flytStor);
+  settFlytForm(); tegnFlyt($("flytInnhold"), !flytStor);
+}
+// Forsiden (risiko-flisene): flyten med tegning. Ellers en live stripe. Lavt vindu: tallene på overskriftslinja.
+function settFlytForm() {
+  const r = $("flytFast"); if (!r) return;
+  const forside = !flytStor && !!$("liste").querySelector(".forside") && !$("resultat").classList.contains("fullVisning") && !$("hoved").classList.contains("delt");
+  r.classList.toggle("forsideFlyt", forside); r.classList.toggle("stripe", !forside && !flytStor);
+  r.classList.toggle("kompakt", !forside || matchMedia("(max-height: 900px)").matches);
+}
+// Tegningen er i ekte piksler, så den tegnes på nytt når flaten endrer størrelse (vindu, fane, utvid)
+let flytMal = "";
+if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => {
+  const r = $("flytFast"), fi = $("flytInnhold"); if (!r || !fi || r.hidden) return;
+  settFlytForm(); const b = fi.querySelector(".oFlyt"), m = b ? b.clientWidth + "x" + b.clientHeight : "";
+  if (m !== flytMal) { flytMal = m; tegnFlyt(fi, !flytStor); }
+})).observe($("flytFast"));
 function kobleFlyt() {
   const e = $("flytFlis"); if (!e) return;
   // Utvid/Tilbake er egne knapper (tastatur og skjermleser). Musetrykk hvor som helst på den lille flisen utvider også.
@@ -1120,55 +1159,66 @@ function tegnFlyt(l, mini) {
   const rolige = alle.filter(f => !aktive.includes(f)), lokale = rolige.filter(erLokal), stille = rolige.filter(f => !erLokal(f) && folg[f.id]), ikkeMalt = rolige.filter(f => !erLokal(f) && !folg[f.id]);
   // Tegningen: AI-er til venstre, land til høyre. Strømmen er tykkere jo mer som ble målt. Ingen tall gjettes.
   // Lokale AI-er tegnes også, med en grønn, stille linje til «Lokalt»: de sender aldri data
-  const lokVis = mini ? [] : lokale.slice(0, Math.max(0, 8 - aktive.length)), lokSum = mini && lokale.length, venstre = aktive.concat(lokVis), vAnt = venstre.length + (lokSum ? 1 : 0), hoyre = lande.length + (lokVis.length || lokSum ? 1 : 0);
   const perLand = f => { const g = new Map(), sl = (folg[f.id] || {}).sumL || {}; (sist(f).mal || []).filter(m => m.n).forEach(m => { const x = g.get(m.land) || { land: m.land, ut: 0, n: 0, tot: sl[m.land] }; x.ut += m.ut || 0; x.n += m.n; g.set(m.land, x); }); return [...g.values()]; };
-  // Smalt vindu: samme strømmer, skalert ned med større tekst (W mindre). Ingen egen liste.
-  const boksB = l.clientWidth, smal = boksB > 0 && boksB < 700, W = smal ? 560 : 1000, nw = smal ? 190 : 298, xR = W - nw - 1, x1 = nw + 2, mid = (x1 + xR) / 2;
-  const rader = Math.max(vAnt, hoyre, 1), sumLand = {};
+  const sumLand = {};
   aktive.forEach(f => { const sl = (folg[f.id] || {}).sumL || {}; Object.keys(sl).forEach(k => sumLand[k] = (sumLand[k] || 0) + sl[k]); });
-  const harTot = alle.some(f => (folg[f.id] || {}).sumUt != null);
   const kutt = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+  // Tegnes i ekte piksler (bredde og høyde er boksens), så teksten er like stor og skarp i alle vinduer.
+  // Bare så mange rader som får plass med lesbar tekst; resten telles i en egen rad («+3 til»).
+  let lokVis = [];
+  const lag = (W, H) => {
+  const smal = W < 700, nw = smal ? Math.round(Math.max(130, W * .3)) : Math.round(Math.min(298, Math.max(200, W * .26))), xR = W - nw - 1, x1 = nw + 2, mid = (x1 + xR) / 2;
   const kurve = (a, b) => `M${x1} ${a} C ${mid} ${a}, ${mid} ${b}, ${xR} ${b}`;
-  // Høyden følger boksen, så tegningen fyller flaten uten å rulle
-  const lag = H => {
-  const rh = Math.min(84, (H - 20) / rader), nh = Math.max(22, Math.min(smal ? 48 : 44, rh - 6)), to = !smal && !mini && nh >= 40;
+  const plass = Math.max(2, Math.floor((H - 8) / 28)), lokSum = mini && lokale.length ? 1 : 0, lokPlass = lokale.length ? 1 : 0;
+  let vis = aktive.slice(0, Math.max(1, plass - lokPlass)); if (vis.length < aktive.length) vis = aktive.slice(0, Math.max(1, plass - lokPlass - 1));
+  const flere = aktive.length - vis.length;
+  lokVis = mini ? [] : lokale.slice(0, Math.max(0, Math.min(8, plass) - vis.length - (flere ? 1 : 0)));
+  const lokRad = lokVis.length || lokSum ? 1 : 0;
+  let landV = lande.slice(0, Math.max(1, plass - lokRad)); if (landV.length < lande.length) landV = lande.slice(0, Math.max(1, plass - lokRad - 1));
+  const flereLand = lande.length - landV.length;
+  const vAnt = vis.length + (flere ? 1 : 0) + lokVis.length + lokSum, hoyre = landV.length + (flereLand ? 1 : 0) + lokRad, rader = Math.max(vAnt, hoyre, 1);
+  const rh = Math.min(84, (H - 8) / rader), nh = Math.max(22, Math.min(44, rh - 6)), to = !smal && !mini && nh >= 40;
   const yA = i => H / 2 + (i - (vAnt - 1) / 2) * rh, yL = i => H / 2 + (i - (hoyre - 1) / 2) * rh;
-  const tykk = (ut, n) => adm ? Math.min(24, 2 + Math.log2(1 + ut / 512) * 3.2) : Math.min(24, 2 + n * 3);
+  const tykk = (ut, n) => Math.min(nh * .6, adm ? 2 + Math.log2(1 + ut / 512) * 3.2 : 2 + n * 3);
   let svg = "", merker = "";
   // Én kobling per AI og land, i AI-ens risikofarge. Land og data står på koblingen; mottakerne under (utvidet).
-  aktive.forEach((f, i) => {
+  vis.forEach((f, i) => {
     const r = esc(rk(f)), deler = [], verter = [];
     perLand(f).forEach(m => {
-      const j = lande.findIndex(x => x.land === m.land); if (j < 0) return;
-      const d = kurve(yA(i), yL(j));
+      const j = landV.findIndex(x => x.land === m.land); if (j < 0 && !flereLand) return;
+      const d = kurve(yA(i), yL(j < 0 ? landV.length : j));
       svg += `<path class="band ${r}" d="${d}" stroke-width="${tykk(m.ut || 0, m.n).toFixed(1)}"/><path class="strom ${r}" d="${d}"/>`;
       deler.push(adm ? `${m.land} ↑ ${fart(m.ut)}${m.tot != null && !smal ? " (" + mengde(m.tot) + ")" : ""}` : `${m.land} ${m.n} ${L("forb.", "conn.")}`);
     });
     (sist(f).mal || []).filter(m => m.n).forEach(m => verter.push(m.vert));
-    if (deler.length) merker += `<text class="lbl ${r}" x="${x1 + 10}" y="${yA(i) - 7}">${esc(kutt(deler.join(" · "), smal ? 34 : 60))}</text>`;
+    if (deler.length && rh >= 26) merker += `<text class="lbl ${r}" x="${x1 + 10}" y="${yA(i) - 7}">${esc(kutt(deler.join(" · "), Math.max(12, Math.floor((mid - x1) / 6))))}</text>`;
     if (to && rh >= 46 && verter.length) merker += `<text class="lbl vert" x="${x1 + 10}" y="${yA(i) + 17}">${esc(kutt(verter.join(", "), 60))}</text>`;
   });
-  const node = (x, y, w, kl = "") => `<rect class="${kl}" x="${x}" y="${y - nh / 2}" width="${w}" height="${nh}" rx="10"/>`;
-  aktive.forEach((f, i) => {
+  const node = (x, y, w, kl = "") => `<rect class="${kl}" x="${x}" y="${y - nh / 2}" width="${w}" height="${nh}" rx="${Math.min(10, nh / 2)}"/>`;
+  const tegn = Math.floor((nw - 40) / 7.2);
+  vis.forEach((f, i) => {
     const p = sist(f), y = yA(i), r = esc(rk(f)), t = tot(f);
     const tall = adm ? (smal ? `↑ ${fart(p.ut)}` : `${t != null ? mengde(t) + " · " : ""}↑ ${fart(p.ut)}`) : `${p.n} ${L("forb.", "conn.")}`;
     svg += `<g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${tall}`)}">${node(1, y, nw)}<circle class="prikk2 ${r}" cx="18" cy="${y}" r="4"/>`
-      + (to && adm ? `<text x="32" y="${y - 3}">${esc(kutt(f.kortnavn || f.navn, 26))}</text><text class="d" x="32" y="${y + 13}">↑ ${esc(fart(p.ut))}  ↓ ${esc(fart(p.inn))}</text><text class="ut" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(t != null ? mengde(t) : "")}</text>`
-        : smal ? `<text x="32" y="${y + 6}">${esc(kutt(f.kortnavn || f.navn, 14))}</text>`
-        : `<text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, adm ? 17 : 22))}</text><text class="${adm ? "ut" : "d"}" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(tall)}</text>`) + `</g>`;
+      + (to && adm ? `<text x="32" y="${y - 3}">${esc(kutt(f.kortnavn || f.navn, tegn - 8))}</text><text class="d" x="32" y="${y + 13}">↑ ${esc(fart(p.ut))}  ↓ ${esc(fart(p.inn))}</text><text class="ut" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(t != null ? mengde(t) : "")}</text>`
+        : smal ? `<text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn))}</text>`
+        : `<text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn - (adm ? 15 : 9)))}</text><text class="${adm ? "ut" : "d"}" x="${nw - 10}" y="${y + 4}" text-anchor="end">${esc(tall)}</text>`) + `</g>`;
   });
+  if (flere) { const y = yA(vis.length); svg += `<g class="node">${node(1, y, nw)}<text class="d" x="32" y="${y + 4}">${L(`+ ${flere} til sender data`, `+ ${flere} more sending data`)}</text></g>`; }
   svg += merker;
-  lande.forEach((x, j) => {
+  landV.forEach((x, j) => {
     const y = yL(j), t = sumLand[x.land];
-    const tall = adm ? (smal || t == null ? `↑ ${fart(x.ut)}` : `↑ ${fart(x.ut)} · ${mengde(t)}`) : `${x.n} ${L("forb.", "conn.")}`;
-    svg += `<g>${node(xR, y, nw, "node")}<text class="land${x.farlig ? " fare" : ""}" x="${xR + 16}" y="${y + 6}">${esc(kutt(x.land, smal ? 11 : 18))}</text>${smal ? "" : `<text class="${adm ? "ut" : "d"}" x="${W - 12}" y="${y + 5}" text-anchor="end">${esc(tall)}</text>`}</g>`;
+    const tall = adm ? (t == null ? `↑ ${fart(x.ut)}` : `↑ ${fart(x.ut)} · ${mengde(t)}`) : `${x.n} ${L("forb.", "conn.")}`;
+    svg += `<g>${node(xR, y, nw, "node")}<text class="land${x.farlig ? " fare" : ""}" x="${xR + 16}" y="${y + 5}">${esc(kutt(x.land, smal ? tegn : 16))}</text>${smal ? "" : `<text class="${adm ? "ut" : "d"}" x="${W - 12}" y="${y + 4}" text-anchor="end">${esc(tall)}</text>`}</g>`;
   });
+  if (flereLand) { const y = yL(landV.length); svg += `<g>${node(xR, y, nw, "node")}<text class="d" x="${xR + 16}" y="${y + 4}">${L(`+ ${flereLand} land til`, `+ ${flereLand} more countries`)}</text></g>`; }
+  const yLok = yL(landV.length + (flereLand ? 1 : 0)), iLok = vis.length + (flere ? 1 : 0);
   lokVis.forEach((f, k) => {
-    const y = yA(aktive.length + k);
-    svg += `<path class="lokal" d="${kurve(y, yL(lande.length))}"/><g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}">${node(1, y, nw)}<circle class="prikk2 ${esc(rk(f))}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${esc(kutt(f.kortnavn || f.navn, smal ? 14 : 26))}</text></g>`;
+    const y = yA(iLok + k);
+    svg += `<path class="lokal" d="${kurve(y, yLok)}"/><g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}">${node(1, y, nw)}<circle class="prikk2 ${esc(rk(f))}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn))}</text></g>`;
   });
-  if (lokSum) { const y = yA(aktive.length); svg += `<path class="lokal" d="${kurve(y, yL(lande.length))}"/><g class="node">${node(1, y, nw)}<circle class="prikk2 gronn" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 5}">${lokale.length === 1 ? esc(kutt(lokale[0].kortnavn || lokale[0].navn, smal ? 14 : 26)) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</text></g>`; }
-  if (lokVis.length || lokSum) { const y = yL(lande.length); svg += `<g>${node(xR, y, nw, "node lok")}<text class="land lok" x="${xR + 16}" y="${y + 6}">${L("Lokalt", "Local")}</text>${smal ? "" : `<text class="d" x="${W - 12}" y="${y + 5}" text-anchor="end">${L("sender ikke data", "sends no data")}</text>`}</g>`; }
+  if (lokSum) { const y = yA(iLok); svg += `<path class="lokal" d="${kurve(y, yLok)}"/><g class="node">${node(1, y, nw)}<circle class="prikk2 gronn" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 4}">${lokale.length === 1 ? esc(kutt(lokale[0].kortnavn || lokale[0].navn, tegn)) : L(`${lokale.length} lokale AI-er`, `${lokale.length} local AIs`)}</text></g>`; }
+  if (lokRad) svg += `<g>${node(xR, yLok, nw, "node lok")}<text class="land lok" x="${xR + 16}" y="${yLok + 5}">${L("Lokalt", "Local")}</text>${smal ? "" : `<text class="d" x="${W - 12}" y="${yLok + 4}" text-anchor="end">${L("sender ikke data", "sends no data")}</text>`}</g>`;
   if (!vAnt) svg = `<text class="tomt" x="${W / 2}" y="${H / 2}" text-anchor="middle">${esc(vert ? L("Ingen AI-program har åpne forbindelser akkurat nå.", "No AI program has open connections right now.") : L("Måles mens programmet er åpent.", "Measured while the program is open."))}</text>`;
   return svg; };
   const merk = adm ? L("Målt av Windows hvert sekund · bare TCP · lagres ikke", "Measured by Windows every second · TCP only · not saved")
@@ -1176,11 +1226,15 @@ function tegnFlyt(l, mini) {
   const navn = liste => liste.slice(0, 6).map(f => `<span class="${erLokal(f) ? "lok" : ""}" title="${esc(f.navn)}">${esc((f.kortnavn || f.navn).slice(0, 28))}</span>`).join("") + (liste.length > 6 ? `<span>${L(`og ${liste.length - 6} til`, `and ${liste.length - 6} more`)}</span>` : "");
   const rad = (tittel, liste) => liste.length ? `<b>${tittel}</b>${navn(liste)}` : "";
   l.innerHTML = `<div class="oversikt"><div class="oTopp">${topp}</div>
-    <div class="oFlyt flytKart"><svg class="${smal ? "smal" : ""}" viewBox="0 0 ${W} 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
-    ${mini ? "" : `<div class="oLokalt">${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length))}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille)}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt)}</div>
-    <div class="vNote">${merk}</div>`}</div>`;
-  const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), bw = boks.clientWidth - (mini ? 0 : 28), bh = boks.clientHeight - (mini ? 0 : 20);
-  const H = bw > 0 && bh > 0 ? Math.max(smal ? 200 : 140, Math.round(W * bh / bw)) : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(H);
+    <div class="oFlyt flytKart"><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
+    ${mini ? "" : `<div class="oLokalt"></div><div class="vNote">${merk}</div>`}</div>`;
+  const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), ol = l.querySelector(".oLokalt");
+  for (let runde = 0; runde < 2; runde++) {
+    const bw = Math.round(boks.clientWidth - (mini ? 0 : 28)), bh = Math.round(boks.clientHeight - (mini ? 0 : 20));
+    const W = bw > 200 ? bw : 1000, H = bh > 40 ? bh : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(W, H);
+    if (!ol) break;
+    ol.innerHTML = `${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length))}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille)}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt)}`;
+  }
   const ta = l.querySelector(".tilAdmin"); if (ta) ta.onclick = ev => { ev.stopPropagation(); send({ type: "admin" }); };
 }
 
@@ -1190,17 +1244,15 @@ function tegnListe() {
   antSider = 1;
   const fliser = alle.length && sortering === "risiko" && !risikoValg;
   $("fordeling").hidden = !!fliser;
+  tegnFlytFast();
   if (fliser) {
     side = 0; tegnFliser(l);
     const fl = l.querySelector(".fliser"), ramme = document.createElement("div"); ramme.className = "forside";
     fl.style.setProperty("--n", fl.children.length);
-    ramme.classList.toggle("stor", flytStor);
-    ramme.innerHTML = `<div class="flytFlis${flytStor ? " stor" : ""}" id="flytFlis" ${flytRoller()} aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"><div class="ffTopp">${flytHode()}</div><div class="ffInnhold" id="flytInnhold"></div></div>`;
-    l.replaceChildren(ramme); ramme.appendChild(fl); kobleFlyt(); tegnFlyt($("flytInnhold"), !flytStor);
+    l.replaceChildren(ramme); ramme.appendChild(fl); settFlytForm();
     const x = fokus && $(fokus); if (x) x.focus();
     return;
   }
-  flytStor = false;
   if (!alle.length) { l.innerHTML = `<div class="tomOrb"><div class="orbBoks"><div class="orbGlod" aria-hidden="true"></div><div class="orb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></div></div><p>${L("Fant ingen spor etter AI på denne PC-en.", "Found no traces of AI on this PC.")}</p></div>`; return; }
   const rader = delSider()[0], vis = synlige(), adm = visning === "admin";
   let forrige = null, html = "";
@@ -1222,7 +1274,7 @@ function tegnListe() {
       ${teknisk.length ? `<div class="kAdmin">${teknisk.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
     </article>`;
   });
-  l.innerHTML = `<div class="kortNett">${html}</div>`;
+  l.innerHTML = `<div class="kortNett">${html}</div>`; settFlytForm();
   // Sider i stedet for rulling: like mange kort som får plass i lista, resten på neste side
   // Én måling med alle kortene synlige; en side slutter når neste kort ikke får plass under sidens første kort
   const kort = [...l.querySelectorAll(".kortNett > *")], hoyde = l.clientHeight;
@@ -1490,7 +1542,7 @@ function tegnNett() {
   });
 }
 // Detalj: lista blir stående smal til venstre. Nettverk og Datagrunnlag: arket tar hele bredden.
-function visArk(modus) { $("hoved").className = "hoved" + (modus ? " " + modus : ""); $("resultat").classList.toggle("fullVisning", modus === "full"); }
+function visArk(modus) { if (flytStor) utvidFlyt(false); $("hoved").className = "hoved" + (modus ? " " + modus : ""); $("resultat").classList.toggle("fullVisning", modus === "full"); settFlytForm(); }
 function apneArk(f) { if (vert && f.folgbar && !folg[f.id]) { folg[f.id] = { p: [], admin: false }; send({ type: "folg", id: f.id, pa: true }); } stoppNett(); dataApen = false; merkMeny(); valgt = f; visArk("delt"); visIdent = false; tegnListe(); tegnDetalj(); }
 function lukkArk() { stoppNett(); const var_ = valgt; valgt = null; dataApen = false; merkMeny(); visArk(""); if (var_ && $("resultat").classList.contains("aktiv")) tegnListe(); }
 
