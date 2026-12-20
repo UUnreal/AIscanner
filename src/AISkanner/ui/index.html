@@ -701,14 +701,15 @@
   .forside > .fliser { height: auto; padding: 0; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
   .forside .flis { grid-column: span 1; }
   /* Live-linja står under teksten (ikke oppå), på én linje */
-  .forside .flisLive { position: static; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: none; max-width: 100%; margin-top: 2px; white-space: normal; text-align: center; line-height: 1.35; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
+  .forside .flisLive { position: static; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; flex: none; max-width: 100%; margin-top: 2px; white-space: normal; text-align: center; line-height: 1.35; } .forside .flisLive .ut, .forside .flisLive .inn, .forside .flisLive .d { display: none; }
   .forside .flisLive:empty { display: none; }
   .forside .flis .flisTekst { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   /* Flyten: alltid synlig over Funn, Live nettverk, Mapper og Datagrunnlag. Utvidet tar den hele flaten under toppen. */
   .flytFast { flex: none; display: flex; min-height: 0; margin: 0 0 6px; padding: 2px; }
   /* Med risiko-flisene deler flyten og flisene høyden som er igjen, så begge får plass med og uten stripene øverst */
   #resultat:has(.flytFast.forsideFlyt) .flytFast { flex: 1.25 1 0; height: auto; min-height: 200px; }
-  #resultat:has(.flytFast.forsideFlyt) .hoved { flex: 1 1 0; min-height: 200px; }
+  #resultat:has(.flytFast.forsideFlyt) .hoved { flex: 1 1 0; min-height: 176px; }
+  #resultat:has(.flytFast.forsideFlyt) .liste { padding-bottom: 2px; }
   .forside .flisLive .puls { margin-right: 6px; vertical-align: 1px; }
   @media (max-height: 900px) { .forside .flis { padding: 12px 16px; gap: 4px; } .forside .flis b { font-size: clamp(28px, 4.2vh, 120px); } }
   /* Kompakt (lavt vindu eller stripe): tallene står på samme linje som overskriften. Stripe (lister, detaljer, Live nettverk,
@@ -1164,20 +1165,17 @@ function tegnFlyt(l, mini) {
   aktive.forEach(f => { const sl = (folg[f.id] || {}).sumL || {}; Object.keys(sl).forEach(k => sumLand[k] = (sumLand[k] || 0) + sl[k]); });
   const kutt = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
   // Tegnes i ekte piksler (bredde og høyde er boksens), så teksten er like stor og skarp i alle vinduer.
-  // Bare så mange rader som får plass med lesbar tekst; resten telles i en egen rad («+3 til»).
-  let lokVis = [];
+  // Alle AI-er og land står med navn (som på nettsiden). Flisen blir høy nok til alle radene (minst 21 px per rad).
+  let lokVis = [], trengH = 0;
   const lag = (W, H) => {
   const smal = W < 700, nw = smal ? Math.round(Math.max(130, W * .3)) : Math.round(Math.min(298, Math.max(200, W * .26))), xR = W - nw - 1, x1 = nw + 2, mid = (x1 + xR) / 2;
   const kurve = (a, b) => `M${x1} ${a} C ${mid} ${a}, ${mid} ${b}, ${xR} ${b}`;
-  const plass = Math.max(2, Math.floor((H - 8) / 28)), lokSum = mini && lokale.length ? 1 : 0, lokPlass = lokale.length ? 1 : 0;
-  let vis = aktive.slice(0, Math.max(1, plass - lokPlass)); if (vis.length < aktive.length) vis = aktive.slice(0, Math.max(1, plass - lokPlass - 1));
-  const flere = aktive.length - vis.length;
-  lokVis = mini ? [] : lokale.slice(0, Math.max(0, Math.min(8, plass) - vis.length - (flere ? 1 : 0)));
+  const lokSum = mini && lokale.length ? 1 : 0, vis = aktive, landV = lande;
+  lokVis = mini ? [] : lokale.slice(0, Math.max(0, 8 - aktive.length));
   const lokRad = lokVis.length || lokSum ? 1 : 0;
-  let landV = lande.slice(0, Math.max(1, plass - lokRad)); if (landV.length < lande.length) landV = lande.slice(0, Math.max(1, plass - lokRad - 1));
-  const flereLand = lande.length - landV.length;
-  const vAnt = vis.length + (flere ? 1 : 0) + lokVis.length + lokSum, hoyre = landV.length + (flereLand ? 1 : 0) + lokRad, rader = Math.max(vAnt, hoyre, 1);
-  const rh = Math.min(84, (H - 8) / rader), nh = Math.max(22, Math.min(44, rh - 6)), to = !smal && !mini && nh >= 40;
+  const vAnt = vis.length + lokVis.length + lokSum, hoyre = landV.length + lokRad, rader = Math.max(vAnt, hoyre, 1);
+  trengH = rader * 21 + 6;
+  const rh = Math.min(84, (H - 8) / rader), nh = Math.max(18, Math.min(44, rh - 4)), to = !smal && !mini && nh >= 40;
   const yA = i => H / 2 + (i - (vAnt - 1) / 2) * rh, yL = i => H / 2 + (i - (hoyre - 1) / 2) * rh;
   const tykk = (ut, n) => Math.min(nh * .6, adm ? 2 + Math.log2(1 + ut / 512) * 3.2 : 2 + n * 3);
   let svg = "", merker = "";
@@ -1185,34 +1183,32 @@ function tegnFlyt(l, mini) {
   vis.forEach((f, i) => {
     const r = esc(rk(f)), deler = [], verter = [];
     perLand(f).forEach(m => {
-      const j = landV.findIndex(x => x.land === m.land); if (j < 0 && !flereLand) return;
-      const d = kurve(yA(i), yL(j < 0 ? landV.length : j));
+      const j = landV.findIndex(x => x.land === m.land); if (j < 0) return;
+      const d = kurve(yA(i), yL(j));
       svg += `<path class="band ${r}" d="${d}" stroke-width="${tykk(m.ut || 0, m.n).toFixed(1)}"/><path class="strom ${r}" d="${d}"/>`;
       deler.push(adm ? `${m.land} ↑ ${fart(m.ut)}${m.tot != null && !smal ? " (" + mengde(m.tot) + ")" : ""}` : `${m.land} ${m.n} ${L("forb.", "conn.")}`);
     });
     (sist(f).mal || []).filter(m => m.n).forEach(m => verter.push(m.vert));
-    if (deler.length && rh >= 26) merker += `<text class="lbl ${r}" x="${x1 + 10}" y="${yA(i) - 7}">${esc(kutt(deler.join(" · "), Math.max(12, Math.floor((mid - x1) / 6))))}</text>`;
+    if (deler.length && rh >= 22) merker += `<text class="lbl ${r}" x="${x1 + 10}" y="${yA(i) - 7}">${esc(kutt(deler.join(" · "), Math.max(12, Math.floor((xR - x1 - 24) / 6.4))))}</text>`;
     if (to && rh >= 46 && verter.length) merker += `<text class="lbl vert" x="${x1 + 10}" y="${yA(i) + 17}">${esc(kutt(verter.join(", "), 60))}</text>`;
   });
   const node = (x, y, w, kl = "") => `<rect class="${kl}" x="${x}" y="${y - nh / 2}" width="${w}" height="${nh}" rx="${Math.min(10, nh / 2)}"/>`;
   const tegn = Math.floor((nw - 40) / 7.2);
   vis.forEach((f, i) => {
     const p = sist(f), y = yA(i), r = esc(rk(f)), t = tot(f);
-    const tall = adm ? (smal ? `↑ ${fart(p.ut)}` : `${t != null ? mengde(t) + " · " : ""}↑ ${fart(p.ut)}`) : `${p.n} ${L("forb.", "conn.")}`;
+    const tall = adm ? (smal ? `↑ ${fart(p.ut)}` : `${t != null ? mengde(t) + " · " : ""}↑ ${fart(p.ut)}`) : `${p.n} ${L("forb.", "conn.")}`, navnPlass = Math.max(8, Math.floor((nw - 52 - tall.length * 6.6) / 6.6));
     svg += `<g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${tall}`)}">${node(1, y, nw)}<circle class="prikk2 ${r}" cx="18" cy="${y}" r="4"/>`
       + (to && adm ? `<text x="32" y="${y - 3}">${esc(kutt(f.kortnavn || f.navn, tegn - 8))}</text><text class="d" x="32" y="${y + 13}">↑ ${esc(fart(p.ut))}  ↓ ${esc(fart(p.inn))}</text><text class="ut" x="${nw - 10}" y="${y + 5}" text-anchor="end">${esc(t != null ? mengde(t) : "")}</text>`
         : smal ? `<text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn))}</text>`
-        : `<text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn - (adm ? 15 : 9)))}</text><text class="${adm ? "ut" : "d"}" x="${nw - 10}" y="${y + 4}" text-anchor="end">${esc(tall)}</text>`) + `</g>`;
+        : `<text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, navnPlass))}</text><text class="${adm ? "ut" : "d"}" x="${nw - 10}" y="${y + 4}" text-anchor="end">${esc(tall)}</text>`) + `</g>`;
   });
-  if (flere) { const y = yA(vis.length); svg += `<g class="node">${node(1, y, nw)}<text class="d" x="32" y="${y + 4}">${L(`+ ${flere} til sender data`, `+ ${flere} more sending data`)}</text></g>`; }
   svg += merker;
   landV.forEach((x, j) => {
     const y = yL(j), t = sumLand[x.land];
     const tall = adm ? (t == null ? `↑ ${fart(x.ut)}` : `↑ ${fart(x.ut)} · ${mengde(t)}`) : `${x.n} ${L("forb.", "conn.")}`;
     svg += `<g>${node(xR, y, nw, "node")}<text class="land${x.farlig ? " fare" : ""}" x="${xR + 16}" y="${y + 5}">${esc(kutt(x.land, smal ? tegn : 16))}</text>${smal ? "" : `<text class="${adm ? "ut" : "d"}" x="${W - 12}" y="${y + 4}" text-anchor="end">${esc(tall)}</text>`}</g>`;
   });
-  if (flereLand) { const y = yL(landV.length); svg += `<g>${node(xR, y, nw, "node")}<text class="d" x="${xR + 16}" y="${y + 4}">${L(`+ ${flereLand} land til`, `+ ${flereLand} more countries`)}</text></g>`; }
-  const yLok = yL(landV.length + (flereLand ? 1 : 0)), iLok = vis.length + (flere ? 1 : 0);
+  const yLok = yL(landV.length), iLok = vis.length;
   lokVis.forEach((f, k) => {
     const y = yA(iLok + k);
     svg += `<path class="lokal" d="${kurve(y, yLok)}"/><g class="node" aria-label="${esc(`${f.kortnavn || f.navn}: ${L("lokalt, sender ikke data", "local, sends no data")}`)}">${node(1, y, nw)}<circle class="prikk2 ${esc(rk(f))}" cx="18" cy="${y}" r="4"/><text x="32" y="${y + 4}">${esc(kutt(f.kortnavn || f.navn, tegn))}</text></g>`;
@@ -1229,9 +1225,16 @@ function tegnFlyt(l, mini) {
     <div class="oFlyt flytKart"><svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(L("Hvor dataene går nå", "Where the data goes now"))}"></svg></div>
     ${mini ? "" : `<div class="oLokalt"></div><div class="vNote">${merk}</div>`}</div>`;
   const boks = l.querySelector(".oFlyt"), sv = boks.querySelector("svg"), ol = l.querySelector(".oLokalt");
-  for (let runde = 0; runde < 2; runde++) {
+  for (let runde = 0; runde < 3; runde++) {
     const bw = Math.round(boks.clientWidth - (mini ? 0 : 28)), bh = Math.round(boks.clientHeight - (mini ? 0 : 20));
     const W = bw > 200 ? bw : 1000, H = bh > 40 ? bh : 300; sv.setAttribute("viewBox", `0 0 ${W} ${H}`); sv.innerHTML = lag(W, H);
+    // Forsiden: blir boksen for lav til alle radene, vokser flyten (flisene under krymper)
+    const fast = $("flytFast");
+    // Færre rader igjen: flisen krymper tilbake (aldri under vanlig høyde)
+    if (mini && fast && fast.classList.contains("forsideFlyt")) { const mangler = trengH - H;
+      if (mangler > 0) { fast.style.minHeight = (fast.offsetHeight + mangler) + "px"; continue; }
+      if (mangler < 0 && fast.style.minHeight) { const ny = fast.offsetHeight + mangler; fast.style.minHeight = ny > 200 ? ny + "px" : ""; continue; } }
+    else if (fast) fast.style.minHeight = "";
     if (!ol) break;
     ol.innerHTML = `${rad(L("Mer lokalt:", "More local:"), lokale.slice(lokVis.length))}${rad(L("Ingen trafikk nå:", "No traffic now:"), stille)}${rad(L("Ikke målt:", "Not measured:"), ikkeMalt)}`;
   }

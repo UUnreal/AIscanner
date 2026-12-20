@@ -25,8 +25,8 @@ Kategoriene er:
 
 ### Rettet
 - Resultatsiden på Full HD (og andre lave vinduer): «Hvor dataene går nå» tegnes i ekte piksler, så tegningen er skarp
-  og lesbar i alle vindusstørrelser i stedet for å krympe til en liten stripe. Bare så mange rader som får plass vises,
-  og resten telles («+ 5 til sender data», «+ 2 land til»). Den som sender mest står fortsatt øverst.
+  og lesbar i alle vindusstørrelser i stedet for å krympe til en liten stripe. Hver AI og hvert land står med fullt navn
+  (som på nettsiden), og flisen blir høy nok til alle radene. Den som sender mest står øverst.
 - «Hvor dataene går nå» forsvant når man trykket på Live nettverk, Mapper, Datagrunnlag, Land, A–Å, en risiko-flis eller
   et funn. Den står nå fast øverst i alle visninger: med tegning på forsiden, ellers som en live stripe med «Utvid ›».
 - Teksten «N sender data nå til …» lå oppå forklaringen i risiko-flisene. Den står nå under teksten.
