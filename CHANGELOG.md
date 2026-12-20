@@ -23,6 +23,8 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.1] - 2026-12-20
+
 ### Rettet
 - Resultatsiden på Full HD (og andre lave vinduer): «Hvor dataene går nå» tegnes i ekte piksler, så tegningen er skarp
   og lesbar i alle vindusstørrelser i stedet for å krympe til en liten stripe. Hver AI og hvert land står med fullt navn
