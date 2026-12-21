@@ -1,6 +1,6 @@
 {
   "_info": "Risikoregler for AI-skanneren. Rediger fritt. risiko: gronn | gul | rod. 'treff' er tekst (uten store/små bokstaver) som søkes etter i navn på prosesser, programmer, tjenester, oppstartsoppføringer og nettleserutvidelser. 'mapper' er stier som avslører verktøyet (miljøvariabler som %USERPROFILE% er lov).",
-  "versjon": "2026-12-14",
+  "versjon": "2026-12-21",
   "produkter": [
     {
       "navn": "Ollama", "id": "produkt-ollama", "bevistype": "produktregel", "kilde": "https://github.com/ollama/ollama", "verifisert": true, "fpMerknad": "Treffer bare hele ord i program-, mappe-, pakke- og utvidelsesnavn. Et annet program med samme navn kan gi falskt treff; med bare én mappe blir det Mulig spor.", "testPositiv": "ollama", "testNegativ": "ollamax9",
@@ -3207,7 +3207,10 @@
     { "sti": "%LOCALAPPDATA%\\PDFViewer\\run-ai.ps1", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "sti": "%LOCALAPPDATA%\\PDFViewer\\maintenance\\maintenance.ps1", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "sti": "%LOCALAPPDATA%\\PDFViewerExt\\content\\inject-runner.js", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
-    { "sti": "%TEMP%\\mp\\rich-cf-2.exe", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" }
+    { "sti": "%TEMP%\\mp\\rich-cf-2.exe", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" },
+    { "sti": "%ProgramData%\\zz9911probe\\zzd64.dll", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" },
+    { "sti": "%ProgramData%\\zz9911probe\\zzd32.dll", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" },
+    { "sti": "%TEMP%\\zz9911.ps1", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" }
   ],
   "_iocDomener": "Domener kjent fra AI-misbruk eller falske AI-tjenester. Sjekkes mot DNS-bufferen.",
   "iocDomener": [
