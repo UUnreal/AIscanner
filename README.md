@@ -7,6 +7,10 @@
 
 [**Microsoft Store**](https://apps.microsoft.com/detail/9N1LCHBBT33G) · [**⬇ Last ned AISkanner.exe**](https://github.com/UUnreal/AIscanner/releases/latest/download/AISkanner.exe) · [findhiddenai.com](https://findhiddenai.com) · [Prøv demoen](https://findhiddenai.com/demo.html)
 
+> [!WARNING]
+> **Den eneste offisielle versjonen** kommer fra [Microsoft Store](https://apps.microsoft.com/detail/9N1LCHBBT33G) (ID 9N1LCHBBT33G), [findhiddenai.com](https://findhiddenai.com) og dette repoet, [github.com/UUnreal/AIscanner](https://github.com/UUnreal/AIscanner). Kopier med samme eller lignende navn andre steder er ikke laget herfra og kan inneholde skadevare. Ikke kjør dem. Store-versjonen er signert av Microsoft.
+> *The only official version comes from the Microsoft Store, findhiddenai.com and this repository. Copies with the same or a similar name elsewhere may contain malware.*
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/demo-mork.webp">
   <img src="docs/demo-lys.webp" alt="Programvinduet til AI-skanner med AI sortert etter høy, ukjent, middels og lav risiko" width="800">
