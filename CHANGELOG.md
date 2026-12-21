@@ -23,6 +23,12 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.4] - 2026-12-21
+
+### Endret
+- Hver utgivelse på GitHub har nå også Store-pakken `AISkanner-X.Y.Z.msix` (usignert, til Partner Center), så den kan
+  lastes opp uten å pakke ut en zip. Utgivelsen venter til Store-sjekken (WACK) er grønn. Programmet er uendret.
+
 ## [2.67.3] - 2026-12-21
 
 ### Lagt til
