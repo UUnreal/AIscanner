@@ -2087,6 +2087,11 @@ function omTekst() {
   const del = (tittel, rader) => `<h3>${tittel}</h3><ul>${rader.map(r => `<li>${r}</li>`).join("")}</ul>`;
   return `<p>${L("AI-skanneren finner AI på denne PC-en med faste regler. Det er ingen AI i programmet. Den bare leser, endrer ingenting og lagrer ingenting uten at du ber om det.",
       "AI Scanner finds AI on this PC with fixed rules. There is no AI in the program. It only reads, changes nothing and saves nothing unless you ask.")}</p>`
+    + del(L("Offisiell versjon", "Official version"), [
+      L("<b>Hent programmet bare fra</b> Microsoft Store (ID 9N1LCHBBT33G), findhiddenai.com eller github.com/UUnreal/AIscanner.", "<b>Get the program only from</b> the Microsoft Store (ID 9N1LCHBBT33G), findhiddenai.com or github.com/UUnreal/AIscanner."),
+      L("Kopier med samme eller lignende navn andre steder er ikke laget herfra og kan inneholde skadevare. Ikke kjør dem.", "Copies with the same or a similar name elsewhere are not made here and may contain malware. Do not run them."),
+      L("Store-versjonen er signert av Microsoft. Exe-fila på GitHub er ikke signert.", "The Store version is signed by Microsoft. The exe file on GitHub is not signed."),
+    ])
     + del(L("Bygget på", "Built on"), [
       L("C# og .NET Framework 4.8 (følger med Windows), én exe under 10 MB.", "C# and .NET Framework 4.8 (ships with Windows), one exe under 10 MB."),
       L("Microsoft Edge WebView2 for vinduet.", "Microsoft Edge WebView2 for the window.") + kilde("https://learn.microsoft.com/microsoft-edge/webview2/"),

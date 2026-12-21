@@ -23,6 +23,13 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.2] - 2026-12-21
+
+### Endret
+- Om-vinduet i programmet, nettsiden (norsk og engelsk) og README sier nå tydelig at den eneste offisielle versjonen
+  kommer fra Microsoft Store (ID 9N1LCHBBT33G), findhiddenai.com og github.com/UUnreal/AIscanner, og advarer mot kopier
+  med samme eller lignende navn andre steder. Ingen nye knapper, ingen endring i hvordan AI finnes.
+
 ## [2.67.1] - 2026-12-20
 
 ### Rettet
