@@ -23,6 +23,16 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.3] - 2026-12-21
+
+### Lagt til
+- **DEUTZ SerDia-angrepet** (Microsoft Threat Intelligence, 14. des. 2026): en kapret oppdaterer la ut skript som stjeler
+  innlogginger, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet; Microsoft oppgir lav sikkerhet for AI-delen).
+  Filene `%ProgramData%\zz9911probe\zzd64.dll`, `zzd32.dll` og `%TEMP%\zz9911.ps1` er lagt til i lista over kjente filer.
+  Domenet til oppdatereren er ikke lagt inn, fordi det også har ekte oppdateringer.
+
+Ikke testet: Windows 11 26H2, ekte filer fra kampanjen.
+
 ## [2.67.2] - 2026-12-21
 
 ### Endret
