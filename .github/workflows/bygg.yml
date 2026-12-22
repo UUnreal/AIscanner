@@ -369,10 +369,11 @@ jobs:
           name: AISkanner-utgivelse
           path: utgivelse/
 
-  # «Run workflow» på main med versjon X.Y.Z → GitHub Release (tagg vX.Y.Z) med bare AISkanner.exe (hele programmet) og SHA256.txt til kontroll,
-  # og endringene som tekst. Kjører bare når bygg, sikkerhet og signering er grønne.
+  # «Run workflow» på main med versjon X.Y.Z → GitHub Release (tagg vX.Y.Z) med AISkanner.exe (hele programmet), SHA256.txt til kontroll
+  # og Store-pakken AISkanner-X.Y.Z.msix til Partner Center,
+  # og endringene som tekst. Kjører bare når bygg, sikkerhet, signering og store er grønne.
   utgivelse:
-    needs: [bygg, sikkerhet, signering]
+    needs: [bygg, sikkerhet, signering, store]
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -386,6 +387,12 @@ jobs:
           name: AISkanner-utgivelse
           path: publish
 
+      # Store-pakken (usignert, Microsoft signerer den i Partner Center) legges ved releasen, så den kan lastes opp uten zip.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: AISkanner-store
+          path: store
+
       - name: Lag release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -398,6 +405,8 @@ jobs:
           [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Utgivelse bare fra main"; exit 1; }
           test -f publish/AISkanner.exe || { echo "::error::AISkanner.exe mangler"; exit 1; }
           test -f publish/SHA256.txt || { echo "::error::SHA256.txt mangler"; exit 1; }
+          MSIX="store/AISkanner-$v.msix"
+          test -f "$MSIX" || { echo "::error::$MSIX mangler (Store-pakken)"; exit 1; }
           if find publish -name '*.config' | grep -q .; then echo "::error::.config-fil i mappa"; exit 1; fi
           grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md har ingen seksjon for $v"; exit 1; }
           grep -q "<Version>$v</Version>" src/Directory.Build.props || { echo "::error::src/Directory.Build.props har ikke versjon $v"; exit 1; }
@@ -406,9 +415,9 @@ jobs:
             echo "::error::$TAG finnes allerede. Bruk et nytt versjonsnummer."; exit 1
           fi
           awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {if (p) exit} p' CHANGELOG.md > notater.md
-          printf '\n---\nLast ned **AISkanner.exe** og kjør den. Den er hele programmet.\n' >> notater.md
+          printf '\n---\nLast ned **AISkanner.exe** og kjør den. Den er hele programmet.\n\nAISkanner-%s.msix er pakken til Microsoft Store (Partner Center). Den er ikke signert og skal ikke installeres direkte.\n' "$v" >> notater.md
           # Utkast først med filene, så publisering. Da er releasen komplett i det den blir låst (immutable releases),
           # og nettsidens knapp peker aldri på en release uten exe. Taggen lages på nøyaktig commiten som ble bygd.
-          gh release create "$TAG" publish/AISkanner.exe publish/SHA256.txt --draft --target "$GITHUB_SHA" \
+          gh release create "$TAG" publish/AISkanner.exe publish/SHA256.txt "$MSIX" --draft --target "$GITHUB_SHA" \
             --title "AI-skanner $v" --notes-file notater.md
           gh release edit "$TAG" --draft=false --latest
