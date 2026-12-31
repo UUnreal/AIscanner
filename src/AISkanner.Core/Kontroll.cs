@@ -652,6 +652,26 @@ public sealed partial class Skanner
         var asar = AsarPakker(asarAi);
         Sjekk(asar is { Agent: true } a1 && a1.Pakker.SetEquals(new[] { "@langchain/core", "openai" }), $"app.asar: AI-bibliotekene ble ikke funnet ({(asar == null ? "ingen" : string.Join(", ", asar.Value.Pakker))})");
         Sjekk(AsarPakker(asarVanlig) == null, "app.asar uten AI (bare «ai» og vanlige pakker) ble tatt for AI");
+        // Skjult kartleggingskode (skjulteModuler): filnavnet i innholdslista, på hvilken som helst dybde
+        var asarSkjult = Path.Combine(rot, "asar", "skjult.asar");
+        File.WriteAllBytes(asarSkjult, Asar("\"x\":{\"files\":{\"resources\":{\"files\":{\"umber-finch.bin\":{\"size\":1,\"offset\":\"0\"}}}}}", "{\"name\":\"z\"}"));
+        List<string> s1 = new(), s2 = new();
+        AsarPakker(asarSkjult, s1);
+        AsarPakker(asarAi, s2);
+        Sjekk(regler.SkjulteModuler.Count == 0 || (s1.SequenceEqual(new[] { "umber-finch.bin" }) && s2.Count == 0), $"skjult kartleggingskode i app.asar ble ikke funnet, eller ren app.asar ga treff ({string.Join(", ", s1.Concat(s2))})");
+        if (regler.SkjulteModuler.Count > 0)
+        {
+            var sk = new Skanner(regler);
+            var tom = new AppAi { Rot = Path.Combine(rot, "asar") };
+            // Electron-appens egen app.asar: bare fila med det navnet leses
+            string Som(string kilde, string mappe) { var m = Path.Combine(rot, "asar", mappe); Directory.CreateDirectory(m); var d = Path.Combine(m, "app.asar"); File.Copy(kilde, d, true); return d; }
+            sk.LeverandorFil(new FileInfo(Som(asarSkjult, "skjult")), Array.Empty<FileSystemInfo>(), tom, new FilFunn());
+            sk.LeverandorFil(new FileInfo(Som(asarAi, "ren")), Array.Empty<FileSystemInfo>(), tom, new FilFunn());
+            sk.SkjultKartlegging();
+            var kf = sk._funn.Values.Where(f => f.Navn.StartsWith("Skjult kartlegging av PC-en i ")).ToList();
+            Sjekk(kf.Count == 1 && kf[0].Risiko == Risiko.Rod && kf[0].Detaljer.Count(d => d.Contains("umber-finch.bin")) == 1 && !kf[0].Detaljer.Any(d => d.Contains(Path.Combine("ren", "app.asar"))),
+                "skjult kartleggingskode ble ikke meldt som ett rødt funn med riktig fil");
+        }
         var del = Kommandolinje.Del("a \"b c\" d\\\"e f\\\\\"g h\"");
         Sjekk(del.SequenceEqual(new[] { "a", "b c", "d\"e", "f\\g h" }), $"deling av kommandolinjen ga {string.Join(" | ", del)}");
         var app = Path.Combine(rot, "tolk", "app.py");

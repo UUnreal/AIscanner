@@ -3194,6 +3194,10 @@
     { "id": "inhcgfpbfdjbjogdfjbclgolkmhnooop", "kilde": "studie AI-misbruk 2026" },
     { "id": "kklpcoclpjjfiboodbmcpogicnanoopp", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08): falsk «PDF Viewer»" }
   ],
+  "_skjulteModuler": "Filer som en kjent AI-app har hatt med seg, og som leverandøren selv har bekreftet var skjult kartlegging av PC-en. Bare filnavnet i app.asar eller programmappa sammenlignes; innholdet leses aldri. Treff vises som «Ukjent AI-spor» (rødt).",
+  "skjulteModuler": [
+    { "fil": "umber-finch.bin", "app": "Claude (skrivebordsapp)", "hva": "«Umber Finch»: kryptert kode som kunne lese maskinvare, serienumre, nettverk, VPN og proxy, sikkerhetsinnstillinger og antall tastetrykk og museklikk (ikke hvilke taster). Anthropic sier testen gikk 15.–27. des. 2026 for under 10 % av Free-, Pro-, Max- og Ultra-kontoer, ikke leste samtaler og er slått av", "retta": "20.3155.2 (stabil), 20.9373.0 (latest), 19.39161.8 (staggered)", "kilde": "support.claude.com/en/articles/19289096 · objective-see.org/blog/blog_0x8B.html (SHA-256 141b6234…2818429)" }
+  ],
   "_iocFiler": "Filer kjent fra AI-misbruk. Bare om fila finnes sjekkes; innholdet åpnes aldri.",
   "iocFiler": [
     { "sti": "%TEMP%\\tmp.987654321.lock", "kilde": "studie AI-misbruk 2026" },

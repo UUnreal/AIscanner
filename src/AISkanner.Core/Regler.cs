@@ -145,6 +145,18 @@ public sealed class DaarligUtvidelse
     [JsonPropertyName("kilde")] public string? Kilde { get; set; }
 }
 
+/// <summary>Fil som en AI-app i en kjent versjon har med seg, og som leverandøren selv har bekreftet er skjult kartlegging av PC-en.</summary>
+public sealed class SkjultModul
+{
+    /// <summary>Filnavnet, sammenlignes med navnene i app.asar og i programmappa. Innholdet leses aldri.</summary>
+    [JsonPropertyName("fil")] public string Fil { get; set; } = "";
+    [JsonPropertyName("app")] public string App { get; set; } = "";
+    [JsonPropertyName("hva")] public string Hva { get; set; } = "";
+    /// <summary>Første versjon uten fila.</summary>
+    [JsonPropertyName("retta")] public string Retta { get; set; } = "";
+    [JsonPropertyName("kilde")] public string Kilde { get; set; } = "";
+}
+
 public sealed class IocFil
 {
     /// <summary>Sti med miljøvariabler, f.eks. %TEMP%\tmp.987654321.lock.</summary>
@@ -195,6 +207,8 @@ public sealed class Regelsett
     /// <summary>AI-verktøy med kjente sikkerhetshull før en gitt versjon (CVE/GHSA). Blir «Ukjent AI-spor».</summary>
     [JsonPropertyName("saarbareVersjoner")] public List<SaarbarVersjon> SaarbareVersjoner { get; set; } = new();
     [JsonPropertyName("iocFiler")] public List<IocFil> IocFiler { get; set; } = new();
+    /// <summary>Skjult kartleggingskode i kjente AI-apper (bekreftet av leverandøren). Blir «Ukjent AI-spor».</summary>
+    [JsonPropertyName("skjulteModuler")] public List<SkjultModul> SkjulteModuler { get; set; } = new();
     [JsonPropertyName("iocDomener")] public List<IocDomene> IocDomener { get; set; } = new();
     /// <summary>false: IT har slått av lesing av kommandolinjer (tolkere og AI-programmer).</summary>
     [JsonPropertyName("lesKommandolinjer")] public bool? LesKommandolinjer { get; set; }

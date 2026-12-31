@@ -47,6 +47,8 @@ public sealed partial class Skanner
     private static Dictionary<string, bool> PythonAi = new(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, bool> NodeAi = new(StringComparer.OrdinalIgnoreCase);
     private static Dictionary<string, bool> DotnetAi = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Skjult kartleggingskode i kjente AI-apper (skjulteModuler i regler.json), etter filnavn.</summary>
+    private static Dictionary<string, SkjultModul> SkjulteModuler = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// AI-verktøy laget for å angripe andre maskiner. Kilder: Villager (kinesisk, på PyPI, bruker DeepSeek)
