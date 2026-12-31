@@ -71,6 +71,7 @@ public sealed partial class Skanner
         Sjekk(s.Saarbar("fastmcp", "2.12.4", "pypi") != null && s.Saarbar("FastMCP", "2.13.0", "pypi") == null && s.Saarbar("mcp-remote", "0.1.16", "npm") == null,
             "sårbar versjon ble feil (fastmcp 2.12.4 skal treffe, 2.13.0 og mcp-remote 0.1.16 ikke)");
         Sjekk(regler.SaarbareVersjoner.Count > 0 && regler.SaarbareVersjoner.All(v => !string.IsNullOrEmpty(v.Kilde) && !string.IsNullOrEmpty(v.Retta)), "sårbar versjon uten kilde eller retta-versjon");
+        Sjekk(regler.SkjulteModuler.All(m => m.Fil.Length > 0 && m.App.Length > 0 && m.Hva.Length > 0 && m.Retta.Length > 0 && m.Kilde.Length > 0 && !m.Fil.Contains('\\') && !m.Fil.Contains('/')), "skjult modul uten filnavn, app, beskrivelse, retta-versjon eller kilde");
 
         // AI-adresser: kjente tjenester og denne PC-en er ikke omdirigert
         Sjekk(s.KjentAiVert("api.anthropic.com") && s.KjentAiVert("localhost") && !s.KjentAiVert("relay.kontroll-ukjent.example")

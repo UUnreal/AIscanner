@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
@@ -70,9 +71,10 @@ public sealed partial class Skanner
 
     /// <summary>
     /// Electron-apper pakker koden i resources\app.asar. Bare innholdslista (JSON øverst i fila) og package.json leses:
-    /// navnene på node_modules og avhengighetene. Koden leses ikke.
+    /// navnene på node_modules og avhengighetene. Koden leses ikke. <paramref name="skjulte"/> får filnavn i innholdslista
+    /// som står i skjulteModuler.
     /// </summary>
-    internal static (SortedSet<string> Pakker, bool Agent)? AsarPakker(string sti)
+    internal static (SortedSet<string> Pakker, bool Agent)? AsarPakker(string sti, List<string>? skjulte = null)
     {
         try
         {
@@ -86,6 +88,7 @@ public sealed partial class Skanner
             while (n < json.Length && (r = fs.Read(json, n, json.Length - n)) > 0) n += r;
             using var doc = JsonDocument.Parse(new ReadOnlyMemory<byte>(json, 0, n));
             var navn = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (skjulte != null && SkjulteModuler.Count > 0 && doc.RootElement.TryGetProperty("files", out var alle)) SkjulteINavn(alle, skjulte, 0);
             if (doc.RootElement.TryGetProperty("files", out var filer))
             {
                 if (filer.TryGetProperty("node_modules", out var nm) && nm.TryGetProperty("files", out var moduler))
@@ -113,6 +116,17 @@ public sealed partial class Skanner
             return (pakker, pakker.Any(p => NodeAi[p]));
         }
         catch (Exception e) { Tilgangslogg.Feil("Fil", sti, e); return null; }
+    }
+
+    /// <summary>Filnavn i app.asar sin innholdsliste som står i skjulteModuler. Bare navnene, aldri innholdet.</summary>
+    private static void SkjulteINavn(JsonElement filer, List<string> treff, int dybde)
+    {
+        if (dybde > 24 || filer.ValueKind != JsonValueKind.Object || treff.Count >= 10) return;
+        foreach (var e in filer.EnumerateObject())
+        {
+            if (SkjulteModuler.ContainsKey(e.Name)) treff.Add(e.Name);
+            if (e.Value.ValueKind == JsonValueKind.Object && e.Value.TryGetProperty("files", out var under)) SkjulteINavn(under, treff, dybde + 1);
+        }
     }
 
     /// <summary>Hvor leverandørene legger programmene sine. Brukes også så andre sjekker ikke melder det samme to ganger.</summary>
@@ -219,6 +233,29 @@ public sealed partial class Skanner
         foreach (var (sti, lengde, m) in ff.Modeller.OrderByDescending(m => m.Lengde)) LeggTilModell(sti, lengde, m);
         foreach (var (sti, (pakkeliste, agent, sprak)) in ff.Miljoer) LeggTilMiljo(sti, pakkeliste, agent, sprak);
         LeggTilTypo(ff);
+        SkjultKartlegging();
+    }
+
+    private readonly ConcurrentBag<(string Sti, string Fil)> _skjulteTreff = new();
+
+    /// <summary>Kjent skjult kartleggingskode i en AI-app (skjulteModuler). Treffet viser at versjonen har koden med seg, ikke at den har kjørt.</summary>
+    private void SkjultKartlegging()
+    {
+        var treff = _skjulteTreff.Distinct().ToList();
+        while (_skjulteTreff.TryTake(out _)) { }
+        foreach (var g in treff.GroupBy(t => SkjulteModuler[t.Fil].App))
+        {
+            var f = Spor($"Skjult kartlegging av PC-en i {g.Key}",
+                "Denne versjonen av appen har med seg kode som leverandøren selv har bekreftet kunne kartlegge PC-en uten at det står i appen. At fila finnes viser at koden ligger der, ikke at den har kjørt på denne PC-en. Oppdater appen.", null);
+            f.Advarsel("AI-app med kjent skjult kartlegging av PC-en. Oppdater appen.");
+            foreach (var (sti, fil) in g.Take(20))
+            {
+                var m = SkjulteModuler[fil];
+                var t = Endret(sti);
+                f.Tidspunkt(t, t);
+                f.Detalj($"Fil: {sti}{(sti.EndsWith(".asar", StringComparison.OrdinalIgnoreCase) ? " (inneholder " + fil + ")" : "")} · {m.Hva} · fjernet i {m.Retta} · Kilde: {m.Kilde}{(t != null ? " · " + Nar(t.Value, "endringstid på fil") : "")}");
+            }
+        }
     }
 
     private void LeverandorGaa(string mappe, int dybde, AppAi app, FilFunn ff, HashSet<string> hopp, Stopwatch frist, Action<string, int> videre)
@@ -260,9 +297,12 @@ public sealed partial class Skanner
         var ext = fil.Extension;
         if (fil.Name.Equals("app.asar", StringComparison.OrdinalIgnoreCase))
         {
-            if (AsarPakker(fil.FullName) is { } asar) lock (app) { foreach (var p in asar.Pakker) app.AiPakker.Add(p); app.AsarFiler.Add(fil.FullName); }
+            var skjulte = new List<string>();
+            if (AsarPakker(fil.FullName, skjulte) is { } asar) lock (app) { foreach (var p in asar.Pakker) app.AiPakker.Add(p); app.AsarFiler.Add(fil.FullName); }
+            foreach (var s in skjulte) _skjulteTreff.Add((fil.FullName, s));
             return;
         }
+        if (SkjulteModuler.ContainsKey(fil.Name)) _skjulteTreff.Add((fil.FullName, fil.Name));
         if (ext.Equals(".dll", StringComparison.OrdinalIgnoreCase))
         {
             foreach (var (m, motor) in Motorer)

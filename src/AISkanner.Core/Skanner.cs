@@ -39,6 +39,7 @@ public sealed partial class Skanner
         PythonAi = regler.PythonPakker.GroupBy(p => p.Navn, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Agent, StringComparer.OrdinalIgnoreCase);
         NodeAi = regler.NodePakker.GroupBy(p => p.Navn, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Agent, StringComparer.OrdinalIgnoreCase);
         DotnetAi = regler.DotnetPakker.GroupBy(p => p.Navn, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Agent, StringComparer.OrdinalIgnoreCase);
+        SkjulteModuler = regler.SkjulteModuler.Where(m => m.Fil.Length > 0).GroupBy(m => m.Fil, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         AiBilder = regler.DockerBilder.Select(b => b.Navn.ToLowerInvariant()).ToArray();
     }
 

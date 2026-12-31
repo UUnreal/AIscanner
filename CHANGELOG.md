@@ -23,6 +23,18 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.6] - 2026-12-31
+
+### Lagt til
+- **Skjult kartlegging av PC-en i AI-apper** (ny liste `skjulteModuler` i `regler.json`). Første sak er «Umber Finch» i
+  Claude Desktop: kryptert kode som kunne lese maskinvare, serienumre, nettverk, VPN og proxy, sikkerhetsinnstillinger og
+  antall tastetrykk. Anthropic bekrefter testen (15.–27. des. 2026) og har fjernet koden i 20.3155.2 (stabil),
+  20.9373.0 (latest) og 19.39161.8 (staggered). Skanneren ser etter filnavnet `umber-finch.bin` i innholdslista til
+  `app.asar` og i programmappa. Treffet blir «Ukjent AI-spor» med råd om å oppdatere appen. Det viser at versjonen har
+  koden, ikke at den har kjørt på PC-en. Kilder: support.claude.com/en/articles/19289096, objective-see.org/blog/blog_0x8B.html.
+
+Ikke testet: Windows 11 26H2, ekte Claude Desktop med koden (Microsoft Store-utgaven i WindowsApps krever admin).
+
 ## [2.67.4] - 2026-12-21
 
 ### Endret

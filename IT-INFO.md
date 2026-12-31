@@ -222,7 +222,7 @@ fil»), fordi endringstider kan forfalskes.
 | WSL | `Lxss` i registeret; `\\wsl.localhost\<distro>\home\*`, `\root` og `\usr\share\ollama` bare når Linux kjører | Navn på distribusjoner; filer i `.ollama\models`, `.cache\huggingface\hub`, `.cache\lm-studio\models` og `.cache\modelscope\hub` (maks 5000). Filer over 20 MB sjekkes som modeller på Windows (filhode, metadata, fingeravtrykk). |
 | Windows' egen AI | `AppxManifest.xml` i `Program Files\WindowsApps` (leses fra før for MCP) | Om appen ber om `systemAIModels` (Phi Silica og AI-funksjoner i Windows), og appens navn og utgiver. Apper med Microsofts pakke-ID `8wekyb3d8bbwe` samles i ett grønt funn; andre utgivere er gule |
 | Utvidelsers kode | `*.js` i utvidelsens mappe (maks 200 filer, 2 MB per fil, 4 MB per utvidelse) | Bare adresser til AI-tjenester fra `regler.json`. Teksten beholdes aldri. |
-| Electron-apper | `resources\app.asar` i leverandørmappene | Innholdslista øverst i fila og `package.json`: navn på AI-biblioteker. Koden leses ikke. |
+| Electron-apper | `resources\app.asar` i leverandørmappene | Innholdslista øverst i fila og `package.json`: navn på AI-biblioteker, og filnavn fra `skjulteModuler` (skjult kartlegging leverandøren selv har bekreftet). Koden leses ikke. |
 | Utvidelser | `manifest.json` (leses fra før) | Tilgang til AI-chatsider, og ID mot `daarligeUtvidelser` |
 | Kjente filer og domener | `iocFiler` (finnes fila?), `iocDomener` mot DNS-bufferen, `site-packages\*.dist-info` | Navn og versjon |
 | npx-cachen | `%LOCALAPPDATA%\npm-cache\_npx\*\node_modules\*mcp*` (maks 200 filer, 20 s) | Antall skjulte tegn og `<IMPORTANT>`-blokker |
