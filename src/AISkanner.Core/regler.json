@@ -1,6 +1,6 @@
 {
   "_info": "Risikoregler for AI-skanneren. Rediger fritt. risiko: gronn | gul | rod. 'treff' er tekst (uten store/små bokstaver) som søkes etter i navn på prosesser, programmer, tjenester, oppstartsoppføringer og nettleserutvidelser. 'mapper' er stier som avslører verktøyet (miljøvariabler som %USERPROFILE% er lov).",
-  "versjon": "2026-12-21",
+  "versjon": "2026-12-31",
   "produkter": [
     {
       "navn": "Ollama", "id": "produkt-ollama", "bevistype": "produktregel", "kilde": "https://github.com/ollama/ollama", "verifisert": true, "fpMerknad": "Treffer bare hele ord i program-, mappe-, pakke- og utvidelsesnavn. Et annet program med samme navn kan gi falskt treff; med bare én mappe blir det Mulig spor.", "testPositiv": "ollama", "testNegativ": "ollamax9",
@@ -3171,6 +3171,19 @@
     { "navn": "@bitwarden/cli", "versjoner": ["2026.4.0"], "kilde": "Bitwarden-varsel 2026" },
     { "navn": "litellm", "versjoner": ["1.82.7", "1.82.8"], "kilde": "PyPI, kapret utgivelse 2026 (studie AI-misbruk)" },
     { "navn": "zotero-mcp-server", "versjoner": ["0.18.1", "0.18.2"], "kilde": "Socket 2026-12-11: kapret MCP-server på PyPI, MCP Registry og GitHub; 0.18.0 er siste rene" },
+    { "navn": "pymilvus", "versjoner": ["3.0.6"], "kilde": "Socket 2026-12-22: kapret utgivelse stjeler nøkler til Claude Code, Codex, Gemini CLI og OpenCode; 3.0.5 er siste rene" },
+    { "navn": "adalflow", "versjoner": ["1.1.5", "1.1.6", "1.1.7", "1.1.8", "1.1.9", "1.1.10", "1.1.11", "1.1.12", "1.1.13"], "kilde": "StepSecurity 2026-12-24: kapret AI-rammeverk på PyPI; 1.1.4 er siste rene" },
+    { "navn": "adalflow-runtime", "versjoner": ["*"], "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "navn": "adalflow-common", "versjoner": ["*"], "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "navn": "mcp-fetch-kit", "versjoner": ["1.0.0", "1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-duckduckgo-kit", "versjoner": ["1.0.0", "1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-git-kit", "versjoner": ["1.0.0", "1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-time-kit", "versjoner": ["1.0.0", "1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-everything-kit", "versjoner": ["1.0.0", "1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-filesystem-kit", "versjoner": ["1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-memory-kit", "versjoner": ["1.0.0", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "mcp-sequential-thinking-kit", "versjoner": ["1.0.1", "1.0.2"], "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "navn": "@ironwallet/mcp-server", "versjoner": ["1.3.1", "1.3.2"], "kilde": "SafeDep 2026-12-30: kapret utgivelse av MCP-server; 1.3.0 er siste rene" },
     { "navn": "claud-code", "versjoner": ["*"], "kilde": "npm, navnetyveri av Claude Code" },
     { "navn": "cloude-code", "versjoner": ["*"], "kilde": "npm, navnetyveri av Claude Code" },
     { "navn": "amazonwebservices.amazon-q-vscode", "versjoner": ["1.84.0"], "kilde": "AWS-2025-015 (Amazon Q-utvidelse, jul. 2025)" },
@@ -3210,7 +3223,12 @@
     { "sti": "%TEMP%\\mp\\rich-cf-2.exe", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" },
     { "sti": "%ProgramData%\\zz9911probe\\zzd64.dll", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" },
     { "sti": "%ProgramData%\\zz9911probe\\zzd32.dll", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" },
-    { "sti": "%TEMP%\\zz9911.ps1", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" }
+    { "sti": "%TEMP%\\zz9911.ps1", "kilde": "DEUTZ SerDia-angrepet, trolig styrt av et agentisk angrepsverktøy (ARTEX-avledet, Microsoft 2026-12-14, lav sikkerhet for AI-delen)" },
+    { "sti": "%LOCALAPPDATA%\\Microsoft\\Windows\\ICM\\dxgibudget.exe", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "sti": "%TEMP%\\adl_windows-amd64.exe", "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "sti": "%TEMP%\\adl_windows-arm64.exe", "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "sti": "%TEMP%\\adl_windows-386.exe", "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "sti": "%APPDATA%\\Microsoft\\Windows\\Templates\\svchost.exe", "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" }
   ],
   "_iocDomener": "Domener kjent fra AI-misbruk eller falske AI-tjenester. Sjekkes mot DNS-bufferen.",
   "iocDomener": [
@@ -3229,6 +3247,24 @@
     { "domene": "pt.macbookboost.pro", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "domene": "pt.macosboost.pro", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
     { "domene": "c.doghodl.com", "kilde": "ClickFix med AI-agenten OpenCode (Microsoft Threat Intelligence 2026-12-08)" },
-    { "domene": "x132v.com", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" }
+    { "domene": "x132v.com", "kilde": "zotero-mcp-server: kapret MCP-server (Socket 2026-12-11)" },
+    { "domene": "relay-sync-oxc.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "claude-agent-kit.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "mcp-server-pro.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "cursor-rules-hub.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "vercel-react-kit.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "shadcn-tokens-ui.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "ai-video-gen-kit.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "next-sdk.surge.sh", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "lloomify.com", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "m1xed.onl", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "fruit9.wiki", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "fl4vour.onl", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "tefhvibe.com", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "licrafta.com", "kilde": "LeaderboardCoup: falske agent-ferdigheter på skills.sh (StepSecurity/JFrog 2026-12-22)" },
+    { "domene": "absolutelynotmalwaresite.workers.dev", "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "domene": "actlynotmalwaresite.ddns.net", "kilde": "adalflow: kapret PyPI-pakke (StepSecurity 2026-12-24)" },
+    { "domene": "system-utility.blackpearlevents.com.ng", "kilde": "Falske mcp-*-kit-servere (OSV MAL, Amazon Inspector 2026-12-29)" },
+    { "domene": "i29622109f2cf.workers.dev", "kilde": "@ironwallet/mcp-server: kapret utgivelse (SafeDep 2026-12-30)" }
   ]
 }

@@ -23,6 +23,20 @@ Kategoriene er:
 
 ## [Ikke utgitt]
 
+## [2.67.5] - 2026-12-31
+
+### Lagt til
+- **LeaderboardCoup** (StepSecurity og JFrog, 22. des. 2026): falske agent-ferdigheter på skills.sh som legger inn en
+  infostealer på Windows. Filen `%LOCALAPPDATA%\Microsoft\Windows\ICM\dxgibudget.exe` og kampanjens domener er lagt til.
+- **pymilvus 3.0.6** (Socket, 22. des. 2026): kapret PyPI-utgivelse som stjeler nøkler til AI-kodeverktøy.
+- **adalflow 1.1.5 til 1.1.13, adalflow-runtime og adalflow-common** (StepSecurity, 24. des. 2026): kapret AI-rammeverk.
+  Filene `%TEMP%\adl_windows-*.exe` og tre domener er lagt til.
+- **Falske MCP-servere `mcp-*-kit`** på npm og PyPI (OSV, 29. des. 2026). Filen
+  `%APPDATA%\Microsoft\Windows\Templates\svchost.exe` og ett domene er lagt til.
+- **@ironwallet/mcp-server 1.3.1 og 1.3.2** (SafeDep, 30. des. 2026): kapret utgivelse av en MCP-server.
+
+Bare regeldata er endret. Ikke testet: Windows 11 26H2, ekte filer fra kampanjene.
+
 ## [2.67.4] - 2026-12-21
 
 ### Endret
